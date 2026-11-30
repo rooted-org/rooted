@@ -63,7 +63,7 @@
 		"@rooted/development": "workspace:*",
 		"@rooted/router": "workspace:^",
 		"@rooted/util": "workspace:^",
-		"@types/node": "^26.6.6",
+		"@types/node": "^26.6.11",
 		"vite": "^8.4.0"
 	}
 }
