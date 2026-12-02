@@ -122,8 +122,6 @@ const Application = component({
 application(Application) // mounts on #app by default
 ```
 
-The `counter.css` import needs rooted's CSS loader, which `rootedManifest()` from `@rooted/application` adds to your Vite config. The [getting started guide](./docs/guide/getting-started.md) has the full setup, including `index.html` and `vite.config.mts`.
-
 ### 3. Add routing (optional)
 
 Routes live next to the components they render. Each feature folder owns a `_routes.mts` file, and the Vite plugin discovers them at build time.

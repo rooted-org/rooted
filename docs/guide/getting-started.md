@@ -7,8 +7,8 @@ This guide assumes Vite. Rooted does not require Vite at runtime, but the build 
 ## 1. Install
 
 ```sh
-pnpm add @rooted/components@beta
 pnpm add -D @rooted/application@beta vite typescript
+pnpm add @rooted/components@beta
 ```
 
 Rooted is in beta, so install from the `@beta` tag and pin exact versions. The [beta program](./beta.md) page explains why.
@@ -17,7 +17,7 @@ Add the rest as you need them: `@rooted/router` for routing, `@rooted/store` for
 
 ## 2. Configure Vite
 
-`rootedManifest()` from `@rooted/application` is the Vite config for a rooted app. It adds the CSS loader that step 6 relies on, and the build defaults the rest of the guides assume.
+`rootedManifest()` from `@rooted/application` is the Vite config for a rooted app. It configures everything rooted needs to function.
 
 ```ts
 // vite.config.mts
@@ -30,9 +30,9 @@ export default rootedManifest({
 })
 ```
 
-Be aware that it does more than load CSS. A production build also gets a service worker and web manifest ([PWA](./pwa.md)), and SEO output like `robots.txt` ([SEO](./seo.md)). Once you know where the app will be deployed, set `webManifest.url` to that address. The SEO output and the base path are built from it.
+Be aware, a production build also gets a service worker and web manifest ([PWA](./pwa.md)), and SEO output like `robots.txt` ([SEO](./seo.md)). Once you know where the app will be deployed, set `webManifest.url` to that address. The SEO output and the base path are built from it.
 
-Tell TypeScript what a `.css` import gives you:
+Configure TypeScript imports and other ambient types:
 
 ```ts
 // src/vite-env.d.ts

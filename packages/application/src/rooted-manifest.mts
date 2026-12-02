@@ -184,7 +184,8 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 					},
 				},
 				target: 'esnext',
-				cssMinify: 'lightningcss',
+				// Only with --minify, like `esbuild.minifyWhitespace` below. Lightning CSS ships with Vite, esbuild doesn't.
+				cssMinify: minify && 'lightningcss',
 				minify: 'terser',
 				// Only while developing. `bundleReport()` adds its own for the length of a report build.
 				sourcemap: environment.mode === 'development',
