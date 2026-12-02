@@ -115,7 +115,9 @@ const Application = component({
         textContent: 'My App',
       })
     )
-    append(create(Counter))
+    append(
+      create(Counter)
+    )
   },
 })
 
@@ -160,7 +162,9 @@ application(
   component({
     name: 'app',
     onMount({ append, create }) {
-      append(create(Router))
+      append(
+        create(Router)
+      )
     },
   })
 )
