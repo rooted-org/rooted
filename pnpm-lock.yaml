@@ -647,6 +647,9 @@ importers:
       '@rooted/util':
         specifier: workspace:^
         version: link:../util
+      lightningcss:
+        specifier: ^1.33.0
+        version: 1.33.0
       magic-string:
         specifier: ^1.4.5
         version: 1.4.5
@@ -660,9 +663,6 @@ importers:
       '@types/node':
         specifier: ^26.6.11
         version: 26.6.11
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
       tsx:
         specifier: ^4.23.15
         version: 4.23.15

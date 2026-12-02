@@ -117,6 +117,9 @@ function resolveBase(url: string | undefined): string | undefined {
  * Wires up the rooted plumbing (CSS loader, SEO plugins, sitemap, llms.txt,
  * robots.txt, PWA preset, import-cycle detector) plus your own `plugins` and `resolve` overrides.
  *
+ * CSS is only minified when the build runs with `--minify` (`vite build -- --minify`), so a plain build keeps CSS readable.
+ * Pass `--no-pwa` to skip generating the service worker.
+ *
  * Route SEO is not included, because this package knows nothing about routing.
  * If you use the router, add `routeSeoPlugin()` from `@rooted/seo/router` to `plugins`, next to `generateRouteManifest()`.
  *
@@ -184,7 +187,8 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 					},
 				},
 				target: 'esnext',
-				cssMinify: 'esbuild',
+				// Only with --minify, like `esbuild.minifyWhitespace` below. Lightning CSS ships with Vite, esbuild doesn't.
+				cssMinify: minify && 'lightningcss',
 				minify: 'terser',
 				// Only while developing. `bundleReport()` adds its own for the length of a report build.
 				sourcemap: environment.mode === 'development',

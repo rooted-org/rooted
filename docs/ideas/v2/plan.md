@@ -44,6 +44,7 @@ Open: whether `property()` updates re-render automatically or fire an event you 
 ### 2. The host element
 
 - Name hosts after the component (`{componentName}-{filepathId}`) instead of the generic `<r-->`, so they mean something in DevTools and in the accessibility tree.
+- Scope component CSS without the `r` attribute, and let `:scope` style the host. Today a `:scope` rule never matches, because the loader turns it into `[r="…"] :scope` and the host is `display: contents` anyway ([#498](https://github.com/rooted-org/rooted/issues/498)).
 - Let a component render as the element itself, so a row can be a `<tr>`. The direction is native `is` with the `@ungap/custom-elements` polyfill for Safari, hidden behind rooted's own API. See the [component model](./component-model.md#extending-built-in-elements).
 
 ### 3. Rendering on the server

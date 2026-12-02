@@ -2,20 +2,44 @@
 
 Build a working rooted app from scratch. By the end you have a component that mounts, an app shell, and (optionally) a route.
 
-This guide assumes Vite. Rooted does not require Vite at runtime, but the route discovery plugin and the CSS loader plugin do.
+This guide assumes Vite. Rooted does not require Vite at runtime, but the build setup, the route discovery plugin and the CSS loader do.
 
 ## 1. Install
 
 ```sh
+pnpm add -D @rooted/application@beta vite typescript
 pnpm add @rooted/components@beta
-pnpm add -D vite typescript
 ```
 
 Rooted is in beta, so install from the `@beta` tag and pin exact versions. The [beta program](./beta.md) page explains why.
 
 Add the rest as you need them: `@rooted/router` for routing, `@rooted/store` for shared state, `@rooted/storage` for `localStorage` and friends.
 
-## 2. Set up the page
+## 2. Configure Vite
+
+`rootedManifest()` from `@rooted/application` is the Vite config for a rooted app. It configures everything rooted needs to function.
+
+```ts
+// vite.config.mts
+import { rootedManifest } from '@rooted/application'
+
+export default rootedManifest({
+  webManifest: {
+    id: 'my-app',
+  },
+})
+```
+
+Be aware, a production build also gets a service worker and web manifest ([PWA](./pwa.md)), and SEO output like `robots.txt` ([SEO](./seo.md)). Once you know where the app will be deployed, set `webManifest.url` to that address. The SEO output and the base path are built from it.
+
+Configure TypeScript imports and other ambient types:
+
+```ts
+// src/vite-env.d.ts
+/// <reference types="@rooted/components/types" />
+```
+
+## 3. Set up the page
 
 Rooted mounts the app inside an element on the page. The default selector is `#app`.
 
@@ -36,9 +60,9 @@ Rooted mounts the app inside an element on the page. The default selector is `#a
 </html>
 ```
 
-The two stylesheets are the app's global CSS: `index.tokens.css` holds design values as CSS custom properties, `index.theme.css` holds app-global styles like fonts and the `#app` element. They're linked here so they load before any JavaScript. Step 5 covers component styles, [Styling](./styling.md) covers both files.
+The two stylesheets are the app's global CSS: `index.tokens.css` holds design values as CSS custom properties, `index.theme.css` holds app-global styles like fonts and the `#app` element. They're linked here so they load before any JavaScript. Step 6 covers component styles, [Styling](./styling.md) covers both files.
 
-## 3. Write a component
+## 4. Write a component
 
 ```ts
 // src/greeting.mts
@@ -54,7 +78,7 @@ export const Greeting = component({
 
 A component is a plain object with a `name` and an `onMount`. The runtime wraps it in a custom element when the component is mounted. The `name` must be unique across the whole app.
 
-## 4. Bootstrap the app
+## 5. Bootstrap the app
 
 ```ts
 // src/main.mts
@@ -65,18 +89,22 @@ import { Greeting } from './greeting.mts'
 
 const App = component({
   name: 'app',
-  onMount({ append, element }) {
+  onMount({ append, create, element }) {
     append(element('h1', { textContent: 'My App' }))
-    append(Greeting)
+    append(
+      create(Greeting)
+    )
   },
 })
 
 application(App)
 ```
 
+`append` takes nodes and strings, not component definitions. `create(Greeting)` turns the definition into an element you can append.
+
 `application(App)` looks for `#app` and mounts the app root inside it, replacing whatever it held. The `#app` element itself stays, which is what lets a pre-rendered page find it again in the browser. You can pass `{ selector: '#root' }` or `{ element: someNode }` if you want something different.
 
-## 5. Add styles
+## 6. Add styles
 
 CSS lives in `.css` files next to the component. Import the file as a CSS module and pass it to `styles`.
 
@@ -97,21 +125,18 @@ export const Greeting = component({
 
 ```css
 /* src/greeting.css */
-:scope {
-  display: block;
-  padding: 1rem;
-}
-
 .message {
   color: tomato;
 }
 ```
 
-`:scope` is the host element of the component. Class names are scoped to this component only.
+Class names are scoped to this component only. The component's host element is `display: contents`, so it has no box of its own and styling it does nothing. When you need padding or a border around the content, put a class on an element of your own.
+
+The CSS loader that `rootedManifest()` added in step 2 is what turns the import into a scoped CSS module.
 
 For the full CSS layering story, see [Styling](./styling.md).
 
-## 6. Add a route (optional)
+## 7. Add a route (optional)
 
 Routes live in `_routes.mts` files next to the components they render. The Vite plugin discovers them at build time and writes a generated file that imports every route at once.
 
@@ -129,12 +154,17 @@ export const ArticleRoute = route`/articles/${token('id', Number)}/`({
 })
 ```
 
+Add the route manifest plugin to the config from step 2:
+
 ```ts
 // vite.config.mts
-import { defineConfig } from 'vite'
+import { rootedManifest } from '@rooted/application'
 import { generateRouteManifest } from '@rooted/router/manifest'
 
-export default defineConfig({
+export default rootedManifest({
+  webManifest: {
+    id: 'my-app',
+  },
   plugins: [
     generateRouteManifest({
       glob: './src/**/_routes.mts',
@@ -148,6 +178,7 @@ The plugin writes `src/_routes.g.mts` on build, so it isn't there yet on a fresh
 
 ```ts
 // src/vite-env.d.ts
+/// <reference types="@rooted/components/types" />
 /// <reference types="@rooted/router/types" />
 ```
 
@@ -170,14 +201,28 @@ const Router = router({
 application(
   component({
     name: 'app',
-    onMount({ append }) {
-      append(Router)
+    onMount({ append, create }) {
+      append(
+        create(Router)
+      )
     },
   })
 )
 ```
 
 For the full router story, see [Routing](./routing.md).
+
+## 8. Build for production
+
+```json
+// package.json
+"scripts": {
+  "dev": "vite",
+  "build": "vite build -- --minify"
+}
+```
+
+Without `--minify` the CSS isn't minified, which is handy when you want to read the output, and not what you want to ship. The `--` keeps Vite from reading the flag as its own option, the same as `--no-pwa` in [PWA](./pwa.md).
 
 ## Where to next
 

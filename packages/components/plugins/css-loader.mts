@@ -270,9 +270,11 @@ export type CssLoaderOptions = {
  * Returns two plugins. Pass the array directly to Vite's `plugins` option;
  * Vite flattens nested plugin arrays automatically.
  *
+ * `rootedManifest()` from `@rooted/application` already adds this, so you only need it in a hand-written Vite config.
+ *
  * @example `vite.config.ts`
  * ```ts
- * import { cssLoader } from '@rooted/components/plugin'
+ * import { cssLoader } from '@rooted/components/css-loader'
  * export default defineConfig({ plugins: [cssLoader({ minify: true })] })
  * ```
  */
@@ -410,16 +412,16 @@ export function cssLoader(options: CssLoaderOptions = {}): Plugin[] {
 
 		async renderChunk(code) {
 			if (pending.size === 0) return
-			const { transform } = options.minify ? await import('esbuild') : { transform: undefined }
-			const minify = async (css: string) => transform
-				// eslint-disable-next-line unicorn/no-await-expression-member
-				? (await transform(css, { loader: 'css', minify: true })).code
+			// Lightning CSS, because Vite depends on it already. esbuild is only an optional peer of Vite.
+			const { transform } = options.minify ? await import('lightningcss') : { transform: undefined }
+			const minify = (css: string, filename: string) => transform
+				? new TextDecoder().decode(transform({ filename, code: new TextEncoder().encode(css), minify: true }).code)
 				: css
 			// Emit CSS assets on first chunk (Rollup deduplicates by content+name).
 			for (const [filePath, { stem, css }] of pending) {
 				if (!emittedReferences.has(filePath)) {
 					emittedReferences.set(filePath,
-						this.emitFile({ type: 'asset', name: `${stem}.css`, source: await minify(css) }),
+						this.emitFile({ type: 'asset', name: `${stem}.css`, source: minify(css, `${stem}.css`) }),
 					)
 				}
 			}

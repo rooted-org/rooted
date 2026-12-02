@@ -143,7 +143,9 @@ const Router = router({
 Mount it like any other component:
 
 ```ts
-append(Router)
+append(
+  create(Router)
+)
 ```
 
 ### How routes are picked
