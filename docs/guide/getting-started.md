@@ -125,17 +125,12 @@ export const Greeting = component({
 
 ```css
 /* src/greeting.css */
-:scope {
-  display: block;
-  padding: 1rem;
-}
-
 .message {
   color: tomato;
 }
 ```
 
-`:scope` is the host element of the component. Class names are scoped to this component only.
+Class names are scoped to this component only. The component's host element is `display: contents`, so it has no box of its own and styling it does nothing. When you need padding or a border around the content, put a class on an element of your own.
 
 The CSS loader that `rootedManifest()` added in step 2 is what turns the import into a scoped CSS module.
 

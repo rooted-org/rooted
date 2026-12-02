@@ -159,6 +159,8 @@ A plain element selector like `h1 { ... }` is also scoped, so it only affects `h
 
 It's meant for the odd selector inside a component. Rules that are global to the app belong in `index.theme.css`.
 
+You can't style the host element itself. It's `display: contents`, so it has no box, and a `:scope` rule doesn't match it either. Wrap the content in an element of your own and style that. See [advanced/internals](../advanced/internals.md#why-display-contents) for why.
+
 For the gritty details, see [advanced/internals](../advanced/internals.md).
 
 ## What does not belong in component CSS
