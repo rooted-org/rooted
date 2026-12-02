@@ -91,9 +91,24 @@
 }
 
 .VPHome .VPFeature .title,
-.VPHome .VPFeature .details {
+.VPHome .VPFeature .details,
+.VPHome .VPFeature .link-text {
 	padding-right: 24px;
 	padding-left: 24px;
+}
+
+/*
+ * Linked blocks get a green outline on hover and keyboard focus.
+ * VitePress colours the border on hover, but the blocks have none, and an inset line would hide behind the illustration.
+ */
+.VPHome .VPFeature.link {
+	transition: outline-color 0.25s;
+	outline: 2px solid transparent;
+}
+
+.VPHome .VPFeature.link:hover,
+.VPHome .VPFeature.link:focus-visible {
+	outline-color: var(--vp-c-brand-1);
 }
 
 @media (min-width: 960px) {
