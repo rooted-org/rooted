@@ -270,9 +270,11 @@ export type CssLoaderOptions = {
  * Returns two plugins. Pass the array directly to Vite's `plugins` option;
  * Vite flattens nested plugin arrays automatically.
  *
+ * `rootedManifest()` from `@rooted/application` already adds this, so you only need it in a hand-written Vite config.
+ *
  * @example `vite.config.ts`
  * ```ts
- * import { cssLoader } from '@rooted/components/plugin'
+ * import { cssLoader } from '@rooted/components/css-loader'
  * export default defineConfig({ plugins: [cssLoader({ minify: true })] })
  * ```
  */

@@ -26,7 +26,7 @@ export const Example = component({
 
 | Method | What it does |
 |--------|--------------|
-| `append(...nodes)` | Append nodes (or other components, or strings) to the host. |
+| `append(...nodes)` | Append nodes (including components made with `create`, or strings) to the host. |
 | `prepend(...nodes)` | Prepend to the host. |
 | `insertBefore(node, ref)` | Insert a node before a given child. |
 | `swap(newNode, oldChild)` | Replace a specific child. |
@@ -41,7 +41,9 @@ export const Example = component({
 
 - A string (becomes a text node).
 - A `Node` produced by `element(...)`.
-- A component value created by `component(...)` (mounted automatically).
+- A component instance made with `create(...)` (it mounts when it's appended).
+
+A component definition from `component(...)` is not one of them. `append(Greeting)` doesn't type-check, `append(create(Greeting))` does.
 
 This is the entire DOM API. There is no template language, no JSX, and no virtual DOM. The methods do exactly what their names say.
 
@@ -221,7 +223,7 @@ One thing to watch: a leading `undefined` or `null` is read as the condition, so
 
 ## Typed options
 
-A component can take options. Set them as the second argument to `create` (or `append(MyComponent, options)`).
+A component can take options. Pass them as the second argument to `create`.
 
 ```ts
 type GreetingOptions = { name: string }
@@ -239,7 +241,9 @@ export const Greeting = component<GreetingOptions>({
 ```
 
 ```ts
-append(Greeting, { name: 'world' })
+append(create(Greeting, {
+  name: 'world',
+}))
 ```
 
 The options type flows through. If you forget a required field, TypeScript complains.
