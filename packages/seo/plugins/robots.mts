@@ -1,6 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { trackBuildFailure } from './build-failure.mts'
 import { seoPluginName } from './plugin-names.mts'
 
 import type { SeoApi } from './seo-api.mts'
@@ -56,8 +57,11 @@ export function robotsPlugin(
 	let config: ResolvedConfig
 	let seoApi: SeoApi | undefined
 
+	const build = trackBuildFailure()
+
 	return {
 		name: 'rooted:robots',
+		...build.hooks,
 		apply: 'build',
 
 		configResolved(resolved) {
@@ -67,6 +71,8 @@ export function robotsPlugin(
 		},
 
 		async closeBundle() {
+			if (build.failed()) return
+
 			const outputPath = path.join(config.build.outDir, 'robots.txt')
 
 			if (options?.content !== undefined) {

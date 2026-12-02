@@ -1,6 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { trackBuildFailure } from './build-failure.mts'
 import { seoPluginName } from './plugin-names.mts'
 
 import type { LlmsTxtOptions, SeoApi } from './seo-api.mts'
@@ -35,8 +36,11 @@ export function llmsTxtPlugin(
 			: config.base + staticPath.slice(1)
 	}
 
+	const build = trackBuildFailure()
+
 	return {
 		name: 'rooted:llms-txt',
+		...build.hooks,
 		apply: 'build',
 
 		configResolved(resolved) {
@@ -46,6 +50,8 @@ export function llmsTxtPlugin(
 		},
 
 		async closeBundle() {
+			if (build.failed()) return
+
 			await seoApi?.prepare()
 
 			const lines: string[] = []

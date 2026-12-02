@@ -3,6 +3,7 @@ import path from 'node:path'
 
 import { glob } from 'tinyglobby'
 
+import { trackBuildFailure } from './build-failure.mts'
 import { gitLastModified } from './git-last-modified.mts'
 import { seoPluginName } from './plugin-names.mts'
 import { injectCanonical, injectHeadLinks, injectMetaTags, injectOgTags, injectRootJsonLd } from './seo-html.mts'
@@ -126,8 +127,11 @@ export function seoPlugin(
 			: config.base + staticPath.slice(1)
 	}
 
+	const build = trackBuildFailure()
+
 	return {
 		name: seoPluginName,
+		...build.hooks,
 		apply: 'build',
 
 		api: {
@@ -183,6 +187,8 @@ export function seoPlugin(
 		},
 
 		async closeBundle() {
+			if (build.failed()) return
+
 			await prepare()
 
 			const outputDirectory = config.build.outDir
