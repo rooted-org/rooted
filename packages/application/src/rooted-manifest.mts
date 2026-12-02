@@ -184,7 +184,7 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 					},
 				},
 				target: 'esnext',
-				cssMinify: 'esbuild',
+				cssMinify: 'lightningcss',
 				minify: 'terser',
 				// Only while developing. `bundleReport()` adds its own for the length of a report build.
 				sourcemap: environment.mode === 'development',
