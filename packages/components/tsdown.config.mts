@@ -20,7 +20,7 @@ export default defineConfig([
 		platform: 'node',
 		treeshake: { moduleSideEffects: 'no-external' },
 		tsconfig: 'tsconfig.plugin.json',
-		deps: { neverBundle: ['esbuild'] },
+		deps: { neverBundle: ['lightningcss'] },
 		dts: true,
 		clean: true,
 		sourcemap: 'inline',

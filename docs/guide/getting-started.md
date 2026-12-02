@@ -213,6 +213,18 @@ application(
 
 For the full router story, see [Routing](./routing.md).
 
+## 8. Build for production
+
+```json
+// package.json
+"scripts": {
+  "dev": "vite",
+  "build": "vite build -- --minify"
+}
+```
+
+Without `--minify` the CSS isn't minified, which is handy when you want to read the output, and not what you want to ship. The `--` keeps Vite from reading the flag as its own option, the same as `--no-pwa` in [PWA](./pwa.md).
+
 ## Where to next
 
 - [Application model](./application-model.md). The vertical-slice layout rooted apps use, and how the pieces fit together.

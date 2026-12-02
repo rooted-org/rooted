@@ -67,6 +67,7 @@
 	"dependencies": {
 		"@rooted/elements": "workspace:^",
 		"@rooted/util": "workspace:^",
+		"lightningcss": "^1.33.0",
 		"magic-string": "^1.4.5"
 	},
 	"peerDependencies": {
@@ -76,7 +77,6 @@
 		"@rooted/development": "workspace:*",
 		"@rooted/tsdown": "workspace:^",
 		"@types/node": "^26.6.11",
-		"esbuild": "^0.28.2",
 		"tsx": "^4.23.15",
 		"vite": "^8.4.0"
 	}
