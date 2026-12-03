@@ -100,7 +100,7 @@ create(Router, {
 })
 ```
 
-`titleSuffix` is appended to every runtime title that comes from a route's `seo.title`. `deploymentUrl` is used to build absolute canonical URLs for dynamic routes. `defaultOgImage` is the fallback when a route has no `seo.image`.
+`titleSuffix` is appended to every runtime title that comes from a route's `seo.title`. `deploymentUrl` is used to build absolute canonical URLs for dynamic routes. `defaultOgImage` is the fallback when a route has no `seo.image`. Like `seo.image`, a path is taken as a file in `public/` and gets the deployment URL (or the current origin plus the Vite base) in front, so `/og/site.png` ends up absolute.
 
 ## Build-time tooling
 
