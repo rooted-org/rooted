@@ -32,9 +32,9 @@ If a middleware file throws while loading or registering, the failure is logged 
 
 Each file must export a default function that receives the app instance. The `createMiddleware` helper exported by both adapters is an identity function that types the parameter for you, so editors pick up the Fastify or Express instance without manual annotations.
 
-Import it from the `/middleware` subpath, not the package root. The root is the Vite plugin, so it carries the adapter machinery your middleware files never touch -- they're run by the server, not by Vite. The subpath is the helper and nothing else: it compiles to one identity function with no imports at all, so loading it costs nothing.
+Import it from the `/middleware` subpath, not the package root. The root is the Vite plugin, so it carries the adapter machinery your middleware files never touch: they're run by the server, not by Vite. The subpath is the helper and nothing else: it compiles to one identity function with no imports at all, so loading it costs nothing.
 
-**Fastify** -- register a proxy to a backend API:
+**Fastify**: register a proxy to a backend API:
 
 ```ts
 // src/server-middleware/01-api-proxy.mts
@@ -49,7 +49,7 @@ export default createMiddleware(async (app) => {
 })
 ```
 
-**Express** -- same idea with `http-proxy-middleware`:
+**Express**: same idea with `http-proxy-middleware`:
 
 ```ts
 // src/server-middleware/01-api-proxy.mts
@@ -79,19 +79,19 @@ dist/
   ...
 ```
 
-The middleware folder is part of the build artifact. You don't need to copy anything separately when deploying -- just ship the whole `dist/` directory.
+The middleware folder is part of the build artifact. You don't need to copy anything separately when deploying, just ship the whole `dist/` directory.
 
 ## Limits
 
 Your middleware runs before the rooted handlers, in dev and in the built server alike, so a route you register wins over the 404 handling. The reverse doesn't exist: there is no hook for running things after. If you need a post-handler step (response transformation, logging tail), use Fastify's `onSend` hook or Express's response middleware from inside your middleware file.
 
-Each file in the folder is treated as a separate middleware entry, so don't drop shared helper files in there -- they get executed as middleware too. Put helpers in a sibling folder (e.g. `src/server-middleware-shared/`) and import them with relative paths; rolldown bundles them into the output `.mjs` automatically.
+Each file in the folder is treated as a separate middleware entry, so don't drop shared helper files in there, they get executed as middleware too. Put helpers in a sibling folder (e.g. `src/server-middleware-shared/`) and import them with relative paths; rolldown bundles them into the output `.mjs` automatically.
 
 ### Dev and preview specifically
 
 Dev is not a perfect copy of the generated server. The differences are all in the same direction: in dev, a request your framework has no route for is Vite's, not yours.
 
-- Global Fastify hooks don't run for requests that fall through. This is deliberate -- an `onRequest` auth hook would otherwise reject the dev client's own module and asset requests -- but it does mean a hook you rely on in production isn't exercised in dev.
+- Global Fastify hooks don't run for requests that fall through. This is deliberate (an `onRequest` auth hook would otherwise reject the dev client's own module and asset requests), but it does mean a hook you rely on in production isn't exercised in dev.
 - A `setNotFoundHandler` you register won't fire in dev, because unmatched requests go to Vite instead of your 404.
 - Fastify middleware mounted with `@fastify/middie` (`app.use('/api', ...)`) doesn't register a route, so those requests fall through to Vite. Register a route (`app.get`, `app.all`, `@fastify/http-proxy`) if you need it in dev.
 - The Fastify instance runs with `logger: false` in dev, because pino's JSON output interleaved with Vite's is unreadable. The generated `server.mjs` still logs.

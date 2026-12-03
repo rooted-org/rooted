@@ -300,18 +300,37 @@ It takes no arguments: every mounted router is scrolled back to the position sav
 A gate is a self-managing component that mounts and unmounts a piece of UI based on whether a route matches. Gates run independently of the router. They are the right tool when one shell needs to show different sub-content at different URLs.
 
 ```ts
-import { gate, route, token } from '@rooted/router'
+// src/articles/_routes.mts
+import { route, token } from '@rooted/router/routes'
 
 export const ArticleRoute = route`/articles/${token('id', Number)}/`({
-  resolve: ({ create }) => create(ArticleShell),
+  async resolve({ create }) {
+    const { ArticleShell } = await import('./article-shell.mts')
+    return create(ArticleShell)
+  },
 })
-
-const ArticleGate = gate(ArticleRoute, ({ id }) => create(ArticleContent, {
-  id
-}))
-
-// Inside ArticleShell:
-append(ArticleGate)
 ```
+
+```ts
+// src/articles/article-shell.mts
+import { component } from '@rooted/components'
+import { gate } from '@rooted/router'
+
+import { ArticleRoute } from './_routes.mts'
+import { ArticleContent } from './article-content.mts'
+
+export const ArticleShell = component({
+  name: 'article-shell',
+  onMount({ append, create }) {
+    append(
+      gate(ArticleRoute, ({ id }) => create(ArticleContent, {
+        id,
+      }))
+    )
+  },
+})
+```
+
+`gate()` gives you an element, so build it inside `onMount`, where `create` is in scope, and append it like any other.
 
 The gate calls its render function when the route matches and removes the rendered content when it stops matching. If the route stays matched but the tokens change (different article id), the content is re-rendered with the new tokens.

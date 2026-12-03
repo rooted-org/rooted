@@ -17,8 +17,8 @@ Each adapter handles two things: writing a catch-all fallback so the browser-sid
 **Routed adapters** are for Node.js servers (Fastify, Express). They write:
 
 - The same pre-rendered route files as static adapters.
-- `routes.json` -- a small JSON file the generated server reads at startup.
-- `server.mjs` -- a ready-to-run Node server. Start it with `node dist/server.mjs`.
+- `routes.json`, a small JSON file the generated server reads at startup.
+- `server.mjs`, a ready-to-run Node server. Start it with `node dist/server.mjs`.
 
 ## Picking an adapter
 
@@ -175,7 +175,7 @@ pnpm add fastify @fastify/static
 pnpm add express
 ```
 
-The routed adapter approach works for any Node.js host: Railway, Render, fly.io, Heroku, a VPS, or anything that can run `node dist/server.mjs`. No host-specific adapter is needed for these -- just use Fastify or Express.
+The routed adapter approach works for any Node.js host: Railway, Render, fly.io, Heroku, a VPS, or anything that can run `node dist/server.mjs`. No host-specific adapter is needed for these, just use Fastify or Express.
 
 If you need to register Fastify plugins or Express middleware (proxies, auth, rate-limiting) alongside the rooted handlers, see [advanced/server-middleware](../advanced/server-middleware.md). That middleware also runs in `vite dev` and `vite preview`, so you don't need a second process to reach your own routes while developing.
 
@@ -190,7 +190,7 @@ Use `actions/configure-pages`, `actions/upload-pages-artifact`, and `actions/dep
 A `pages` job with `artifacts.paths: [public]` is the convention. Rename your output directory to `public` or copy it there, then GitLab serves it automatically. See [GitLab Pages CI/CD](https://docs.gitlab.com/ee/user/project/pages/getting_started/pages_from_scratch.html).
 
 **Netlify**\
-Netlify auto-deploys from git with no CI config needed -- just set the build command (`pnpm build`) and publish directory (`dist`) in the Netlify dashboard. For other CI pipelines, install the Netlify CLI and run `netlify deploy --dir dist --prod`.
+Netlify auto-deploys from git with no CI config needed. Set the build command (`pnpm build`) and publish directory (`dist`) in the Netlify dashboard. For other CI pipelines, install the Netlify CLI and run `netlify deploy --dir dist --prod`.
 
 **Cloudflare Pages**\
 Cloudflare Pages auto-deploys from git. For other pipelines, use Wrangler: `wrangler pages deploy dist`.
@@ -205,7 +205,7 @@ Install the Firebase CLI, run `firebase login` once, then `firebase deploy` afte
 Use the `azure/static-web-apps-deploy` GitHub Action. It handles both build and deploy. See [Azure SWA deployment](https://docs.microsoft.com/en-us/azure/static-web-apps/github-actions-workflow).
 
 **Node.js servers (any host)**\
-Build with `pnpm build`, copy the `dist/` directory to your host, and run `node dist/server.mjs`. The exact deployment mechanism depends on the host (Railway, Render, fly.io, Heroku, etc.) but none of them need a dedicated adapter -- the generated server works everywhere Node runs.
+Build with `pnpm build`, copy the `dist/` directory to your host, and run `node dist/server.mjs`. The exact deployment mechanism depends on the host (Railway, Render, fly.io, Heroku, etc.) but none of them need a dedicated adapter: the generated server works everywhere Node runs.
 
 ## Writing your own adapter
 
@@ -225,8 +225,8 @@ export function myHostAdapter(): Plugin[] {
     // It defaults to 'not-found'.
     dynamicRoutes: 'not-found',
     async setup({ outputDirectory, resolvedRoutes }) {
-      // resolvedRoutes.staticPaths  -- pre-rendered paths
-      // resolvedRoutes.dynamicPatterns  -- :param patterns
+      // resolvedRoutes.staticPaths: pre-rendered paths
+      // resolvedRoutes.dynamicPatterns: :param patterns
       await writeFile(
         path.join(outputDirectory, '_my-host-config'),
         buildMyConfig(resolvedRoutes),

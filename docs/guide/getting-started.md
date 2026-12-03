@@ -39,6 +39,18 @@ Configure TypeScript imports and other ambient types:
 /// <reference types="@rooted/components/types" />
 ```
 
+Point TypeScript at the preset that ships with `@rooted/application`:
+
+```json
+// tsconfig.json
+{
+  "extends": "@rooted/application/tsconfig",
+  "include": ["src"]
+}
+```
+
+The preset is set up for Vite: bundler module resolution, `noEmit`, strict mode, and `allowImportingTsExtensions`, which the `.mts` imports in this guide need. Vite doesn't type check, so run `tsc` yourself (or in CI) to catch type errors.
+
 ## 3. Set up the page
 
 Rooted mounts the app inside an element on the page. The default selector is `#app`.
@@ -61,6 +73,8 @@ Rooted mounts the app inside an element on the page. The default selector is `#a
 ```
 
 The two stylesheets are the app's global CSS: `index.tokens.css` holds design values as CSS custom properties, `index.theme.css` holds app-global styles like fonts and the `#app` element. They're linked here so they load before any JavaScript. Step 6 covers component styles, [Styling](./styling.md) covers both files.
+
+Create both files next to `index.html`, in the project root. Empty is fine for now. Don't put them in `public/`: from the root, Vite bundles and minifies them, from `public/` it copies them as they are. If they're missing, the build doesn't fail, it warns that they "don't exist at build time" and the browser gets a 404 for each.
 
 ## 4. Write a component
 
