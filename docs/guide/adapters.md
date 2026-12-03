@@ -49,11 +49,13 @@ Add the adapter to your `vite.config.mts`:
 ```ts
 import { rootedManifest } from '@rooted/application'
 import { generateRouteManifest } from '@rooted/router/manifest'
+import { routeSeoPlugin } from '@rooted/seo/router'
 import { githubPagesAdapter } from '@rooted-adapters/github-pages'
 
 export default rootedManifest({
   plugins: [
     generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' }),
+    routeSeoPlugin(),
     githubPagesAdapter(),
   ],
   webManifest: {
@@ -62,6 +64,8 @@ export default rootedManifest({
   },
 })
 ```
+
+`routeSeoPlugin()` isn't about adapters, it feeds your routes to the sitemap and per-page meta tags. It comes from `@rooted/seo`, which you install with `pnpm add -D @rooted/seo@beta`. See [SEO](./seo.md).
 
 ## Providing routes
 
@@ -74,6 +78,7 @@ This is the standard path. The manifest plugin scans your `_routes.mts` files at
 ```ts
 plugins: [
   generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' }),
+  routeSeoPlugin(),
   githubPagesAdapter(),
 ]
 ```

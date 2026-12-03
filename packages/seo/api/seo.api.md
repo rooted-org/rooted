@@ -65,7 +65,7 @@ export type RobotsOptions = {
 };
 
 // @internal
-export function robotsPlugin(deploymentUrl: string | undefined, options: RobotsOptions | undefined): Plugin_2;
+export function robotsPlugin(options: RobotsOptions | undefined): Plugin_2;
 
 // @public
 export type RouteHeadLink = {
@@ -89,7 +89,7 @@ export type RouteSeoProvider = (staticPath: string) => PageSeoMetadata | undefin
 // @public
 export type SeoApi = {
     addSitemap(sitemap: AdditionalSitemap): void;
-    getSitemapUrl(): string | undefined;
+    getSitemapUrl(): Promise<string | undefined>;
     injectRouteHtml(html: string, staticPath: string): string;
     injectRootHtml(html: string): string;
     addRouteHeadLinks(provider: RouteHeadLinkProvider): void;

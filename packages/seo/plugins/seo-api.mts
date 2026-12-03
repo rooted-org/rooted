@@ -203,12 +203,15 @@ export type SeoApi = {
 	 */
 	addSitemap(sitemap: AdditionalSitemap): void
 	/**
-	 * Returns the URL of the primary sitemap file for use in `robots.txt`.
+	 * The URL of the sitemap file to list in `robots.txt`, or `undefined` when the build doesn't write one.
 	 *
-	 * Returns `sitemap-index.xml` when additional sitemaps are registered,
-	 * `sitemap.xml` otherwise. Returns `undefined` when no deployment URL is configured.
+	 * That's `sitemap-index.xml` when additional sitemaps are registered, otherwise `sitemap.xml` when there are pages to list.
+	 * Without a deployment URL there's no absolute URL to give, so it's `undefined` then too.
+	 *
+	 * It's async because whether `sitemap.xml` gets written depends on the pages, which are only known during `closeBundle`.
+	 * Call it from `closeBundle`, after the other plugins have registered their providers.
 	 */
-	getSitemapUrl(): string | undefined
+	getSitemapUrl(): Promise<string | undefined>
 	/**
 	 * Injects per-page meta tags into an HTML string for a static route.
 	 *

@@ -42,18 +42,15 @@ const DEFAULT_AI_CRAWLERS = [
  * By default produces:
  * - `User-agent: * / Allow: /` for all crawlers
  * - Individual `Allow: /` entries for common AI crawlers
- * - A `Sitemap:` line pointing to `sitemap-index.xml` (when additional sitemaps
- *   are registered) or `sitemap.xml`, when a deployment URL is configured
+ * - A `Sitemap:` line, only when the build writes a sitemap and a deployment URL is configured.
+ *   See {@link SeoApi.getSitemapUrl}.
  *
  * Pass `robots: false` in the `seo` manifest options to disable this plugin.
  *
  * @internal Automatically included by {@link rootedManifest}. Configure via
  * `seo.robots` in the manifest options.
  */
-export function robotsPlugin(
-	deploymentUrl: string | undefined,
-	options: RobotsOptions | undefined,
-): Plugin {
+export function robotsPlugin(options: RobotsOptions | undefined): Plugin {
 	let config: ResolvedConfig
 	let seoApi: SeoApi | undefined
 
@@ -86,8 +83,7 @@ export function robotsPlugin(
 				'',
 			])
 
-			const sitemapUrl = seoApi?.getSitemapUrl()
-				?? (deploymentUrl ? new URL('sitemap.xml', deploymentUrl).href : undefined)
+			const sitemapUrl = await seoApi?.getSitemapUrl()
 
 			const content = [
 				'User-agent: *',

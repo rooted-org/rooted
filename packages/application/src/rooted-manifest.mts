@@ -209,7 +209,7 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 				seoPlugin(manifest.webManifest.url, manifest.webManifest, manifest.seo),
 				seoDefaultsPlugin(),
 				manifest.prerender && prerenderSettings(manifest.prerender),
-				manifest.seo?.robots !== false && robotsPlugin(manifest.webManifest.url, manifest.seo?.robots),
+				manifest.seo?.robots !== false && robotsPlugin(manifest.seo?.robots),
 				manifest.seo?.llmsTxt !== false && llmsTxtPlugin(manifest.webManifest.url, manifest.webManifest, manifest.seo?.llmsTxt || undefined),
 			],
 		}

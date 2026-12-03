@@ -152,6 +152,13 @@ For the full CSS layering story, see [Styling](./styling.md).
 
 ## 7. Add a route (optional)
 
+Install the router, and `@rooted/seo` for the plugin that turns your routes into SEO output:
+
+```sh
+pnpm add @rooted/router@beta
+pnpm add -D @rooted/seo@beta
+```
+
 Routes live in `_routes.mts` files next to the components they render. The Vite plugin discovers them at build time and writes a generated file that imports every route at once.
 
 ```ts
@@ -168,12 +175,13 @@ export const ArticleRoute = route`/articles/${token('id', Number)}/`({
 })
 ```
 
-Add the route manifest plugin to the config from step 2:
+Add the route manifest plugin and `routeSeoPlugin()` to the config from step 2. The second one feeds your routes to the sitemap and the per-page meta tags ([SEO](./seo.md)):
 
 ```ts
 // vite.config.mts
 import { rootedManifest } from '@rooted/application'
 import { generateRouteManifest } from '@rooted/router/manifest'
+import { routeSeoPlugin } from '@rooted/seo/router'
 
 export default rootedManifest({
   webManifest: {
@@ -184,6 +192,7 @@ export default rootedManifest({
       glob: './src/**/_routes.mts',
       routeManifestPath: './src/_routes.g.mts',
     }),
+    routeSeoPlugin(),
   ],
 })
 ```
