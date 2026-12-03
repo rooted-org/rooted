@@ -7,6 +7,7 @@ import { route } from '../src/route.mts'
 import { token } from '../src/route.tokens.mts'
 import { applyRouteSeoMeta } from '../src/seo-meta.mts'
 
+import type { SeoDefaults } from '../src/seo-meta.defaults.mts'
 import type { ElementFactory } from '@rooted/components/elements'
 
 const elementFactory = ((tag: string, properties: Record<string, string>) => {
@@ -182,14 +183,20 @@ describe('route() — lazy seo resolvers', () => {
 })
 
 describe('applyRouteSeoMeta()', () => {
-	const defaults = { title: 'Site title', description: 'Site description' }
+	const defaults: SeoDefaults = {
+		title: 'Site title',
+		description: 'Site description',
+		deploymentUrl: undefined,
+		titleSuffix: undefined,
+		defaultOgImage: undefined,
+	}
 
 	afterEach(() => {
 		vi.unstubAllEnvs()
 	})
 
-	function apply(seo: Parameters<typeof applyRouteSeoMeta>[0], options?: Parameters<typeof applyRouteSeoMeta>[2]) {
-		applyRouteSeoMeta(seo, '/test/', options, defaults, elementFactory)
+	function apply(seo: Parameters<typeof applyRouteSeoMeta>[0], settings: Partial<SeoDefaults> = {}) {
+		applyRouteSeoMeta(seo, '/test/', { ...defaults, ...settings }, elementFactory)
 	}
 
 	function meta(selector: string) {
@@ -310,7 +317,7 @@ describe('applyRouteSeoMeta()', () => {
 
 	test('points canonical at the current path without seo metadata', () => {
 		// Arrange
-		applyRouteSeoMeta({ title: 'Previous' }, '/previous/', { deploymentUrl: 'https://example.com/' }, defaults, elementFactory)
+		applyRouteSeoMeta({ title: 'Previous' }, '/previous/', { ...defaults, deploymentUrl: 'https://example.com/' }, elementFactory)
 
 		// Act
 		apply(undefined, { deploymentUrl: 'https://example.com/' })
