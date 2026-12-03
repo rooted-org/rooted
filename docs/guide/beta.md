@@ -28,6 +28,20 @@ To pin exact versions with pnpm:
 pnpm add --save-exact @rooted/components@beta @rooted/router@beta
 ```
 
+### pnpm 11 and newer: the release-age delay
+
+pnpm 11 and newer won't install a version that's less than a day old (`minimumReleaseAge`). For a day after each release, `@beta` quietly resolves to the previous beta instead, and if a release only bumped some packages, you can end up with a mix of old and new ones.
+
+That delay is a supply chain safeguard, so think before you switch it off. To skip it for rooted only, list the scopes in `pnpm-workspace.yaml`:
+
+```yaml
+minimumReleaseAgeExclude:
+  - '@rooted/*'
+  - '@rooted-adapters/*'
+```
+
+Everything else, including rooted's own dependencies, still waits the full day.
+
 ### Requirements
 
 | Tool | Version |
