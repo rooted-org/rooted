@@ -106,19 +106,7 @@ describe('observeDocument()', () => {
 		expect(ogLocales()).toHaveLength(0)
 	})
 
-	test('uses the deploymentUrl when provided', () => {
-		// Arrange
-		visit('/nl-NL/about/')
-
-		// Act
-		dispose = localization.observeDocument({ deploymentUrl: 'https://example.com/' })
-
-		// Assert
-
-		expect(alternateLinks().find(l => l.hreflang === 'nl-NL')?.href).toBe('https://example.com/nl-NL/about/')
-	})
-
-	test('uses the deployment url from the build when none is provided', () => {
+	test('builds the alternate links on the deployment url from the build', () => {
 		// Arrange
 		vi.stubEnv('ROOTED_DEPLOYMENT_URL', 'https://built.example.com/')
 		visit('/nl-NL/about/')
@@ -128,18 +116,6 @@ describe('observeDocument()', () => {
 
 		// Assert
 		expect(alternateLinks().find(l => l.hreflang === 'nl-NL')?.href).toBe('https://built.example.com/nl-NL/about/')
-	})
-
-	test('prefers the provided deploymentUrl over the one from the build', () => {
-		// Arrange
-		vi.stubEnv('ROOTED_DEPLOYMENT_URL', 'https://built.example.com/')
-		visit('/nl-NL/about/')
-
-		// Act
-		dispose = localization.observeDocument({ deploymentUrl: 'https://example.com/' })
-
-		// Assert
-		expect(alternateLinks().find(l => l.hreflang === 'nl-NL')?.href).toBe('https://example.com/nl-NL/about/')
 	})
 
 	test('dispose removes the managed tags and stops observing', () => {

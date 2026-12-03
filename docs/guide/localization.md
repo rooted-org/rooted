@@ -287,7 +287,7 @@ Localized pages should also declare their language and alternates. Two pieces, u
 const dispose = localization.observeDocument()
 ```
 
-The alternate links are built on `webManifest.url` from your `rootedManifest`, like the pre-rendered ones. Pass `{ deploymentUrl }` only if the live links should point somewhere else.
+The alternate links are built on `webManifest.url` from your `rootedManifest`, like the pre-rendered ones. Under `vite dev` they use the dev server's origin.
 
 **At build time**, the `localizationSeo` Vite plugin writes the same things into the prerendered HTML (the runtime tags never end up in static files, prerender snapshots only capture the document body):
 
