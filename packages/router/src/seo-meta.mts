@@ -1,4 +1,4 @@
-import { environment } from '@rooted/util'
+import { baseUrl, environment } from '@rooted/util'
 
 import type { RouteSeoMetadata } from './route.metadata.mts'
 import type { SeoDefaults } from './seo-meta.defaults.mts'
@@ -19,8 +19,9 @@ import type { ElementFactory } from '@rooted/components/elements'
  */
 export type RouterSeoOptions = {
 	/**
-	 * Base URL of the deployed site (e.g. `homepage` from `package.json`).
-	 * Used to build the `og:url` and canonical href for dynamic routes.
+	 * Base URL of the deployed site, including the base path when the app isn't at the root (e.g. `'https://example.com/app/'`).
+	 * Used to build the `og:url` and canonical href. The route path is appended to it, so keep the trailing slash.
+	 * Without it, the current origin plus the Vite base is used.
 	 */
 	deploymentUrl?: string
 	/**
@@ -58,8 +59,7 @@ export function applyRouteSeoMeta(
 	setMetaByName('description', seo?.description || defaults.description, element)
 	setMetaByName('robots', seo?.noIndex ? 'noindex' : undefined, element)
 
-	const base = options?.deploymentUrl ?? location.origin
-	const canonicalUrl = new URL(currentPath, base).href
+	const canonicalUrl = toCanonicalUrl(currentPath, options?.deploymentUrl)
 	setLinkCanonical(canonicalUrl, element)
 
 	setMetaByProperty('og:title', seo?.title, element)
@@ -68,6 +68,15 @@ export function applyRouteSeoMeta(
 
 	const ogImage = seo?.image ?? options?.defaultOgImage
 	if (ogImage) setMetaByProperty('og:image', ogImage, element)
+}
+
+// currentPath is the in-app path, with a leading slash and without the Vite base. Resolving it as-is would throw away
+// the deployment URL's path, so the slash is dropped first. Same as the build does for the prerendered pages.
+function toCanonicalUrl(currentPath: string, deploymentUrl: string | undefined): string {
+	const relativePath = currentPath.slice(1)
+	if (deploymentUrl) return new URL(relativePath, deploymentUrl).href
+
+	return new URL(baseUrl() + relativePath, location.origin).href
 }
 
 function setMetaByName(name: string, content: string | undefined, element: ElementFactory): void {
