@@ -11,6 +11,19 @@ export type HtmlSeoDefaults = {
 	description: string | undefined
 }
 
+/**
+ * The SEO settings from `rootedManifest` that the router needs at runtime too.
+ * Leave one out and the runtime has no default for it.
+ */
+export type ManifestSeoSettings = {
+	/** `webManifest.url`. */
+	deploymentUrl: string | undefined
+	/** `seo.titleSuffix`. */
+	titleSuffix: string | undefined
+	/** `seo.defaultOgImage`. */
+	defaultOgImage: string | undefined
+}
+
 /** A whole `<meta>` tag, including quoted values that contain `>`. */
 const META_TAG = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi
 /** `name="description"`, as its own attribute, so `data-name` doesn't match. */
@@ -43,29 +56,35 @@ export function readHtmlSeoDefaults(html: string): HtmlSeoDefaults {
 }
 
 /**
- * Puts the `index.html` title and description in `import.meta.env.ROOTED_DEFAULT_TITLE` and `ROOTED_DEFAULT_DESCRIPTION`.
+ * Puts the defaults the router falls back to in `import.meta.env`, so they're only configured once, in `rootedManifest`:
  *
- * The router falls back to these when a route has no `seo.title` or `seo.description`.
- * It can't read them off the page: after landing on a pre-rendered static route, the document has that route's title,
- * not the one from `index.html`.
+ * - `ROOTED_DEFAULT_TITLE` and `ROOTED_DEFAULT_DESCRIPTION`, the title and description from `index.html`.
+ *   The router can't read them off the page: after landing on a pre-rendered static route, the document has that route's title,
+ *   not the one from `index.html`.
+ * - `ROOTED_DEPLOYMENT_URL`, `ROOTED_TITLE_SUFFIX` and `ROOTED_DEFAULT_OG_IMAGE`, from `settings`. An unset one is an empty string.
+ *   The deployment URL is always empty under `vite dev`, so the dev server's links point at the dev server, not production.
  *
  * During `vite dev` it watches `index.html` and restarts the server when the title or description changes,
  * because a `define` only changes when the config is loaded again. Other edits to `index.html` don't restart anything.
  */
-export function seoDefaultsPlugin(): Plugin {
+export function seoDefaultsPlugin(settings: ManifestSeoSettings): Plugin {
 	let loaded: HtmlSeoDefaults | undefined
 
 	return {
 		name: seoDefaultsPluginName,
 
-		async config(userConfig) {
+		async config(userConfig, { command }) {
 			loaded = await readIndexHtml(path.resolve(userConfig.root ?? process.cwd()))
-			if (!loaded) return
 
 			return {
 				define: {
-					'import.meta.env.ROOTED_DEFAULT_TITLE': JSON.stringify(loaded.title ?? ''),
-					'import.meta.env.ROOTED_DEFAULT_DESCRIPTION': JSON.stringify(loaded.description ?? ''),
+					...loaded && {
+						'import.meta.env.ROOTED_DEFAULT_TITLE': JSON.stringify(loaded.title ?? ''),
+						'import.meta.env.ROOTED_DEFAULT_DESCRIPTION': JSON.stringify(loaded.description ?? ''),
+					},
+					'import.meta.env.ROOTED_DEPLOYMENT_URL': JSON.stringify(command === 'serve' ? '' : settings.deploymentUrl ?? ''),
+					'import.meta.env.ROOTED_TITLE_SUFFIX': JSON.stringify(settings.titleSuffix ?? ''),
+					'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': JSON.stringify(settings.defaultOgImage ?? ''),
 				},
 			}
 		},

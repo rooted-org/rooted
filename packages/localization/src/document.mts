@@ -1,11 +1,12 @@
-import { href } from '@rooted/router'
+import { href, readDeploymentUrl } from '@rooted/router'
 import { environment } from '@rooted/util'
 
 /** Options for `localization.observeDocument`. */
 export type ObserveDocumentOptions = {
 	/**
-	 * Base URL of the deployed site, e.g. `'https://example.com/my-app/'`.
-	 * Used to build absolute alternate URLs. Defaults to `location.origin`.
+	 * Base URL of the deployed site, e.g. `'https://example.com/my-app/'`, used to build absolute alternate URLs.
+	 * Defaults to `webManifest.url` from `rootedManifest`, or `location.origin` when that isn't set or under `vite dev`.
+	 * You only need it when the live links should differ from the pre-rendered ones.
 	 */
 	deploymentUrl?: string
 }
@@ -16,6 +17,8 @@ const managedAttribute = 'data-rooted-localization'
 export function createDocumentObserver(supportedLocales: readonly string[], defaultLocale: string) {
 	return function observeDocument(options?: ObserveDocumentOptions): () => void {
 		if (!environment.hasDom) return () => { /* nothing to dispose outside the browser */ }
+
+		const deploymentUrl = options?.deploymentUrl ?? readDeploymentUrl()
 
 		function update() {
 			const path = href.current().pathOnly
@@ -32,9 +35,9 @@ export function createDocumentObserver(supportedLocales: readonly string[], defa
 			const rest = path.slice(1 + segment.length)
 			const seen = new Set<Element>()
 			for (const locale of supportedLocales) {
-				seen.add(upsertLink(locale, toAbsolute(`/${locale}${rest}`, options?.deploymentUrl)))
+				seen.add(upsertLink(locale, toAbsolute(`/${locale}${rest}`, deploymentUrl)))
 			}
-			seen.add(upsertLink('x-default', toAbsolute(`/${defaultLocale}${rest}`, options?.deploymentUrl)))
+			seen.add(upsertLink('x-default', toAbsolute(`/${defaultLocale}${rest}`, deploymentUrl)))
 
 			seen.add(upsertMeta('og:locale', toOgLocale(segment)))
 			for (const locale of supportedLocales) {

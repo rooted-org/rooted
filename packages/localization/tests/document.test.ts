@@ -1,4 +1,4 @@
-import { describe, test, expect, afterEach } from 'vitest'
+import { describe, test, expect, afterEach, vi } from 'vitest'
 
 import { dictionary } from '../src/dictionary.mts'
 import { configureLocalization } from '../src/localization.mts'
@@ -28,6 +28,7 @@ let dispose: (() => void) | undefined
 afterEach(() => {
 	dispose?.()
 	dispose = undefined
+	vi.unstubAllEnvs()
 	visit('/')
 })
 
@@ -114,6 +115,30 @@ describe('observeDocument()', () => {
 
 		// Assert
 
+		expect(alternateLinks().find(l => l.hreflang === 'nl-NL')?.href).toBe('https://example.com/nl-NL/about/')
+	})
+
+	test('uses the deployment url from the build when none is provided', () => {
+		// Arrange
+		vi.stubEnv('ROOTED_DEPLOYMENT_URL', 'https://built.example.com/')
+		visit('/nl-NL/about/')
+
+		// Act
+		dispose = localization.observeDocument()
+
+		// Assert
+		expect(alternateLinks().find(l => l.hreflang === 'nl-NL')?.href).toBe('https://built.example.com/nl-NL/about/')
+	})
+
+	test('prefers the provided deploymentUrl over the one from the build', () => {
+		// Arrange
+		vi.stubEnv('ROOTED_DEPLOYMENT_URL', 'https://built.example.com/')
+		visit('/nl-NL/about/')
+
+		// Act
+		dispose = localization.observeDocument({ deploymentUrl: 'https://example.com/' })
+
+		// Assert
 		expect(alternateLinks().find(l => l.hreflang === 'nl-NL')?.href).toBe('https://example.com/nl-NL/about/')
 	})
 
