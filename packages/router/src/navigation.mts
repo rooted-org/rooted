@@ -7,9 +7,9 @@ import { saveScrollOffsets } from './scroll.mts'
  */
 export type NavigateCall = {
 	/**
-	 * Navigate to a path:
+	 * Navigate to a path. A string is used as written, `href.path()` adds the app's base path:
 	 * ```ts
-	 * navigate('/categories/italian/')
+	 * navigate(href.path('/categories/italian/'))
 	 * ```
 	 */
 	(href: string | Url | Path): void
@@ -50,8 +50,8 @@ export type Navigate = NavigateCall & {
  * Calling `navigate` pushes a new history entry. Call {@link Navigate.replace} to overwrite the current one instead:
  *
  * ```ts
- * navigate('/categories/italian/')
- * navigate.replace('/en/')
+ * navigate(href.path('/categories/italian/'))
+ * navigate.replace(href.path('/en/'))
  * ```
  *
  * A push saves the current scroll position onto the entry it's leaving, so back restores it. `replace` doesn't,

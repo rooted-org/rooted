@@ -218,13 +218,15 @@ Two ways to navigate.
 `Link` is a component. It renders an `<a>` and intercepts clicks for in-app navigation.
 
 ```ts
-import { Link } from '@rooted/router'
+import { href, Link } from '@rooted/router'
 
 create(Link, {
-  href: '/about/',
+  href: href.path('/about/'),
   children: 'About'
 })
 ```
+
+`href.path` puts the app's base path in front, so the link still points into the app when it's served from a subfolder, like `/my-repo/` on GitHub Pages. A plain string is used as the `<a>` element's `href` attribute exactly as written: `'/about/'` is the host's `/about/`, which is outside the app whenever there's a base path. Use a string for links that aren't app routes.
 
 If `target` is set (other than `_self`), the click is not intercepted and the browser handles the link.
 
@@ -245,12 +247,12 @@ create(Link, {
 
 ### `navigate`
 
-`navigate` is the imperative version. Call it from anywhere.
+`navigate` is the imperative version. Call it from anywhere. It takes the same kinds of targets as `Link`, so a plain string is used as written, without the base path.
 
 ```ts
-import { navigate } from '@rooted/router'
+import { href, navigate } from '@rooted/router'
 
-navigate('/about/')
+navigate(href.path('/about/'))
 navigate(href.for(ArticleRoute, {
   id: 42
 }))
@@ -267,7 +269,7 @@ navigate({
 Calling `navigate` adds a history entry. `navigate.replace` overwrites the current one instead, and takes the same arguments:
 
 ```ts
-navigate.replace('/en/')
+navigate.replace(href.path('/en/'))
 navigate.replace({
   modal: 'confirm'
 })
