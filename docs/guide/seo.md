@@ -86,7 +86,7 @@ Two paths:
   The plugin doesn't read your routes to do this. It asks whoever registered a page and metadata provider, and `routeSeoPlugin` is what registers them from the route manifest. That's why the routing-free half works on its own, and it's the seam to use if your pages come from somewhere other than routes.
 - **At runtime**, when the router navigates to a new route, it updates `document.title` and the existing meta tags in place. This happens inside the router; you don't have to wire it up.
 
-  A route that doesn't set a `seo.title` or `seo.description` shows the title and description from your `index.html`, the same as its pre-rendered page. Tags that only belong to the previous route, like its Open Graph title and description or a `noindex`, are removed when you navigate away. `og:image` only changes when the new route or `defaultOgImage` sets one, so set `defaultOgImage` if your routes don't all have an image.
+  A route that doesn't set a `seo.title` or `seo.description` shows the title and description from your `index.html`, the same as its pre-rendered page. Tags that only belong to the previous route, like its Open Graph title and description or a `noindex`, are removed when you navigate away. A route without a `seo.image` gets `defaultOgImage`, or the generated app icon (`pwa-512x512.png`) when you haven't set one and `webManifest.url` is set, the same as its pre-rendered page.
 
 The router uses the same settings as the build: `webManifest.url` for the canonical and `og:url`, and `seo.titleSuffix` and `seo.defaultOgImage` from your `rootedManifest`. You configure them once, in `vite.config.mts`, and the live page matches the pre-rendered one. Under `vite dev` the deployment URL is left out, so the links point at the dev server.
 

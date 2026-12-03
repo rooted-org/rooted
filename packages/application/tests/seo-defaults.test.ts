@@ -192,6 +192,28 @@ describe('seoDefaultsPlugin()', () => {
 		expect(result?.define).toMatchObject({ 'import.meta.env.ROOTED_DEPLOYMENT_URL': '""' })
 	})
 
+	test('falls back to the app icon for og:image when there is a deployment url, like the build', async () => {
+		// Arrange
+		const plugin = seoDefaultsPlugin({ ...noSettings, deploymentUrl: 'https://example.com/app/' })
+
+		// Act
+		const result = await config({ root }, plugin)
+
+		// Assert
+		expect(result?.define).toMatchObject({ 'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': '"pwa-512x512.png"' })
+	})
+
+	test('keeps the app icon fallback under vite dev, so dev shows the same og:image', async () => {
+		// Arrange
+		const plugin = seoDefaultsPlugin({ ...noSettings, deploymentUrl: 'https://example.com/app/' })
+
+		// Act
+		const result = await config({ root }, plugin, 'serve')
+
+		// Assert
+		expect(result?.define).toMatchObject({ 'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': '"pwa-512x512.png"' })
+	})
+
 	test('defines unset manifest seo settings as empty strings', async () => {
 		// Act
 		const result = await config({ root })

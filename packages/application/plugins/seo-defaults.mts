@@ -20,7 +20,7 @@ export type ManifestSeoSettings = {
 	deploymentUrl: string | undefined
 	/** `seo.titleSuffix`. */
 	titleSuffix: string | undefined
-	/** `seo.defaultOgImage`. */
+	/** `seo.defaultOgImage`. Without it, the generated `pwa-512x512.png`, like the build uses, but only when there's a deployment URL. */
 	defaultOgImage: string | undefined
 }
 
@@ -84,7 +84,7 @@ export function seoDefaultsPlugin(settings: ManifestSeoSettings): Plugin {
 					},
 					'import.meta.env.ROOTED_DEPLOYMENT_URL': JSON.stringify(command === 'serve' ? '' : settings.deploymentUrl ?? ''),
 					'import.meta.env.ROOTED_TITLE_SUFFIX': JSON.stringify(settings.titleSuffix ?? ''),
-					'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': JSON.stringify(settings.defaultOgImage ?? ''),
+					'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': JSON.stringify(defaultOgImage(settings)),
 				},
 			}
 		},
@@ -100,6 +100,12 @@ export function seoDefaultsPlugin(settings: ManifestSeoSettings): Plugin {
 			})
 		},
 	}
+}
+
+// The same fallback seoPlugin uses for the pre-rendered pages. The router resolves the path against the deployment URL.
+function defaultOgImage({ defaultOgImage, deploymentUrl }: ManifestSeoSettings): string {
+	if (defaultOgImage) return defaultOgImage
+	return deploymentUrl ? 'pwa-512x512.png' : ''
 }
 
 async function readIndexHtml(root: string): Promise<HtmlSeoDefaults | undefined> {
