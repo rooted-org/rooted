@@ -1,14 +1,19 @@
 import { defineConfig } from 'vitepress'
 
+import { sourceLinks } from './source-links.mts'
+
+// Internal notes, read on GitHub rather than on the site.
+const excluded = ['ideas', 'learnings']
+
 export default defineConfig({
 	title: 'rooted',
 	description: 'A TypeScript framework for web apps. Rooted in custom elements, typed end-to-end, batteries included.',
 	base: '/rooted/',
-	// Existing docs use relative links to source files and repo root that are valid on GitHub
-	// but not resolvable in the VitePress build.
-	ignoreDeadLinks: true,
-	// Internal notes, read on GitHub rather than on the site.
-	srcExclude: ['ideas/**', 'learnings/**'],
+	srcExclude: excluded.map(folder => `${folder}/**`),
+	// Links to source files and repo-root markdown go to GitHub, see source-links.mts
+	markdown: {
+		config: sourceLinks(excluded),
+	},
 	// `head` paths don't get `base` added, so it's spelled out here.
 	head: [
 		['link', { rel: 'icon', href: '/rooted/favicon.ico', sizes: '16x16 32x32 48x48' }],
