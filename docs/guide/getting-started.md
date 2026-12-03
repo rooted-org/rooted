@@ -224,6 +224,8 @@ application(
 )
 ```
 
+`Home` and `NotFound` are plain components like `Greeting`. `Article` takes `{ id: number }` as its options, see [Typed options](./components.md#typed-options).
+
 For the full router story, see [Routing](./routing.md).
 
 ## 8. Build for production

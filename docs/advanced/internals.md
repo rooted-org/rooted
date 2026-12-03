@@ -76,7 +76,7 @@ A small map for when you go reading:
 | The wrapper element | [`packages/components/src/component/generic-component.mts`](../../packages/components/src/component/generic-component.mts) |
 | Style injection and scoping | [`packages/components/src/component/styles.mts`](../../packages/components/src/component/styles.mts) and [`css-artifacts.mts`](../../packages/components/src/component/css-artifacts.mts) |
 | Route matching and dispatch | [`packages/router/src/router.mts`](../../packages/router/src/router.mts) and [`route.match.mts`](../../packages/router/src/route.match.mts) |
-| Page-level signal | [`packages/components/src/page-context.mts`](../../packages/components/src/page-context.mts) |
+| Page-level signal | [`packages/components/src/page-abort-signal.mts`](../../packages/components/src/page-abort-signal.mts) |
 | Element factory and `on:` props | [`packages/elements/src/element-factory.mts`](../../packages/elements/src/element-factory.mts) |
 | Global error filtering | [`packages/events/src/global-events.mts`](../../packages/events/src/global-events.mts) |
 
