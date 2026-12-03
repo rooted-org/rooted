@@ -3,7 +3,7 @@ import { environment } from '@rooted/util'
 import { isDevelopment } from '@rooted/util/dev'
 
 import { compileDictionary, lookupKey, type CompiledEntry, type DictionaryLoader } from './dictionary.mts'
-import { createDocumentObserver, type ObserveDocumentOptions } from './document.mts'
+import { createDocumentObserver } from './document.mts'
 import { createLocaleParameter, type LocaleParameter } from './locale-token.mts'
 import { createLocalizedFactory, type LocalizedRender } from './localized.mts'
 
@@ -204,10 +204,12 @@ export type Localization<TLocale extends string> = {
 	 * Keeps the live document's locale state current across navigations: the `lang` attribute on `<html>`,
 	 * the `<link rel="alternate" hreflang>` links, and the `og:locale` meta tags. Returns a dispose function.
 	 *
+	 * The alternate links are built on `webManifest.url` from `rootedManifest`, or the current origin under `vite dev`.
+	 *
 	 * This only affects the live document.
 	 * Prerendered HTML gets the same treatment from the build plugin (`@rooted/localization/vite`); use both.
 	 */
-	observeDocument(options?: ObserveDocumentOptions): () => void
+	observeDocument(): () => void
 }
 
 /**

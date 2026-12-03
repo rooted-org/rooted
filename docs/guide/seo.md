@@ -92,16 +92,6 @@ The router uses the same settings as the build: `webManifest.url` for the canoni
 
 `titleSuffix` is only added to titles that come from a route's `seo.title`. `defaultOgImage` is the fallback when a route has no `seo.image`. Like `seo.image`, a path is taken as a file in `public/` and gets the deployment URL (or the current origin plus the Vite base) in front, so `/og/site.png` ends up absolute.
 
-If the live page should differ from the build, the router takes overrides:
-
-```ts
-create(Router, {
-  seo: {
-    titleSuffix: '', // no suffix in the browser tab, pre-rendered pages keep theirs
-  },
-})
-```
-
 ## Build-time tooling
 
 Wire up the manifest in `vite.config.mts`:

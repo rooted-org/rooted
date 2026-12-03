@@ -1,24 +1,15 @@
 import { href, readDeploymentUrl } from '@rooted/router'
 import { environment } from '@rooted/util'
 
-/** Options for `localization.observeDocument`. */
-export type ObserveDocumentOptions = {
-	/**
-	 * Base URL of the deployed site, e.g. `'https://example.com/my-app/'`, used to build absolute alternate URLs.
-	 * Defaults to `webManifest.url` from `rootedManifest`, or `location.origin` when that isn't set or under `vite dev`.
-	 * You only need it when the live links should differ from the pre-rendered ones.
-	 */
-	deploymentUrl?: string
-}
-
 const managedAttribute = 'data-rooted-localization'
 
 /** @internal Creates the observeDocument function for a set of configured locales. */
 export function createDocumentObserver(supportedLocales: readonly string[], defaultLocale: string) {
-	return function observeDocument(options?: ObserveDocumentOptions): () => void {
+	return function observeDocument(): () => void {
 		if (!environment.hasDom) return () => { /* nothing to dispose outside the browser */ }
 
-		const deploymentUrl = options?.deploymentUrl ?? readDeploymentUrl()
+		// webManifest.url from rootedManifest, like the pre-rendered links. Empty under vite dev, so it falls back to the origin
+		const deploymentUrl = readDeploymentUrl()
 
 		function update() {
 			const path = href.current().pathOnly
