@@ -83,6 +83,7 @@ export function seoPlugin(
 	const htmlTransforms: RouteHtmlTransform[] = []
 	const prepareTasks: SeoPrepareTask[] = []
 	let prepared: Promise<void> | undefined
+	let sitemapEntries: Promise<Map<string, SitemapEntry>> | undefined
 
 	function prepare(): Promise<void> {
 		return prepared ??= (async () => {
@@ -104,6 +105,35 @@ export function seoPlugin(
 				}
 			}
 			return [...byPath.values()]
+		})()
+	}
+
+	/**
+	 * The entries for `sitemap.xml`, worked out once.
+	 * `closeBundle` writes them, and `getSitemapUrl` uses them to tell whether there is a `sitemap.xml` at all.
+	 * Both run during `closeBundle`, in whatever order Vite calls the plugins, so neither can wait for the file itself.
+	 */
+	function collectSitemapEntries(): Promise<Map<string, SitemapEntry>> {
+		return sitemapEntries ??= (async () => {
+			await prepare()
+
+			const homeGlobs = options?.homeRouteFiles ?? DEFAULT_HOME_ROUTE_FILES
+			const homeFiles = await glob(homeGlobs, { cwd: config.root, absolute: true })
+			const homeDates = await Promise.all(homeFiles.map((f: string) => gitLastModified(f, config.root)))
+			const homeLastModified = homeDates.toSorted().at(-1)
+
+			const entries = new Map<string, SitemapEntry>()
+			if (homeLastModified !== undefined) {
+				const loc = toLocation('/')
+				entries.set(loc, { loc, lastmod: homeLastModified, ...sitemapAlternates('/') })
+			}
+			for (const { path: staticPath, excludeFromSitemap, ...entry } of await getPages()) {
+				if (excludeFromSitemap) continue
+				const loc = toLocation(staticPath)
+				if (entries.has(loc)) continue
+				entries.set(loc, { loc, ...entry, ...sitemapAlternates(staticPath) })
+			}
+			return entries
 		})()
 	}
 
@@ -138,10 +168,11 @@ export function seoPlugin(
 			addSitemap(sitemap: AdditionalSitemap): void {
 				additionalSitemaps.set(sitemap.name, sitemap)
 			},
-			getSitemapUrl(): string | undefined {
+			async getSitemapUrl(): Promise<string | undefined> {
 				if (!deploymentUrl) return undefined
-				const file = additionalSitemaps.size > 0 ? 'sitemap-index.xml' : 'sitemap.xml'
-				return new URL(file, deploymentUrl).href
+				if (additionalSitemaps.size > 0) return new URL('sitemap-index.xml', deploymentUrl).href
+				const entries = await collectSitemapEntries()
+				return entries.size > 0 ? new URL('sitemap.xml', deploymentUrl).href : undefined
 			},
 			injectRouteHtml(html: string, staticPath: string): string {
 				let result = injectRootJsonLd(html, webManifest, deploymentUrl)
@@ -189,27 +220,9 @@ export function seoPlugin(
 		async closeBundle() {
 			if (build.failed()) return
 
-			await prepare()
-
 			const outputDirectory = config.build.outDir
 			const today = new Date().toISOString().slice(0, 10)
-
-			const homeGlobs = options?.homeRouteFiles ?? DEFAULT_HOME_ROUTE_FILES
-			const homeFiles = await glob(homeGlobs, { cwd: config.root, absolute: true })
-			const homeDates = await Promise.all(homeFiles.map((f: string) => gitLastModified(f, config.root)))
-			const homeLastModified = homeDates.toSorted().at(-1)
-
-			const entries = new Map<string, SitemapEntry>()
-			if (homeLastModified !== undefined) {
-				const loc = toLocation('/')
-				entries.set(loc, { loc, lastmod: homeLastModified, ...sitemapAlternates('/') })
-			}
-			for (const { path: staticPath, excludeFromSitemap, ...entry } of await getPages()) {
-				if (excludeFromSitemap) continue
-				const loc = toLocation(staticPath)
-				if (entries.has(loc)) continue
-				entries.set(loc, { loc, ...entry, ...sitemapAlternates(staticPath) })
-			}
+			const entries = await collectSitemapEntries()
 
 			if (entries.size > 0) {
 				await writeFile(
