@@ -6,6 +6,7 @@ import { glob } from 'tinyglobby'
 import { trackBuildFailure } from './build-failure.mts'
 import { gitLastModified } from './git-last-modified.mts'
 import { seoPluginName } from './plugin-names.mts'
+import { resolvePublicUrl } from './public-url.mts'
 import { injectCanonical, injectHeadLinks, injectMetaTags, injectOgTags, injectRootJsonLd } from './seo-html.mts'
 import { buildSitemapIndexXml, buildSitemapXml } from './seo-sitemap.mts'
 
@@ -29,7 +30,9 @@ export type SeoOptions = {
 	 */
 	homeRouteFiles?: string[]
 	/**
-	 * Default `og:image` URL injected when a route has no `seo.image`.
+	 * Default `og:image` injected when a route has no `seo.image`.
+	 * A path is taken as a file in `public/` and resolved against the deployment URL, base included,
+	 * so `'/og/site.png'` becomes `https://username.github.io/my-app/og/site.png`. Full URLs are left alone.
 	 * Falls back to `{deploymentUrl}pwa-512x512.png` when omitted.
 	 */
 	defaultOgImage?: string
@@ -90,8 +93,6 @@ export function seoPlugin(
 		})()
 	}
 
-	const defaultOgImage = options?.defaultOgImage
-		?? (deploymentUrl ? new URL('pwa-512x512.png', deploymentUrl).href : undefined)
 	const titleSuffix = options?.titleSuffix
 
 	function getPages(): Promise<PageEntry[]> {
@@ -105,6 +106,11 @@ export function seoPlugin(
 			}
 			return [...byPath.values()]
 		})()
+	}
+
+	function defaultOgImage(): string | undefined {
+		if (options?.defaultOgImage) return resolvePublicUrl(options.defaultOgImage, deploymentUrl, config.base)
+		return deploymentUrl ? new URL('pwa-512x512.png', deploymentUrl).href : undefined
 	}
 
 	function routeSeo(staticPath: string): PageSeoMetadata | undefined {
@@ -144,8 +150,10 @@ export function seoPlugin(
 				return new URL(file, deploymentUrl).href
 			},
 			injectRouteHtml(html: string, staticPath: string): string {
+				const seo = routeSeo(staticPath)
+				const image = seo?.image && resolvePublicUrl(seo.image, deploymentUrl, config.base)
 				let result = injectRootJsonLd(html, webManifest, deploymentUrl)
-				result = injectMetaTags(result, routeSeo(staticPath), toLocation(staticPath), defaultOgImage, titleSuffix)
+				result = injectMetaTags(result, image ? { ...seo, image } : seo, toLocation(staticPath), defaultOgImage(), titleSuffix)
 				const links = headLinkProviders.flatMap(provider => provider(staticPath) ?? [])
 				if (links.length > 0) {
 					result = injectHeadLinks(result, links.map(link => ({ rel: link.rel, hreflang: link.hreflang, href: toLocation(link.path) })))
@@ -156,7 +164,7 @@ export function seoPlugin(
 			injectRootHtml(html: string): string {
 				let result = injectRootJsonLd(html, webManifest, deploymentUrl)
 				result = injectCanonical(result, toLocation('/'))
-				result = injectOgTags(result, undefined, toLocation('/'), defaultOgImage)
+				result = injectOgTags(result, undefined, toLocation('/'), defaultOgImage())
 				return result
 			},
 			addRouteHeadLinks(provider: RouteHeadLinkProvider): void {
