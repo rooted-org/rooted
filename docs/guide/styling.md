@@ -72,7 +72,7 @@ Theme rules give you sane defaults. They are not specific to any one component.
 
 `#app` is the element from `index.html` the app mounts inside. It sits outside every component, so it's styled here rather than in a component's scoped CSS.
 
-Link both from `index.html`:
+Both files live in the project root, next to `index.html`, not in `public/`. From the root, Vite bundles and minifies them. Link both from `index.html`:
 
 ```html
 <link rel="stylesheet" href="/index.tokens.css" />

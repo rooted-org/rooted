@@ -307,3 +307,5 @@ A few small things rooted does in dev mode:
 - Duplicate component names and other component issues log a warning with source locations.
 
 In production these checks are dropped.
+
+The console gets a message on page load either way. In dev mode it's a "Generated with rooted" banner with a link to these docs. In production it's a big red "Stop!", warning people not to paste code into the console because someone told them to (a self-XSS warning, the kind large sites show). Both come from `@rooted/components`, and they can't be turned off.

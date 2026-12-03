@@ -218,13 +218,15 @@ Two ways to navigate.
 `Link` is a component. It renders an `<a>` and intercepts clicks for in-app navigation.
 
 ```ts
-import { Link } from '@rooted/router'
+import { href, Link } from '@rooted/router'
 
 create(Link, {
-  href: '/about/',
+  href: href.path('/about/'),
   children: 'About'
 })
 ```
+
+`href.path` puts the app's base path in front, so the link still points into the app when it's served from a subfolder, like `/my-repo/` on GitHub Pages. A plain string is used as the `<a>` element's `href` attribute exactly as written: `'/about/'` is the host's `/about/`, which is outside the app whenever there's a base path. Use a string for links that aren't app routes.
 
 If `target` is set (other than `_self`), the click is not intercepted and the browser handles the link.
 
@@ -245,12 +247,12 @@ create(Link, {
 
 ### `navigate`
 
-`navigate` is the imperative version. Call it from anywhere.
+`navigate` is the imperative version. Call it from anywhere. It takes the same kinds of targets as `Link`, so a plain string is used as written, without the base path.
 
 ```ts
-import { navigate } from '@rooted/router'
+import { href, navigate } from '@rooted/router'
 
-navigate('/about/')
+navigate(href.path('/about/'))
 navigate(href.for(ArticleRoute, {
   id: 42
 }))
@@ -267,7 +269,7 @@ navigate({
 Calling `navigate` adds a history entry. `navigate.replace` overwrites the current one instead, and takes the same arguments:
 
 ```ts
-navigate.replace('/en/')
+navigate.replace(href.path('/en/'))
 navigate.replace({
   modal: 'confirm'
 })
@@ -300,18 +302,37 @@ It takes no arguments: every mounted router is scrolled back to the position sav
 A gate is a self-managing component that mounts and unmounts a piece of UI based on whether a route matches. Gates run independently of the router. They are the right tool when one shell needs to show different sub-content at different URLs.
 
 ```ts
-import { gate, route, token } from '@rooted/router'
+// src/articles/_routes.mts
+import { route, token } from '@rooted/router/routes'
 
 export const ArticleRoute = route`/articles/${token('id', Number)}/`({
-  resolve: ({ create }) => create(ArticleShell),
+  async resolve({ create }) {
+    const { ArticleShell } = await import('./article-shell.mts')
+    return create(ArticleShell)
+  },
 })
-
-const ArticleGate = gate(ArticleRoute, ({ id }) => create(ArticleContent, {
-  id
-}))
-
-// Inside ArticleShell:
-append(ArticleGate)
 ```
+
+```ts
+// src/articles/article-shell.mts
+import { component } from '@rooted/components'
+import { gate } from '@rooted/router'
+
+import { ArticleRoute } from './_routes.mts'
+import { ArticleContent } from './article-content.mts'
+
+export const ArticleShell = component({
+  name: 'article-shell',
+  onMount({ append, create }) {
+    append(
+      gate(ArticleRoute, ({ id }) => create(ArticleContent, {
+        id,
+      }))
+    )
+  },
+})
+```
+
+`gate()` gives you an element, so build it inside `onMount`, where `create` is in scope, and append it like any other.
 
 The gate calls its render function when the route matches and removes the rendered content when it stops matching. If the route stays matched but the tokens change (different article id), the content is re-rendered with the new tokens.

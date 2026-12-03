@@ -38,10 +38,13 @@ export type LinkOptions = {
  * import { Link } from '@rooted/router'
  * ```
  *
+ * A string `href` is the `<a>` attribute as written, so it doesn't get the app's base path.
+ * Use `href.path()` or `href.for()` for links into the app:
+ *
  * @example Text link
  * ```ts
  * create(Link, {
- *   href: '/about/',
+ *   href: href.path('/about/'),
  *   children: 'About us'
  * })
  * ```
@@ -49,7 +52,7 @@ export type LinkOptions = {
  * @example Link mixing a label with an element, and a CSS class
  * ```ts
  * create(Link, {
- *   href: `/categories/${slug}/`,
+ *   href: href.path(`/categories/${slug}/`),
  *   classes: styles.categoryCard,
  *   children: [
  *     label,

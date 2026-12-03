@@ -22,19 +22,25 @@ import { AnyRoute, RouteParameterDictionary } from './route.mts'
  *
  * @example
  * ```ts
- * import { route, gate, token } from '@rooted/router'
+ * import { component } from '@rooted/components'
+ * import { gate } from '@rooted/router'
+ * import { route, token } from '@rooted/router/routes'
  *
  * export const ArticleRoute = route`/articles/${token('id', Number)}/`({
- *   resolve: ({ create }) => create(ArticleShell)
+ *   resolve: ({ create }) => create(ArticleShell),
  * })
- * export const ArticleGate = gate(ArticleRoute,
- *   ({ id }) => create(ArticleContent, {
- *     id
- *   })
- * )
  *
- * // Inside ArticleShell:
- * append(ArticleGate)  // renders ArticleContent while at /articles/:id/
+ * const ArticleShell = component({
+ *   name: 'article-shell',
+ *   onMount({ append, create }) {
+ *     // Renders ArticleContent while at /articles/:id/
+ *     append(
+ *       gate(ArticleRoute, ({ id }) => create(ArticleContent, {
+ *         id,
+ *       }))
+ *     )
+ *   },
+ * })
  * ```
  *
  * @see {@link import('./route.mts').route}

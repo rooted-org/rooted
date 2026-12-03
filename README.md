@@ -46,7 +46,7 @@ export const Greeting = component({
 ## Installation
 
 > [!IMPORTANT]
-> Rooted is in open beta. Install with `@beta` (a plain install gets an old alpha), pin exact versions, and read the [beta program](./docs/guide/beta.md) page for what that means and where feedback goes.
+> Rooted is in open beta. Install with `@beta` (a plain install gets `latest`, which can lag a beta behind), pin exact versions, and read the [beta program](./docs/guide/beta.md) page for what that means and where feedback goes.
 
 Install the pieces you actually use.
 
