@@ -182,6 +182,8 @@ export const seo: SeoOptions = {
 
 In a real app, generate `entries` from your data source.
 
+The file always starts with an H1, which llmstxt.org requires. It's `webManifest.name`, or the hostname of `webManifest.url` when you haven't set a name. Under it comes `intro` when you set one, otherwise `webManifest.description` as a `>` summary line. If you set an intro and still want the summary, put the `>` line at the top of the intro yourself.
+
 Set `llmsTxt: false` to skip the file entirely.
 
 ## Adding extra sitemaps
