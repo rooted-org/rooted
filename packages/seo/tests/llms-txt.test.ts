@@ -75,6 +75,17 @@ describe('llmsTxtPlugin()', () => {
 		expect(llmsTxt.split('\n')[0]).toBe('# recipes.example.com')
 	})
 
+	test('uses the web manifest id as the H1 when there is no name or deployment url', async () => {
+		// Arrange
+		const plugin = llmsTxtPlugin(undefined, { id: 'recipe-book' }, undefined)
+
+		// Act
+		const llmsTxt = await buildLlmsTxt(plugin)
+
+		// Assert
+		expect(llmsTxt.split('\n')[0]).toBe('# recipe-book')
+	})
+
 	test('puts the web manifest description under the H1 as a summary', async () => {
 		// Arrange
 		const plugin = llmsTxtPlugin(deploymentUrl, { name: 'Recipe book', description: 'Recipes by category.' }, undefined)

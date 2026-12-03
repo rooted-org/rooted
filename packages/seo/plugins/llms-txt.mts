@@ -14,7 +14,7 @@ import type { ManifestOptions } from 'vite-plugin-pwa'
  * The file follows the [llmstxt.org](https://llmstxt.org) convention:
  * a Markdown document listing all static routes with their titles and descriptions so AI language models can quickly understand the site structure.
  *
- * The H1 is `webManifest.name`, or the hostname of `deploymentUrl` when there's no name.
+ * The H1 is `webManifest.name`, else the hostname of `deploymentUrl`, else `webManifest.id`.
  * Below it goes `llmsTxt.intro`, or `webManifest.description` as a `>` summary when there's no intro.
  *
  * Routes without a `seo.title` are skipped (a warning is logged).
@@ -59,8 +59,8 @@ export function llmsTxtPlugin(
 
 			const lines: string[] = []
 
-			// llmstxt.org requires the H1, so without a name the deployment's hostname stands in.
-			const title = webManifest.name || (deploymentUrl && new URL(deploymentUrl).hostname)
+			// llmstxt.org requires the H1. Without a name, the hostname or the manifest id stands in.
+			const title = webManifest.name || (deploymentUrl && new URL(deploymentUrl).hostname) || webManifest.id
 			if (title) lines.push(`# ${title}`)
 			if (options?.intro) lines.push(`\n${options.intro}`)
 			else if (webManifest.description) lines.push(`\n> ${webManifest.description}`)
