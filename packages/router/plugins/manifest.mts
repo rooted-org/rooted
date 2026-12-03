@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -6,8 +7,6 @@ import { createJiti } from 'jiti'
 import { glob } from 'tinyglobby'
 
 import { withDomGlobals } from '@rooted/dom-globals'
-
-import packageJson from '../package.json' with { type: 'json' }
 
 // Via the package entry, not `../src/route.mts`, so this build shares the declaration. See #245.
 import type { AnyRoute, UnknownRoute } from '@rooted/router'
@@ -25,6 +24,10 @@ export type RouteManifestApi = {
 }
 
 const pluginName = 'vite-plugin:generate-rooted-route-manifest'
+
+// Read when the plugin loads instead of imported. The release build runs before the version is set,
+// so an import would bake in the placeholder version from the repository.
+const packageJson = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
 
 /**
  * Options for {@link generateRouteManifest}.
