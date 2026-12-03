@@ -256,6 +256,33 @@ describe('applyRouteSeoMeta()', () => {
 		expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe(`${location.origin}/my-app/test/`)
 	})
 
+	test('resolves a route\'s og:image path against the deployment url', () => {
+		// Act
+		apply({ image: '/og/test.png' }, { deploymentUrl: 'https://example.com/my-app/' })
+
+		// Assert
+		expect(meta('meta[property="og:image"]')).toBe('https://example.com/my-app/og/test.png')
+	})
+
+	test('resolves the default og:image path against the origin and the Vite base without a deployment url', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/my-app/')
+
+		// Act
+		apply({ title: 'x' }, { defaultOgImage: '/og/site.png' })
+
+		// Assert
+		expect(meta('meta[property="og:image"]')).toBe(`${location.origin}/my-app/og/site.png`)
+	})
+
+	test('leaves an absolute og:image alone', () => {
+		// Act
+		apply({ image: 'https://cdn.example.com/og.png' }, { deploymentUrl: 'https://example.com/my-app/' })
+
+		// Assert
+		expect(meta('meta[property="og:image"]')).toBe('https://cdn.example.com/og.png')
+	})
+
 	test('falls back to the default title and description without seo metadata', () => {
 		// Arrange
 		apply({ title: 'Previous', description: 'Previous description' })
