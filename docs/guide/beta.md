@@ -18,7 +18,7 @@ Install from the `beta` dist-tag:
 pnpm add @rooted/components@beta
 ```
 
-A plain `pnpm add @rooted/components` installs from the `latest` tag. During the beta, `latest` is moved to the newest beta by hand, so it can lag a release behind. `@beta` is always the newest one, and it's what these docs describe.
+A plain `pnpm add @rooted/components` installs from the `latest` tag. During the beta, `latest` is moved to the newest beta by hand, so it can lag a release behind. `@beta` always gets the newest one.
 
 The packages version independently, so `@rooted/router` can be on a different beta number than `@rooted/components`. Install and update them together with `@beta` and they'll fit.
 
