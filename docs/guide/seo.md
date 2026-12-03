@@ -88,19 +88,19 @@ Two paths:
 
   A route that doesn't set a `seo.title` or `seo.description` shows the title and description from your `index.html`, the same as its pre-rendered page. Tags that only belong to the previous route, like its Open Graph title and description or a `noindex`, are removed when you navigate away. `og:image` only changes when the new route or `defaultOgImage` sets one, so set `defaultOgImage` if your routes don't all have an image.
 
-You can pass router-specific SEO options through the router itself:
+The router uses the same settings as the build: `webManifest.url` for the canonical and `og:url`, and `seo.titleSuffix` and `seo.defaultOgImage` from your `rootedManifest`. You configure them once, in `vite.config.mts`, and the live page matches the pre-rendered one. Under `vite dev` the deployment URL is left out, so the links point at the dev server.
+
+`titleSuffix` is only added to titles that come from a route's `seo.title`. `defaultOgImage` is the fallback when a route has no `seo.image`. Like `seo.image`, a path is taken as a file in `public/` and gets the deployment URL (or the current origin plus the Vite base) in front, so `/og/site.png` ends up absolute.
+
+If the live page should differ from the build, the router takes overrides:
 
 ```ts
 create(Router, {
   seo: {
-    deploymentUrl: 'https://example.com/',
-    titleSuffix: ' | My App',
-    defaultOgImage: '/og/site.png',
+    titleSuffix: '', // no suffix in the browser tab, pre-rendered pages keep theirs
   },
 })
 ```
-
-`titleSuffix` is appended to every runtime title that comes from a route's `seo.title`. `deploymentUrl` is used to build absolute canonical URLs for dynamic routes. `defaultOgImage` is the fallback when a route has no `seo.image`. Like `seo.image`, a path is taken as a file in `public/` and gets the deployment URL (or the current origin plus the Vite base) in front, so `/og/site.png` ends up absolute.
 
 ## Build-time tooling
 

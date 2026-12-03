@@ -5,14 +5,19 @@ import type { SeoDefaults } from './seo-meta.defaults.mts'
 import type { ElementFactory } from '@rooted/components/elements'
 
 /**
- * Options for runtime SEO meta tag injection, passed via `seo` in {@link RouterOptions}.
+ * Overrides for runtime SEO meta tags, passed via `seo` in {@link RouterOptions}.
+ *
+ * You usually don't need these.
+ * With `rootedManifest`, the router already uses `webManifest.url`, `seo.titleSuffix` and `seo.defaultOgImage` from your Vite config,
+ * the same values the pre-rendered pages get.
+ * Set one here only when the runtime should differ from the build.
  *
  * @example
  * ```ts
  * create(Router, {
  *   seo: {
- *     deploymentUrl: 'https://example.com/app/',
- *     titleSuffix: ' | My App',
+ *     // No suffix in the browser tab, the pre-rendered pages still have it
+ *     titleSuffix: '',
  *   },
  * })
  * ```
@@ -21,18 +26,18 @@ export type RouterSeoOptions = {
 	/**
 	 * Base URL of the deployed site, including the base path when the app isn't at the root (e.g. `'https://example.com/app/'`).
 	 * Used to build the `og:url` and canonical href. The route path is appended to it, so keep the trailing slash.
-	 * Without it, the current origin plus the Vite base is used.
+	 * Defaults to `webManifest.url`. Without either, the current origin plus the Vite base is used.
 	 */
 	deploymentUrl?: string
 	/**
-	 * Fallback `og:image` when a route has no `seo.image`.
+	 * Fallback `og:image` when a route has no `seo.image`. Defaults to `seo.defaultOgImage`.
 	 * A full URL, or a path to a file in `public/`, which gets the deployment URL (or origin plus Vite base) in front,
 	 * the same way `og:url` does. So `'/og/site.png'` becomes `https://example.com/app/og/site.png`.
 	 */
 	defaultOgImage?: string
 	/**
-	 * String appended to every `<title>` set at runtime, e.g. `' | My App'`.
-	 * Only applied when the matched route has a `seo.title`.
+	 * String appended to a route's `seo.title`, e.g. `' | My App'`. Defaults to `seo.titleSuffix`.
+	 * A route without a `seo.title` gets the `index.html` title, without the suffix.
 	 */
 	titleSuffix?: string
 }
@@ -54,21 +59,22 @@ export function applyRouteSeoMeta(
 	if (!environment.hasDom) return
 
 	document.title = seo?.title
-		? `${seo.title}${options?.titleSuffix ?? ''}`
+		? `${seo.title}${options?.titleSuffix ?? defaults.titleSuffix ?? ''}`
 		: defaults.title
 
 	setMetaByName('description', seo?.description || defaults.description, element)
 	setMetaByName('robots', seo?.noIndex ? 'noindex' : undefined, element)
 
-	const canonicalUrl = toAppUrl(currentPath, options?.deploymentUrl)
+	const deploymentUrl = options?.deploymentUrl ?? defaults.deploymentUrl
+	const canonicalUrl = toAppUrl(currentPath, deploymentUrl)
 	setLinkCanonical(canonicalUrl, element)
 
 	setMetaByProperty('og:title', seo?.title, element)
 	setMetaByProperty('og:description', seo?.description, element)
 	setMetaByProperty('og:url', canonicalUrl, element)
 
-	const ogImage = seo?.image ?? options?.defaultOgImage
-	if (ogImage) setMetaByProperty('og:image', toOgImageUrl(ogImage, options?.deploymentUrl), element)
+	const ogImage = seo?.image ?? options?.defaultOgImage ?? defaults.defaultOgImage
+	if (ogImage) setMetaByProperty('og:image', toOgImageUrl(ogImage, deploymentUrl), element)
 }
 
 // appPath is an in-app path, without the Vite base. Resolving it with its leading slash would throw away

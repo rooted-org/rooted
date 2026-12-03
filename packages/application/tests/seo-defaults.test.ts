@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { readHtmlSeoDefaults, seoDefaultsPlugin } from '../plugins/seo-defaults.mts'
 
-import type { UserConfig, ViteDevServer } from 'vite'
+import type { ConfigEnv, UserConfig, ViteDevServer } from 'vite'
 
 describe('readHtmlSeoDefaults()', () => {
 	test('reads the title and the description', () => {
@@ -107,14 +107,16 @@ describe('seoDefaultsPlugin()', () => {
 		await rm(root, { recursive: true, force: true })
 	})
 
-	async function config(userConfig: UserConfig, plugin = seoDefaultsPlugin()) {
-		const hook = plugin.config as (config: UserConfig) => Promise<UserConfig | undefined>
-		return await hook(userConfig)
+	const noSettings = { deploymentUrl: undefined, titleSuffix: undefined, defaultOgImage: undefined }
+
+	async function config(userConfig: UserConfig, plugin = seoDefaultsPlugin(noSettings), command: ConfigEnv['command'] = 'build') {
+		const hook = plugin.config as (config: UserConfig, environment: ConfigEnv) => Promise<UserConfig | undefined>
+		return await hook(userConfig, { command, mode: command === 'serve' ? 'development' : 'production' })
 	}
 
 	/** Loads the config, starts a stand-in dev server, and returns what an edit to a file would do. */
 	async function devServer() {
-		const plugin = seoDefaultsPlugin()
+		const plugin = seoDefaultsPlugin(noSettings)
 		await config({ root }, plugin)
 
 		let onChange: (file: string) => Promise<void> = () => Promise.resolve()
@@ -145,18 +147,61 @@ describe('seoDefaultsPlugin()', () => {
 		const result = await config({ root })
 
 		// Assert
-		expect(result?.define).toEqual({
+		expect(result?.define).toMatchObject({
 			'import.meta.env.ROOTED_DEFAULT_TITLE': '"My App"',
 			'import.meta.env.ROOTED_DEFAULT_DESCRIPTION': '"What it does"',
 		})
 	})
 
-	test('defines nothing when there is no index.html', async () => {
+	test('leaves the title and description out when there is no index.html', async () => {
 		// Act
 		const result = await config({ root })
 
 		// Assert
-		expect(result).toBeUndefined()
+		expect(result?.define).not.toHaveProperty('import.meta.env.ROOTED_DEFAULT_TITLE')
+		expect(result?.define).not.toHaveProperty('import.meta.env.ROOTED_DEFAULT_DESCRIPTION')
+	})
+
+	test('defines the manifest seo settings', async () => {
+		// Arrange
+		const plugin = seoDefaultsPlugin({
+			deploymentUrl: 'https://example.com/app/',
+			titleSuffix: ' | App',
+			defaultOgImage: 'https://example.com/app/og.png',
+		})
+
+		// Act
+		const result = await config({ root }, plugin)
+
+		// Assert
+		expect(result?.define).toEqual({
+			'import.meta.env.ROOTED_DEPLOYMENT_URL': '"https://example.com/app/"',
+			'import.meta.env.ROOTED_TITLE_SUFFIX': '" | App"',
+			'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': '"https://example.com/app/og.png"',
+		})
+	})
+
+	test('leaves the deployment url empty under vite dev, so links point at the dev server', async () => {
+		// Arrange
+		const plugin = seoDefaultsPlugin({ ...noSettings, deploymentUrl: 'https://example.com/app/' })
+
+		// Act
+		const result = await config({ root }, plugin, 'serve')
+
+		// Assert
+		expect(result?.define).toMatchObject({ 'import.meta.env.ROOTED_DEPLOYMENT_URL': '""' })
+	})
+
+	test('defines unset manifest seo settings as empty strings', async () => {
+		// Act
+		const result = await config({ root })
+
+		// Assert
+		expect(result?.define).toEqual({
+			'import.meta.env.ROOTED_DEPLOYMENT_URL': '""',
+			'import.meta.env.ROOTED_TITLE_SUFFIX': '""',
+			'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': '""',
+		})
 	})
 
 	test('restarts the dev server when the title changes', async () => {

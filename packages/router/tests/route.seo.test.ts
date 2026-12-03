@@ -7,6 +7,7 @@ import { route } from '../src/route.mts'
 import { token } from '../src/route.tokens.mts'
 import { applyRouteSeoMeta } from '../src/seo-meta.mts'
 
+import type { SeoDefaults } from '../src/seo-meta.defaults.mts'
 import type { ElementFactory } from '@rooted/components/elements'
 
 const elementFactory = ((tag: string, properties: Record<string, string>) => {
@@ -182,14 +183,24 @@ describe('route() — lazy seo resolvers', () => {
 })
 
 describe('applyRouteSeoMeta()', () => {
-	const defaults = { title: 'Site title', description: 'Site description' }
+	const defaults: SeoDefaults = {
+		title: 'Site title',
+		description: 'Site description',
+		deploymentUrl: undefined,
+		titleSuffix: undefined,
+		defaultOgImage: undefined,
+	}
 
 	afterEach(() => {
 		vi.unstubAllEnvs()
 	})
 
-	function apply(seo: Parameters<typeof applyRouteSeoMeta>[0], options?: Parameters<typeof applyRouteSeoMeta>[2]) {
-		applyRouteSeoMeta(seo, '/test/', options, defaults, elementFactory)
+	function apply(
+		seo: Parameters<typeof applyRouteSeoMeta>[0],
+		options?: Parameters<typeof applyRouteSeoMeta>[2],
+		buildDefaults: Partial<SeoDefaults> = {},
+	) {
+		applyRouteSeoMeta(seo, '/test/', options, { ...defaults, ...buildDefaults }, elementFactory)
 	}
 
 	function meta(selector: string) {
@@ -328,5 +339,54 @@ describe('applyRouteSeoMeta()', () => {
 
 		// Assert
 		expect(document.title).toBe('Site title')
+	})
+
+	test('uses the title suffix from the build', () => {
+		// Act
+		apply({ title: 'Hello' }, undefined, { titleSuffix: ' | Built' })
+
+		// Assert
+		expect(document.title).toBe('Hello | Built')
+	})
+
+	test('prefers the router\'s title suffix over the one from the build, even an empty one', () => {
+		// Act
+		apply({ title: 'Hello' }, { titleSuffix: '' }, { titleSuffix: ' | Built' })
+
+		// Assert
+		expect(document.title).toBe('Hello')
+	})
+
+	test('uses the deployment url from the build for canonical and og:url', () => {
+		// Act
+		apply({ title: 'x' }, undefined, { deploymentUrl: 'https://built.example.com/' })
+
+		// Assert
+		expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe('https://built.example.com/test/')
+		expect(meta('meta[property="og:url"]')).toBe('https://built.example.com/test/')
+	})
+
+	test('prefers the router\'s deployment url over the one from the build', () => {
+		// Act
+		apply({ title: 'x' }, { deploymentUrl: 'https://example.com/' }, { deploymentUrl: 'https://built.example.com/' })
+
+		// Assert
+		expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe('https://example.com/test/')
+	})
+
+	test('uses the default og:image from the build when the route has none', () => {
+		// Act
+		apply({ title: 'x' }, undefined, { defaultOgImage: 'https://built.example.com/og.png' })
+
+		// Assert
+		expect(meta('meta[property="og:image"]')).toBe('https://built.example.com/og.png')
+	})
+
+	test('prefers the router\'s default og:image over the one from the build', () => {
+		// Act
+		apply({ title: 'x' }, { defaultOgImage: 'https://example.com/og.png' }, { defaultOgImage: 'https://built.example.com/og.png' })
+
+		// Assert
+		expect(meta('meta[property="og:image"]')).toBe('https://example.com/og.png')
 	})
 })

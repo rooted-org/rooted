@@ -109,6 +109,9 @@ export class Path extends HrefBase {
 }
 
 // @public
+export function readDeploymentUrl(): string | undefined;
+
+// @public
 export function restoreScrollPosition(): boolean;
 
 // @public
