@@ -1,4 +1,4 @@
-import { describe, test, expect, vi } from 'vitest'
+import { afterEach, describe, test, expect, vi } from 'vitest'
 
 // Suppress dev warnings during tests
 vi.mock('../src/dev-helper.mts', () => ({ devHelper: {} }))
@@ -184,6 +184,10 @@ describe('route() — lazy seo resolvers', () => {
 describe('applyRouteSeoMeta()', () => {
 	const defaults = { title: 'Site title', description: 'Site description' }
 
+	afterEach(() => {
+		vi.unstubAllEnvs()
+	})
+
 	function apply(seo: Parameters<typeof applyRouteSeoMeta>[0], options?: Parameters<typeof applyRouteSeoMeta>[2]) {
 		applyRouteSeoMeta(seo, '/test/', options, defaults, elementFactory)
 	}
@@ -218,6 +222,38 @@ describe('applyRouteSeoMeta()', () => {
 		// Assert
 		expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe('https://example.com/test/')
 		expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe('https://example.com/test/')
+	})
+
+	test('keeps the path of the deployment url in canonical and og:url', () => {
+		// Act
+		apply({ title: 'x' }, { deploymentUrl: 'https://example.com/my-app/' })
+
+		// Assert
+		expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe('https://example.com/my-app/test/')
+		expect(meta('meta[property="og:url"]')).toBe('https://example.com/my-app/test/')
+	})
+
+	test('uses the origin and the Vite base for canonical and og:url without a deployment url', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/my-app/')
+
+		// Act
+		apply({ title: 'x' })
+
+		// Assert
+		expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe(`${location.origin}/my-app/test/`)
+		expect(meta('meta[property="og:url"]')).toBe(`${location.origin}/my-app/test/`)
+	})
+
+	test('treats an empty deployment url as not set', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/my-app/')
+
+		// Act
+		apply({ title: 'x' }, { deploymentUrl: '' })
+
+		// Assert
+		expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe(`${location.origin}/my-app/test/`)
 	})
 
 	test('falls back to the default title and description without seo metadata', () => {
