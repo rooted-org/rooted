@@ -42,6 +42,41 @@ describe('withDomGlobals()', () => {
 		})
 	})
 
+	test('a bare dispatchEvent reaches listeners on the window, like in a browser', async () => {
+		// Act: how navigate() tells the router about a history change
+		const heard = await withDomGlobals(() => {
+			let received = false
+			window.addEventListener('popstate', () => { received = true })
+			globalThis.dispatchEvent(new PopStateEvent('popstate'))
+			return Promise.resolve(received)
+		})
+
+		// Assert
+		expect(heard).toBe(true)
+	})
+
+	test('a listener added through globalThis hears events dispatched on the window', async () => {
+		// Act
+		const heard = await withDomGlobals(() => {
+			let received = false
+			globalThis.addEventListener('popstate', () => { received = true })
+			window.dispatchEvent(new PopStateEvent('popstate'))
+			return Promise.resolve(received)
+		})
+
+		// Assert
+		expect(heard).toBe(true)
+	})
+
+	test('removes the event methods afterwards', async () => {
+		// Act
+		await withDomGlobals(() => Promise.resolve())
+
+		// Assert
+		expect('dispatchEvent' in globalThis).toBe(false)
+		expect('addEventListener' in globalThis).toBe(false)
+	})
+
 	test('installs the CSS namespace for the duration of the callback', async () => {
 		// Act: how @rooted/components looks up a stylesheet link by its href
 		const escaped = await withDomGlobals(() => Promise.resolve(CSS.escape('/assets/a.css')))
