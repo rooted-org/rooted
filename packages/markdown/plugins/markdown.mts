@@ -63,9 +63,11 @@ export function rootedMarkdown(options: MarkdownPluginOptions = {}): Plugin {
 			if (query !== undefined || !file.endsWith('.md')) return
 
 			const shouldMinify = options.minify ?? config.command === 'build'
-			const minify = shouldMinify
-				? async (html: string) => (await import('html-minifier-terser')).minify(html, minifyOptions)
-				: undefined
+			async function minify(html: string): Promise<string> {
+				if (!shouldMinify) return html
+				const { minify: minifyHtml } = await import('html-minifier-terser')
+				return await minifyHtml(html, minifyOptions)
+			}
 
 			return await renderMarkdownModule(code, file, marked, minify)
 		},
