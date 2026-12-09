@@ -27,6 +27,10 @@ const WINDOW_GLOBALS = [
 // Node has its own versions of these, so they're only replaced when asked for.
 const FETCH_GLOBALS = ['fetch', 'Request', 'Response', 'Headers', 'FormData', 'Blob', 'File'] as const
 
+// In a browser globalThis is the window, so a bare `dispatchEvent(...)` or `globalThis.addEventListener(...)` reaches it.
+// Here they're two objects, so these are bound to the window to keep that working. `navigate` dispatches its popstate this way.
+const EVENT_TARGET_METHODS = ['addEventListener', 'removeEventListener', 'dispatchEvent'] as const
+
 // Installed as live accessors rather than copied values: `location` and `history` change as the window navigates,
 // and Node 21+ defines `globalThis.navigator` as a getter-only property that a plain assignment
 // cannot overwrite (it throws in strict mode).
@@ -40,13 +44,19 @@ const DYNAMIC_GLOBALS = ['location', 'history', 'navigator', 'screen'] as const
 export function installDomGlobals(window: object, includeFetch = false): () => void {
 	const source = window as Record<string, unknown>
 	const copied = includeFetch ? [...WINDOW_GLOBALS, ...FETCH_GLOBALS] : WINDOW_GLOBALS
-	const saved = captureGlobals(['window', ...DYNAMIC_GLOBALS, ...copied])
+	const saved = captureGlobals(['window', ...DYNAMIC_GLOBALS, ...EVENT_TARGET_METHODS, ...copied])
 
 	try {
 		define('window', { value: window, writable: true, configurable: true })
 
 		for (const key of DYNAMIC_GLOBALS) {
 			define(key, { get: () => source[key], configurable: true })
+		}
+
+		for (const key of EVENT_TARGET_METHODS) {
+			const method = key in window ? source[key] : undefined
+			if (typeof method !== 'function') continue
+			define(key, { value: method.bind(window) as unknown, writable: true, configurable: true })
 		}
 
 		for (const key of copied) {
