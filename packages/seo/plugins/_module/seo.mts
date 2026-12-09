@@ -11,6 +11,7 @@
  */
 
 export { seoPlugin, type SeoOptions } from '../seo.mts'
+export { resolvePublicUrl } from '../public-url.mts'
 export { robotsPlugin, type RobotsOptions } from '../robots.mts'
 export { llmsTxtPlugin } from '../llms-txt.mts'
 export { gitLastModified } from '../git-last-modified.mts'

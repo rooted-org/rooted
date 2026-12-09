@@ -50,7 +50,7 @@ The full set of fields:
 |-------|--------------|
 | `title` | Sets `<title>` and `og:title`. |
 | `description` | Sets `<meta name="description">` and `og:description`. |
-| `image` | Absolute URL or root-relative path for `og:image`. Falls back to the generated PWA icon. |
+| `image` | `og:image`, as a full URL or a path to a file in `public/`. A path is resolved against `webManifest.url`, base included, so `/og/recipe.png` ends up as `https://username.github.io/my-app/og/recipe.png`. Falls back to the generated PWA icon. |
 | `noIndex` | If `true`, injects `<meta name="robots" content="noindex">`. |
 | `excludeFromSitemap` | If `true`, the route is left out of `sitemap.xml`. |
 | `changeFrequency` | Sitemap `<changefreq>`. One of `always`, `hourly`, `daily`, `weekly`, `monthly`, `yearly`, `never`. |
@@ -100,7 +100,7 @@ create(Router, {
 })
 ```
 
-`titleSuffix` is appended to every runtime title that comes from a route's `seo.title`. `deploymentUrl` is used to build absolute canonical URLs for dynamic routes. `defaultOgImage` is the fallback when a route has no `seo.image`.
+`titleSuffix` is appended to every runtime title that comes from a route's `seo.title`. `deploymentUrl` is used to build absolute canonical URLs for dynamic routes. `defaultOgImage` is the fallback when a route has no `seo.image`. Like `seo.image`, a path is taken as a file in `public/` and gets the deployment URL (or the current origin plus the Vite base) in front, so `/og/site.png` ends up absolute.
 
 ## Build-time tooling
 

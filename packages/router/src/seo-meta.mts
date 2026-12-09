@@ -25,8 +25,9 @@ export type RouterSeoOptions = {
 	 */
 	deploymentUrl?: string
 	/**
-	 * Fallback `og:image` URL when a route has no `seo.image`.
-	 * Should be an absolute URL.
+	 * Fallback `og:image` when a route has no `seo.image`.
+	 * A full URL, or a path to a file in `public/`, which gets the deployment URL (or origin plus Vite base) in front,
+	 * the same way `og:url` does. So `'/og/site.png'` becomes `https://example.com/app/og/site.png`.
 	 */
 	defaultOgImage?: string
 	/**
@@ -59,7 +60,7 @@ export function applyRouteSeoMeta(
 	setMetaByName('description', seo?.description || defaults.description, element)
 	setMetaByName('robots', seo?.noIndex ? 'noindex' : undefined, element)
 
-	const canonicalUrl = toCanonicalUrl(currentPath, options?.deploymentUrl)
+	const canonicalUrl = toAppUrl(currentPath, options?.deploymentUrl)
 	setLinkCanonical(canonicalUrl, element)
 
 	setMetaByProperty('og:title', seo?.title, element)
@@ -67,16 +68,22 @@ export function applyRouteSeoMeta(
 	setMetaByProperty('og:url', canonicalUrl, element)
 
 	const ogImage = seo?.image ?? options?.defaultOgImage
-	if (ogImage) setMetaByProperty('og:image', ogImage, element)
+	if (ogImage) setMetaByProperty('og:image', toOgImageUrl(ogImage, options?.deploymentUrl), element)
 }
 
-// currentPath is the in-app path, with a leading slash and without the Vite base. Resolving it as-is would throw away
+// appPath is an in-app path, without the Vite base. Resolving it with its leading slash would throw away
 // the deployment URL's path, so the slash is dropped first. Same as the build does for the prerendered pages.
-function toCanonicalUrl(currentPath: string, deploymentUrl: string | undefined): string {
-	const relativePath = currentPath.slice(1)
+function toAppUrl(appPath: string, deploymentUrl: string | undefined): string {
+	const relativePath = appPath.replace(/^\/+/, '')
 	if (deploymentUrl) return new URL(relativePath, deploymentUrl).href
 
 	return new URL(baseUrl() + relativePath, location.origin).href
+}
+
+// Same rule as resolvePublicUrl in @rooted/seo: a path is a public/ file under the app base, a full URL is left alone
+function toOgImageUrl(image: string, deploymentUrl: string | undefined): string {
+	if (image.startsWith('//') || URL.canParse(image)) return image
+	return toAppUrl(image, deploymentUrl)
 }
 
 function setMetaByName(name: string, content: string | undefined, element: ElementFactory): void {
