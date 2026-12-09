@@ -45,6 +45,12 @@ export default createMiddleware((app) => {
 })
 ```
 
+Express doesn't ship its own types, so install them to get the typed `app`. Without them `app` is `any`, and nothing warns you:
+
+```sh
+pnpm add -D @types/express
+```
+
 Files can be `.mts`, `.ts`, `.mjs`, or `.js` -- TypeScript is transpiled with rolldown at build time.
 
 The same files run during `vite dev` and `vite preview` too, inside Vite's own process and on Vite's own port. No second entry point and no `server.proxy` entry. Anything the framework has no route for falls through to Vite.

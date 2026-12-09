@@ -61,6 +61,8 @@ export default createMiddleware((app) => {
 })
 ```
 
+The packages you use in middleware may need more installed than themselves, like typings or helper packages, so check their own install instructions. Express is one: without `@types/express`, `app` quietly becomes `any`.
+
 The middleware function may be async (Fastify often needs `await app.register(...)`) or synchronous. The generated server awaits the return value either way.
 
 ## What gets shipped
