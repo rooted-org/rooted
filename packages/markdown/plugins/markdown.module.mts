@@ -24,13 +24,13 @@ export type MarkdownModule = {
  * @param source - The markdown file's content.
  * @param id - The module id, used as the map's source.
  * @param marked - The plugin's private `Marked` instance.
- * @param minify - Minifies HTML, or `undefined` to leave it as rendered.
+ * @param minify - Minifies HTML, or hands it back as it is when minifying is off.
  */
 export async function renderMarkdownModule(
 	source: string,
 	id: string,
 	marked: Marked,
-	minify: ((html: string) => Promise<string>) | undefined,
+	minify: (html: string) => Promise<string>,
 ): Promise<MarkdownModule> {
 	// marked normalises line endings before lexing, so token offsets only line up with normalised source
 	const markdown = source.replaceAll(/\r\n?/g, '\n')
@@ -66,15 +66,13 @@ type RenderedBlock = { raw: string, html: string }
 async function renderBlocks(
 	tokens: TokensList,
 	marked: Marked,
-	minify: ((html: string) => Promise<string>) | undefined,
+	minify: (html: string) => Promise<string>,
 ): Promise<RenderedBlock[]> {
 	// Reference-style links are defined anywhere in the file, so every block needs the whole list
 	const blocks = tokens.map(token => ({
 		raw: token.raw,
 		html: marked.parser(Object.assign([token], { links: tokens.links })),
 	}))
-	if (!minify) return blocks
-
 	const minified = await Promise.all(blocks.map(async block => ({ ...block, html: await minify(block.html) })))
 	const whole = await minify(blocks.map(block => block.html).join(''))
 	if (minified.map(block => block.html).join('') === whole) return minified
