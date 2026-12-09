@@ -67,13 +67,6 @@ export function pwaPresetOptions(
 			// Workbox puts these at the very top of the worker, ahead of its own listeners.
 			...(workerScripts && { importScripts: workerScripts }),
 		},
-		...(manifest.icon && {
-			pwaAssets: {
-				preset: 'minimal-2023',
-				image: manifest.icon,
-				overrideManifestIcons: true,
-			},
-		}),
 		manifest: webManifest,
 		integration: {
 			// The adapter pre-renders the home page into `index.html`, workbox's default navigation fallback.

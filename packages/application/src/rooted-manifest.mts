@@ -70,8 +70,8 @@ export type RootedApplicationManifest = {
 		url?: string
 	}
 	/**
-	 * Path (relative to Vite root) to the source SVG used to generate PWA icons.
-	 * Example: `'public/icon.svg'` When omitted, `public/icon.svg` under the Vite root is used automatically if the file exists.
+	 * Path (relative to Vite root) to the source SVG used to generate PWA icons, for example `'assets/logo.svg'`.
+	 * When omitted, `public/icon.svg` under the Vite root is used if it's there. The icons go into the build output, not next to the SVG.
 	 * If neither is available, the web manifest lists no icons, pages get no fallback `og:image`, and the build warns about it.
 	 */
 	icon?: string
@@ -160,7 +160,6 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 		const mangle = !process.argv.includes('--no-mangle')
 
 		const skipPwaGenerator = process.argv.includes('--no-pwa')
-		const skipPwaAssets = !!manifest.icon || skipPwaGenerator
 
 		if (!manifest.webManifest.name?.trim()) {
 			throw new Error('manifest.webManifest.name is required, it is the name people see when they install the app.')
@@ -215,7 +214,7 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 				}),
 				pwaPreset({ manifest, webManifest, skipPwaGenerator, minify, runtimeCaching: manifest.runtimeCaching, workerScripts: manifest.workerScripts }),
 				pwaRegisterPlugin({ skip: skipPwaGenerator }),
-				pwaAssetsPlugin({ webManifest, skip: skipPwaAssets, deploymentUrl: manifest.webManifest.url }),
+				pwaAssetsPlugin({ webManifest, icon: manifest.icon, skip: skipPwaGenerator, deploymentUrl: manifest.webManifest.url }),
 				seoPlugin(manifest.webManifest.url, manifest.webManifest, manifest.seo),
 				seoDefaultsPlugin({
 					deploymentUrl: manifest.webManifest.url,

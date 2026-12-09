@@ -13,6 +13,16 @@ export function findDefaultIcon(root: string): string | undefined {
 	return existsSync(iconPath) ? iconPath : undefined
 }
 
+/**
+ * Absolute path to the SVG the icons get generated from: `icon` from the rooted manifest when it's set, otherwise `public/icon.svg`.
+ * `undefined` when that file isn't there.
+ */
+export function findIconSource(root: string, icon: string | undefined): string | undefined {
+	if (icon === undefined) return findDefaultIcon(root)
+	const iconPath = path.resolve(root, icon)
+	return existsSync(iconPath) ? iconPath : undefined
+}
+
 export type AppIconSources = {
 	/** `icon` from the rooted manifest. */
 	icon: string | undefined
@@ -28,5 +38,5 @@ export type AppIconSources = {
 export function hasAppIcon(root: string, { icon, skipPwaGenerator }: AppIconSources): boolean {
 	if (existsSync(path.resolve(root, 'public', APP_ICON_FILE))) return true
 	if (skipPwaGenerator) return false
-	return !!icon || findDefaultIcon(root) !== undefined
+	return findIconSource(root, icon) !== undefined
 }
