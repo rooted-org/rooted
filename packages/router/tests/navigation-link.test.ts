@@ -71,3 +71,82 @@ describe('Link children', () => {
 		expect(anchor.textContent).toBe('About us')
 	})
 })
+
+describe('Link on', () => {
+	test('runs a click handler and still navigates', () => {
+		// Arrange
+		history.replaceState(undefined, '', '/start/')
+		let clicked = false
+		const anchor = mountLink({
+			href: '/about/',
+			on: {
+				click() { clicked = true },
+			},
+		})
+
+		// Act
+		anchor.click()
+
+		// Assert
+		expect(clicked).toBe(true)
+		expect(location.pathname).toBe('/about/')
+	})
+
+	test('does not navigate when the click handler prevents the default', () => {
+		// Arrange
+		history.replaceState(undefined, '', '/start/')
+		const anchor = mountLink({
+			href: '/about/',
+			on: {
+				click(event) { event.preventDefault() },
+			},
+		})
+
+		// Act
+		anchor.click()
+
+		// Assert
+		expect(location.pathname).toBe('/start/')
+	})
+
+	test('passes other handlers through to the anchor', () => {
+		// Arrange
+		let focused = false
+		const anchor = mountLink({
+			href: '/about/',
+			on: {
+				focus() { focused = true },
+			},
+		})
+
+		// Act
+		anchor.dispatchEvent(new FocusEvent('focus'))
+
+		// Assert
+		expect(focused).toBe(true)
+	})
+
+	test('runs the click handler without intercepting when target is set', () => {
+		// Arrange
+		history.replaceState(undefined, '', '/start/')
+		let clicked = false
+		const anchor = mountLink({
+			href: '/about/',
+			target: '_blank',
+			on: {
+				click(event) {
+					clicked = true
+					// Keep happy-dom from opening a window
+					event.preventDefault()
+				},
+			},
+		})
+
+		// Act
+		anchor.click()
+
+		// Assert
+		expect(clicked).toBe(true)
+		expect(location.pathname).toBe('/start/')
+	})
+})
