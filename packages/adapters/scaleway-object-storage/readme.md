@@ -8,20 +8,27 @@ Scaleway expects the fallback file to be named `error.html` rather than `404.htm
 > This package is in beta. Breaking changes can still happen between beta releases, so pin the exact version and read the release notes before you update.
 
 ```sh
-pnpm add -D @rooted-adapters/scaleway-object-storage@beta
+pnpm add -D @rooted-adapters/scaleway-object-storage@beta @rooted/seo@beta
 ```
 
 ```ts
 // vite.config.mts
 import { rootedManifest } from '@rooted/application'
 import { generateRouteManifest } from '@rooted/router/manifest'
+import { routeSeoPlugin } from '@rooted/seo/router'
 import { scalewayObjectStorageAdapter } from '@rooted-adapters/scaleway-object-storage'
 
 export default rootedManifest({
   plugins: [
     generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' }),
+    routeSeoPlugin(),
     scalewayObjectStorageAdapter(),
   ],
+  webManifest: {
+    id: 'my-app',
+    name: 'My App',
+    url: 'https://my-app.example.com/',
+  },
 })
 ```
 
