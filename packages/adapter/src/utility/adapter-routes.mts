@@ -1,5 +1,6 @@
 import type { AdapterRoutes, ResolvedAdapterRoutes } from '../adapter.mts'
 import type { RouteManifestApi } from '@rooted/router/manifest'
+import type { RouteParameter } from '@rooted/router/routes'
 
 export function resolveAdapterRoutes(
 	manifestApi: RouteManifestApi | undefined,
@@ -41,24 +42,30 @@ function collectDynamicRoutePatterns(manifestApi: RouteManifestApi | undefined):
 		// Routes that unroll to concrete paths are fully prerendered, not dynamic
 		if (metadata.staticPaths !== false) continue
 		if (metadata.hasErrors) continue
-		patterns.push(buildRoutePattern(route))
+		patterns.push(...buildRoutePatterns(route))
 	}
 	return patterns
 }
 
-// Builds a URL pattern string from a route's parts using :key for parameters.
+// Builds the URL patterns for a route's parts, using :key for parameters.
 // Wildcard tokens also use :key -- the catch-all handler covers segments they miss.
-function buildRoutePattern(route: RouteManifestApi['routes'][number]): string {
-	let pattern = ''
+// Constant-values tokens are spelled out, one pattern per value, so a value that isn't listed doesn't match.
+// That's what the router does too: `/de-DE/plants/1/` is a 404 when only en-GB and nl-NL are configured.
+function buildRoutePatterns(route: RouteManifestApi['routes'][number]): string[] {
+	let patterns = ['']
 	for (const part of route.getMetadata().routeParts) {
-		if (typeof part === 'string') {
-			pattern += part
-		} else if (Object.hasOwn(part, 'getMetadata')) {
-			pattern += buildRoutePattern(part as RouteManifestApi['routes'][number])
-		} else {
-			// Parameter token -- always has a `key` property
-			pattern += `:${(part as { key: string }).key}`
-		}
+		const segments = patternSegments(part)
+		patterns = patterns.flatMap(pattern => segments.map(segment => pattern + segment))
 	}
-	return pattern
+	return patterns
+}
+
+function patternSegments(part: string | RouteParameter): string[] {
+	if (typeof part === 'string') return [part]
+	if (Object.hasOwn(part, 'getMetadata')) return buildRoutePatterns(part as RouteManifestApi['routes'][number])
+
+	// Parameter token -- always has a `key`. Only a constant-values token has an array as its type.
+	const { key, type } = part as { key: string, type: unknown }
+	if (Array.isArray(type)) return type.map(String)
+	return [`:${key}`]
 }
