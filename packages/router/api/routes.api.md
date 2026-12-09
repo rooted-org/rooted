@@ -109,8 +109,11 @@ export type RouteSeoMetadata = {
 
 // @public
 export type RouteSeoResolver<T extends readonly RouteParameter[]> = (context: {
-    tokens: PathParameterDictionary<T>;
+    tokens: RouteTokens<T>;
 }) => RouteSeoMetadata | Promise<RouteSeoMetadata>;
+
+// @public
+export type RouteTokens<T extends readonly RouteParameter[]> = [ExtractParent<T>] extends [never] ? PathParameterDictionary<T> : PathParameterDictionary<T> & RouteParameterDictionary<ExtractParent<T>>;
 
 // @public
 export function token<K extends string, const V extends readonly [string, ...string[]] | readonly [number, ...number[]]>(name: K, values: V): Parameter<K, Constant<V[number]>>;
