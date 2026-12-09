@@ -10,26 +10,23 @@ Requires `fastify >= 5.0.0` and `@fastify/static >= 8.0.0`.
 > This package is in beta. Breaking changes can still happen between beta releases, so pin the exact version and read the release notes before you update.
 
 ```sh
-pnpm add -D @rooted-adapters/fastify@beta @rooted/seo@beta
+pnpm add -D @rooted-adapters/fastify@beta
 ```
 
 ```ts
 // vite.config.mts
 import { rootedManifest } from '@rooted/application'
 import { generateRouteManifest } from '@rooted/router/manifest'
-import { routeSeoPlugin } from '@rooted/seo/router'
 import { fastifyAdapter } from '@rooted-adapters/fastify'
 
 export default rootedManifest({
   plugins: [
     generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' }),
-    routeSeoPlugin(),
     fastifyAdapter(),
   ],
   webManifest: {
     id: 'my-app',
     name: 'My App',
-    url: 'https://my-app.example.com/',
   },
 })
 ```
