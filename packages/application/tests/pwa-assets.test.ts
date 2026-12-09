@@ -31,23 +31,32 @@ type Hooks = Plugin & {
 	config: (config: UserConfig, environment: ConfigEnv) => void
 	configResolved: (config: ResolvedConfig) => void
 	buildStart: () => Promise<void>
+	generateBundle: () => Promise<void>
 }
 
 /** Drives the plugin's hooks the way Vite would, without booting Vite. */
-function build(options: { skip?: boolean, webManifest?: Partial<ManifestOptions>, config?: UserConfig } = {}) {
-	const { skip = false, webManifest = {}, config = { root } } = options
+function build(options: { skip?: boolean, icon?: string, webManifest?: Partial<ManifestOptions>, config?: UserConfig } = {}) {
+	const { skip = false, icon, webManifest = {}, config = { root } } = options
 	const warn = vi.fn()
 
-	const plugin = pwaAssetsPlugin({ webManifest, skip, deploymentUrl: undefined }) as Hooks
+	const plugin = pwaAssetsPlugin({ webManifest, icon, skip, deploymentUrl: undefined }) as Hooks
 	plugin.config.call(plugin, config, { command: 'build', mode: 'production' })
 	plugin.configResolved.call(plugin, {
 		root,
 		base: '/',
+		publicDir: path.join(root, 'public'),
 		plugins: [],
 		logger: { info: vi.fn(), warn },
 	} as unknown as ResolvedConfig)
 
-	return { warn, webManifest, start: () => plugin.buildStart.call(plugin) }
+	/** Runs `generateBundle` and returns the names of the files it emitted. */
+	async function emitted() {
+		const emitFile = vi.fn()
+		await plugin.generateBundle.call({ emitFile } as unknown as Plugin)
+		return emitFile.mock.calls.map(([file]) => (file as { fileName: string }).fileName)
+	}
+
+	return { warn, webManifest, start: () => plugin.buildStart.call(plugin), emitted }
 }
 
 describe('pwaAssetsPlugin()', () => {
@@ -103,7 +112,7 @@ describe('pwaAssetsPlugin()', () => {
 		// Act
 		const { webManifest } = build({ skip: true })
 
-		// Assert -- an explicit icon is vite-plugin-pwa's to generate and inject
+		// Assert -- --no-pwa writes no manifest at all
 		expect(webManifest.icons).toBeUndefined()
 	})
 
@@ -131,16 +140,61 @@ describe('pwaAssetsPlugin()', () => {
 		expect(warn).not.toHaveBeenCalled()
 	})
 
-	test('generates the icons next to the svg it found under the vite project root', async () => {
+	test('emits the icons into the build output, not into public/', async () => {
 		// Arrange
 		await writeDefaultIcon()
-		const { warn, start } = build()
+		const { warn, start, emitted } = build()
+		await start()
+
+		// Act
+		const files = await emitted()
+
+		// Assert
+		expect(warn).not.toHaveBeenCalled()
+		expect(files).toEqual(expect.arrayContaining(['pwa-512x512.png', 'maskable-icon-512x512.png', 'apple-touch-icon-180x180.png']))
+		expect(await readdir(path.join(root, 'public'))).toEqual(['icon.svg'])
+	})
+
+	test('leaves an icon that public/ already has alone', async () => {
+		// Arrange
+		await writeDefaultIcon()
+		await writeFile(path.join(root, 'public', 'pwa-512x512.png'), '', 'utf8')
+		const { start, emitted } = build()
+		await start()
+
+		// Act
+		const files = await emitted()
+
+		// Assert
+		expect(files).not.toContain('pwa-512x512.png')
+		expect(files).toContain('pwa-192x192.png')
+	})
+
+	test('generates from the icon the manifest names, outside public/', async () => {
+		// Arrange
+		await mkdir(path.join(root, 'assets'))
+		await writeFile(path.join(root, 'assets', 'logo.svg'), squareSvg, 'utf8')
+		const { webManifest, start, emitted } = build({ icon: 'assets/logo.svg' })
+		await start()
+
+		// Act
+		const files = await emitted()
+
+		// Assert
+		expect(webManifest.icons?.map(icon => icon.src)).toContain('pwa-512x512.png')
+		expect(files).toContain('pwa-512x512.png')
+		expect(await readdir(path.join(root, 'assets'))).toEqual(['logo.svg'])
+	})
+
+	test('warns with the configured path when the manifest names an icon that is not there', async () => {
+		// Arrange
+		const { warn, start } = build({ icon: 'assets/missing.svg' })
 
 		// Act
 		await start()
 
 		// Assert
-		expect(warn).not.toHaveBeenCalled()
-		expect(await readdir(path.join(root, 'public'))).toContain('pwa-512x512.png')
+		expect(warn).toHaveBeenCalledTimes(1)
+		expect(warn.mock.calls[0][0]).toContain('assets/missing.svg')
 	})
 })
