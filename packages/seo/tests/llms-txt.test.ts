@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -19,14 +19,18 @@ type BuildHooks = {
 const deploymentUrl = 'https://recipes.example.com/'
 
 /** Stands in for the seo plugin, with a home page as the only page. */
-const seoPlugin = {
-	name: seoPluginName,
-	api: {
-		prepare: async () => {},
-		getPages: async () => [{ path: '/' }],
-		getPageSeo: () => ({ title: 'Home' }),
-	} as Partial<SeoApi>,
+function seoPluginWith(getPageSeo: SeoApi['getPageSeo']) {
+	return {
+		name: seoPluginName,
+		api: {
+			prepare: async () => {},
+			getPages: async () => [{ path: '/' }],
+			getPageSeo,
+		} as Partial<SeoApi>,
+	}
 }
+
+const seoPlugin = seoPluginWith(() => ({ title: 'Home' }))
 
 let root: string
 
@@ -40,13 +44,13 @@ afterEach(async () => {
 })
 
 /** Runs the plugin's build hooks and returns the `llms.txt` it wrote. */
-async function buildLlmsTxt(plugin: Plugin) {
+async function buildLlmsTxt(plugin: Plugin, seo = seoPlugin) {
 	const hooks = plugin as Plugin & BuildHooks
 	hooks.configResolved({
 		root,
 		base: '/',
 		build: { outDir: path.join(root, 'dist') },
-		plugins: [seoPlugin, plugin],
+		plugins: [seo, plugin],
 	} as unknown as ResolvedConfig)
 	await hooks.closeBundle()
 	return readFile(path.join(root, 'dist', 'llms.txt'), 'utf8')
@@ -110,5 +114,31 @@ describe('llmsTxtPlugin()', () => {
 
 		// Assert
 		expect(llmsTxt).toMatch(/^# Recipe book\n\nBrowse by category or search by ingredient\.\n\n## Pages\n/)
+	})
+})
+
+describe('llmsTxtPlugin() home page', () => {
+	test('lists the home page with the title and description from index.html', async () => {
+		// Arrange
+		await writeFile(path.join(root, 'index.html'), '<head><title>Recipes</title><meta name="description" content="All of them"></head>', 'utf8')
+		const plugin = llmsTxtPlugin(deploymentUrl, { name: 'Recipe book' }, undefined)
+
+		// Act
+		const llmsTxt = await buildLlmsTxt(plugin, seoPluginWith(() => undefined))
+
+		// Assert
+		expect(llmsTxt).toContain('- [Recipes](https://recipes.example.com/): All of them')
+	})
+
+	test('prefers a seo title registered for the home page over index.html', async () => {
+		// Arrange
+		await writeFile(path.join(root, 'index.html'), '<head><title>Recipes</title></head>', 'utf8')
+		const plugin = llmsTxtPlugin(deploymentUrl, { name: 'Recipe book' }, undefined)
+
+		// Act
+		const llmsTxt = await buildLlmsTxt(plugin)
+
+		// Assert
+		expect(llmsTxt).toContain('- [Home](https://recipes.example.com/)')
 	})
 })
