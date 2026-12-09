@@ -183,10 +183,19 @@ export type LlmsTxtOptions = {
 }
 
 /**
- * Async work that must finish before any route seo is evaluated at build time, e.g. preloading lazily imported dictionaries.
+ * Async work that must finish before route seo is read at build time, e.g. preloading lazily imported dictionaries.
  * Registered tasks run once, awaited by every build consumer through {@link SeoApi.prepare}.
  */
 export type SeoPrepareTask = () => Promise<void>
+
+/**
+ * When a {@link SeoPrepareTask} runs. Every `preload` task finishes before the first `resolve` task starts,
+ * whatever order the plugins registered them in. Within a phase, tasks run in registration order.
+ *
+ * - `preload` (the default) is for work that lazy seo resolvers depend on, like loading dictionaries.
+ * - `resolve` is for evaluating those resolvers. `routeSeoPlugin` uses it.
+ */
+export type SeoPreparePhase = 'preload' | 'resolve'
 
 /**
  * Inter-plugin API exposed by the `rooted:seo` Vite plugin.
@@ -280,9 +289,17 @@ export type SeoApi = {
 	 */
 	addRouteHtmlTransform(transform: RouteHtmlTransform): void
 	/**
-	 * Registers async work that must finish before route seo is evaluated at build time. Call from `configResolved` or `buildStart`.
+	 * Registers async work that must finish before route seo is read at build time. Call from `configResolved` or `buildStart`.
+	 *
+	 * The phase decides the order, not the plugin order: `preload` tasks all run before `resolve` tasks.
+	 *
+	 * @example
+	 * ```ts
+	 * seoApi.addPrepareTask(() => loadDictionaries())                    // preload, the default
+	 * seoApi.addPrepareTask(() => resolveEveryRoute(), { phase: 'resolve' })
+	 * ```
 	 */
-	addPrepareTask(task: SeoPrepareTask): void
+	addPrepareTask(task: SeoPrepareTask, options?: { phase?: SeoPreparePhase }): void
 	/**
 	 * Runs all registered prepare tasks once (later calls await the same run).
 	 * Build consumers await this before evaluating route seo.

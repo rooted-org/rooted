@@ -75,9 +75,10 @@ export function routeSeoPlugin(): Plugin {
 			// A prepare task, not a lazy provider, because `injectRouteHtml` is
 			// synchronous and resolving a lazy seo resolver is not. Everything that
 			// injects html awaits `prepare()` first, so the map is filled by then.
+			// The resolve phase, so tasks that lazy resolvers depend on (dictionaries) have run, wherever their plugin sits
 			seoApi.addPrepareTask(async () => {
 				pages = await walkRoutes(manifestApi, resolved.root, seoByPath)
-			})
+			}, { phase: 'resolve' })
 			seoApi.addRouteSeoProvider(staticPath => seoByPath.get(staticPath))
 			seoApi.addPageProvider(async () => pages)
 		},
