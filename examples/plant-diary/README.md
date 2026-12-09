@@ -23,6 +23,5 @@ pnpm build && pnpm start       # production build, served by the generated Expre
 
 ## Things to know
 
-- `localizationSeo()` has to come before `routeSeoPlugin()` in `vite.config.mts`, or the prerendered Dutch titles come out in English. See [#528](https://github.com/rooted-org/rooted/issues/528).
 - The language link in the menu goes to the other language's plant list, not to the same page in the other language. The menu only re-renders when the locale changes, so a link built from the current page would go stale.
 - It's type checked on its own (`tsc -p examples/plant-diary/tsconfig.json`, part of `pnpm typecheck`), because `@rooted/markdown/types` and the recipe-book declare `*.md` modules differently.

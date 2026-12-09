@@ -29,6 +29,7 @@ export type {
 	PageProvider,
 	RouteSeoProvider,
 	SeoApi,
+	SeoPreparePhase,
 	SeoPrepareTask,
 	SitemapAlternate,
 	SitemapAlternateProvider,
