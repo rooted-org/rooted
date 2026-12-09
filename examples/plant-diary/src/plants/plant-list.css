@@ -1,0 +1,20 @@
+.list {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0;
+}
+
+.list[data-wide] {
+	grid-template-columns: 1fr 1fr;
+}
+
+.item {
+	list-style: none;
+	border: 1px solid #ccc;
+	border-radius: 0.25rem;
+	padding: 0.5rem;
+}
+
+.tip {
+	font-style: italic;
+}
