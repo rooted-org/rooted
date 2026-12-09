@@ -61,6 +61,11 @@ export type RootedApplicationManifest = {
 	treeshaking?: TreeshakeOptions
 	webManifest: Partial<ManifestOptions> & {
 		id: ManifestOptions['id']
+		/**
+		 * The app's name, as people see it when they install it. Also the H1 of `llms.txt`.
+		 * There's no default: a placeholder would end up on someone's home screen.
+		 */
+		name: string
 		/** Deployment URL (e.g. `homepage` from `package.json`). The pathname is used as Vite's `base`. */
 		url?: string
 	}
@@ -156,6 +161,10 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 
 		const skipPwaGenerator = process.argv.includes('--no-pwa')
 		const skipPwaAssets = !!manifest.icon || skipPwaGenerator
+
+		if (!manifest.webManifest.name?.trim()) {
+			throw new Error('manifest.webManifest.name is required, it is the name people see when they install the app.')
+		}
 
 		// Shared on purpose: the assets plugin lists the icons it generates in here.
 		const webManifest = buildWebManifest(manifest)

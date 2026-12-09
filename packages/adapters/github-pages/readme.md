@@ -24,6 +24,7 @@ export default rootedManifest({
   ],
   webManifest: {
     id: 'my-app',
+    name: 'My App',
     url: 'https://username.github.io/my-app/',
   },
 })

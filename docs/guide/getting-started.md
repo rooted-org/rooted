@@ -26,9 +26,12 @@ import { rootedManifest } from '@rooted/application'
 export default rootedManifest({
   webManifest: {
     id: 'my-app',
+    name: 'My App',
   },
 })
 ```
+
+`name` is required. It's what people see when they install the app, and the build stops without it.
 
 Be aware, a production build also gets a service worker and web manifest ([PWA](./pwa.md)), and SEO output like `robots.txt` ([SEO](./seo.md)). The app icons are generated from a `public/icon.svg`, so add one when you have a logo, the [PWA](./pwa.md) page has the details. Once you know where the app will be deployed, set `webManifest.url` to that address. The SEO output and the base path are built from it.
 
@@ -186,6 +189,7 @@ import { routeSeoPlugin } from '@rooted/seo/router'
 export default rootedManifest({
   webManifest: {
     id: 'my-app',
+    name: 'My App',
   },
   plugins: [
     generateRouteManifest({

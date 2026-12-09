@@ -24,9 +24,6 @@ const imageCacheEntry: RuntimeCaching = {
  */
 export function buildWebManifest(manifest: RootedApplicationManifest): Partial<ManifestOptions> {
 	return {
-		name: 'Rooted Template',
-		short_name: 'template',
-		description: 'Template @rooted/* application.',
 		theme_color: '#ffffff',
 		background_color: '#f8faf2',
 		display: 'standalone',
