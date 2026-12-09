@@ -75,7 +75,9 @@ export function rootedMarkdown(options: MarkdownPluginOptions = {}): Plugin {
 					`export const html = ${JSON.stringify(html)}`,
 					'export default { frontmatter, html }',
 				].join('\n'),
-				map: undefined,
+				// The module is generated, nothing in it maps back to a line of the markdown.
+				// An empty mapping says exactly that; leaving the map out makes sourcemap builds warn.
+				map: { mappings: '' },
 			}
 		},
 	}

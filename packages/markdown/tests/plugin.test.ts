@@ -4,7 +4,7 @@ import { rootedMarkdown, type MarkdownPluginOptions } from '../plugins/markdown.
 
 import type { Plugin, ResolvedConfig } from 'vite'
 
-type TransformHook = (this: unknown, code: string, id: string) => Promise<{ code: string } | undefined>
+type TransformHook = (this: unknown, code: string, id: string) => Promise<{ code: string, map?: unknown } | undefined>
 
 /** Drives the plugin's hooks the way Vite would, without booting Vite. */
 function transformer(command: ResolvedConfig['command'] = 'serve', options?: MarkdownPluginOptions) {
@@ -54,6 +54,14 @@ describe('rootedMarkdown()', () => {
 		expect(module.html).toContain('<h1>Hello</h1>')
 		expect(module.html).toContain('<em>emphasis</em>')
 		expect(module.html).toContain('href="https://example.com"')
+	})
+
+	test('says the module has no mapping back to the markdown, so sourcemap builds don\'t warn', async () => {
+		// Act
+		const result = await transformer()(source, '/src/about.md')
+
+		// Assert: an empty mapping, rather than no map, is how a plugin tells the bundler that on purpose
+		expect(result?.map).toEqual({ mappings: '' })
 	})
 
 	test('the frontmatter block itself is not rendered into the html', async () => {
