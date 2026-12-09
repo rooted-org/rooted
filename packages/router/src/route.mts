@@ -28,6 +28,23 @@ export type ExtractParent<T extends readonly RouteParameter[]>
 export type PathParameterDictionary<T extends readonly RouteParameter[]> = ConvertPathParameters<FilterOutParent<T>>
 
 /**
+ * The `tokens` a route's `resolve` and `seo` get: its own, plus everything its parent routes declare.
+ *
+ * @example
+ * ```ts
+ * const ArticleRoute = route`/articles/${token('id', Number)}/`({ ... })
+ * const CommentsRoute = route`/${ArticleRoute}/comments/${token('page', Number)}/`({
+ *   // tokens is { page: number, id: number }
+ *   resolve: ({ create, tokens }) => create(Comments, { articleId: tokens.id, page: tokens.page }),
+ * })
+ * ```
+ */
+export type RouteTokens<T extends readonly RouteParameter[]>
+	= [ExtractParent<T>] extends [never]
+	? PathParameterDictionary<T>
+	: PathParameterDictionary<T> & RouteParameterDictionary<ExtractParent<T>>
+
+/**
  * Extracts the complete typed parameter dictionary for a route,
  * including parameters inherited from any parent route (resolved recursively up to 10 levels deep).
  *
@@ -71,7 +88,7 @@ export type RouteParameterDictionary<TRoute extends AnyRoute, D extends number =
  * @see {@link route}
  */
 export type RouteResolver<T extends readonly RouteParameter[]>
-	= (context: { create: typeof createComponent, tokens: PathParameterDictionary<T> }) =>
+	= (context: { create: typeof createComponent, tokens: RouteTokens<T> }) =>
 		Element | undefined | Promise<Element | undefined>
 
 /**
@@ -88,7 +105,7 @@ export type RouteResolver<T extends readonly RouteParameter[]>
  * ```
  */
 export type RouteSeoResolver<T extends readonly RouteParameter[]>
-	= (context: { tokens: PathParameterDictionary<T> }) => RouteSeoMetadata | Promise<RouteSeoMetadata>
+	= (context: { tokens: RouteTokens<T> }) => RouteSeoMetadata | Promise<RouteSeoMetadata>
 
 /**
  * Curried builder returned by {@link route}.
