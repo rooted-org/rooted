@@ -49,6 +49,29 @@ describe('resolveAdapterRoutes()', () => {
 		expect(resolved.staticPaths).toEqual(['/'])
 	})
 
+	test('spells out a constant-values token in a dynamic route, one pattern per value', () => {
+		// Arrange
+		const manifestApi = manifest([route`/${token('locale', ['en-GB', 'nl-NL'])}/plants/${token('id', Number)}/`({ resolve: noContent })])
+
+		// Act
+		const resolved = resolveAdapterRoutes(manifestApi, undefined)
+
+		// Assert
+		expect(resolved.dynamicPatterns).toEqual(['/en-GB/plants/:id/', '/nl-NL/plants/:id/'])
+	})
+
+	test('spells out a constant-values token inherited from a parent route', () => {
+		// Arrange
+		const plants = route`/${token('locale', ['en-GB', 'nl-NL'])}/plants/`({ resolve: noContent })
+		const plant = route`/${plants}/${token('id', Number)}/`({ resolve: noContent })
+
+		// Act
+		const resolved = resolveAdapterRoutes(manifest([plants, plant]), undefined)
+
+		// Assert
+		expect(resolved.dynamicPatterns).toEqual(['/en-GB/plants/:id/', '/nl-NL/plants/:id/'])
+	})
+
 	test('keeps dynamic routes out of the static paths', () => {
 		// Arrange
 		const manifestApi = manifest([route`/recipe/${token('id', Number)}/`({ resolve: noContent })])
