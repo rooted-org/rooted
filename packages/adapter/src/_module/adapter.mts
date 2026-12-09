@@ -7,6 +7,7 @@
  */
 
 export * from '../adapter.mts'
+export * from '../app-shell.mts'
 export * from '../node-middleware.mts'
 export * from '../prerender-settings.mts'
 export * from '../routed-not-found.mts'

@@ -1,5 +1,7 @@
 import { VitePWA, type ManifestOptions, type VitePWAOptions } from 'vite-plugin-pwa'
 
+import { findAppShell } from '@rooted/adapter'
+
 type RuntimeCaching = NonNullable<NonNullable<VitePWAOptions['workbox']>['runtimeCaching']>[number]
 
 import type { RootedApplicationManifest } from '../src/rooted-manifest.mts'
@@ -76,6 +78,14 @@ export function pwaPresetOptions(
 			},
 		}),
 		manifest: webManifest,
+		integration: {
+			// The adapter pre-renders the home page into `index.html`, workbox's default navigation fallback.
+			// Serving that for every navigation would show the home page until the app boots, so use the adapter's plain shell instead.
+			configureOptions(viteConfig, options) {
+				const appShell = findAppShell(viteConfig.plugins)
+				if (appShell) options.workbox = { ...options.workbox, navigateFallback: appShell }
+			},
+		},
 	}
 }
 

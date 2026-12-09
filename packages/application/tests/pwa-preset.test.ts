@@ -1,9 +1,13 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest'
 
+import { staticAdapter } from '@rooted/adapter'
+
 import { pwaPresetOptions } from '../plugins/pwa-preset.mts'
 
 import type { RootedApplicationManifest } from '../src/rooted-manifest.mts'
+import type { ResolvedConfig } from 'vite'
+import type { VitePWAOptions } from 'vite-plugin-pwa'
 
 function options(manifest: Partial<RootedApplicationManifest> = {}) {
 	return pwaPresetOptions({
@@ -68,5 +72,31 @@ describe('pwaPresetOptions()', () => {
 
 		// Assert
 		expect(preset.workbox).not.toHaveProperty('importScripts')
+	})
+
+	test('falls back to the adapter\'s plain shell for navigations, not the pre-rendered home page', async () => {
+		// Arrange
+		const preset = options()
+		const viteConfig = { plugins: staticAdapter({ name: 'test-adapter', fallbackFileName: 'shell.html' }) } as unknown as ResolvedConfig
+		const userOptions: Partial<VitePWAOptions> = { ...preset }
+
+		// Act
+		await preset.integration?.configureOptions?.(viteConfig, userOptions)
+
+		// Assert
+		expect(userOptions.workbox?.navigateFallback).toBe('shell.html')
+	})
+
+	test('keeps workbox\'s own navigation fallback without an adapter', async () => {
+		// Arrange
+		const preset = options()
+		const viteConfig = { plugins: [] } as unknown as ResolvedConfig
+		const userOptions: Partial<VitePWAOptions> = { ...preset }
+
+		// Act
+		await preset.integration?.configureOptions?.(viteConfig, userOptions)
+
+		// Assert
+		expect(userOptions.workbox).not.toHaveProperty('navigateFallback')
 	})
 })

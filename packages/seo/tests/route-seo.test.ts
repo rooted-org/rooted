@@ -88,7 +88,19 @@ describe('routeSeoPlugin()', () => {
 		const pages = await registered.pageProviders[0]!()
 
 		// Assert
-		expect(pages.map(page => page.path)).toEqual(['/about/'])
+		expect(pages.map(page => page.path)).toEqual(['/', '/about/'])
+	})
+
+	test('reports the home page even though the manifest has no route for it', async () => {
+		// Arrange
+		const registered = setup({ routes: [] })
+
+		// Act
+		for (const task of registered.prepareTasks) await task()
+		const pages = await registered.pageProviders[0]!()
+
+		// Assert -- `router()` adds `/` at runtime, so the manifest never sees it
+		expect(pages).toEqual([{ path: '/' }])
 	})
 
 	test('reports routes marked excludeFromSitemap, flagged rather than dropped', async () => {
@@ -106,8 +118,8 @@ describe('routeSeoPlugin()', () => {
 		// Assert
 		// `llms.txt` lists these even though `sitemap.xml` skips them, so the page
 		// has to survive the seam with the flag attached.
-		expect(pages.map(page => page.path)).toEqual(['/hidden/'])
-		expect(pages[0]!.excludeFromSitemap).toBe(true)
+		expect(pages.map(page => page.path)).toEqual(['/', '/hidden/'])
+		expect(pages[1]!.excludeFromSitemap).toBe(true)
 		expect(registered.seoProviders[0]!('/hidden/')).toEqual({ title: 'Hidden', excludeFromSitemap: true })
 	})
 

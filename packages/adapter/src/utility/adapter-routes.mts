@@ -19,17 +19,16 @@ export function resolveAdapterRoutes(
 }
 
 function collectStaticRoutePaths(manifestApi: RouteManifestApi | undefined): string[] {
-	const paths: string[] = []
-	for (const route of manifestApi?.routes ?? []) {
+	if (!manifestApi) return []
+
+	// `router()` always has a home page, but it only becomes a route at runtime, so the manifest never lists it
+	const paths: string[] = ['/']
+	for (const route of manifestApi.routes) {
 		if (!Object.hasOwn(route, 'getMetadata')) continue
 		const metadata = route.getMetadata()
 		// staticPaths includes constant-token routes unrolled to concrete paths
 		if (metadata.staticPaths === false) continue
-		for (const staticPath of metadata.staticPaths) {
-			const segments = staticPath.split('/').filter(Boolean)
-			if (segments.length === 0) continue
-			paths.push(staticPath)
-		}
+		paths.push(...metadata.staticPaths)
 	}
 	return paths
 }

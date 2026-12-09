@@ -8,6 +8,7 @@ import { resolveAdapterRoutes } from '../utility/adapter-routes.mts'
 
 import { buildMiddlewareFiles } from './middleware-build.mts'
 
+import type { AppShellApi } from '../app-shell.mts'
 import type { InternalDefinition } from './create.mts'
 import type { SettleOptions } from '@rooted/prerender'
 import type { RouteManifestApi } from '@rooted/router/manifest'
@@ -20,7 +21,8 @@ import type { Plugin, ResolvedConfig } from 'vite'
  *
  * Everything host-specific happens in the definition's `setup`, which runs once all of that is on disk.
  */
-export function buildPlugin<TApplication>(definition: InternalDefinition<TApplication>): Plugin {
+export function buildPlugin<TApplication>(definition: InternalDefinition<TApplication>): Plugin<AppShellApi> {
+	const fallbackFileName = definition.fallbackFileName ?? '404.html'
 	let config: ResolvedConfig
 	let manifestApi: RouteManifestApi | undefined
 	let seoApi: SeoApi | undefined
@@ -29,6 +31,7 @@ export function buildPlugin<TApplication>(definition: InternalDefinition<TApplic
 	return {
 		name: definition.name,
 		apply: 'build',
+		api: { appShellFileName: fallbackFileName },
 
 		configResolved(resolved) {
 			config = resolved
@@ -61,7 +64,6 @@ export function buildPlugin<TApplication>(definition: InternalDefinition<TApplic
 				)
 			}
 
-			const fallbackFileName = definition.fallbackFileName ?? '404.html'
 			// Leave the fallback a plain shell so the JS router can handle any URL,
 			// and capture it before root SEO is applied to index.html so crawlers
 			// don't get root-page metadata for dynamic or unknown routes.
@@ -108,9 +110,8 @@ export function buildPlugin<TApplication>(definition: InternalDefinition<TApplic
 			const staticRoutes: Array<{ staticPath: string, htmlPath: string }> = []
 
 			for (const staticPath of resolvedRoutes.staticPaths) {
+				// `/` has no segments, so its page is the `index.html` the root SEO just went into
 				const segments = staticPath.split('/').filter(Boolean)
-				if (segments.length === 0) continue
-
 				const routeDirectory = path.join(outputDirectory, ...segments)
 				await mkdir(routeDirectory, { recursive: true })
 
