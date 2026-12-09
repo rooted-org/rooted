@@ -207,7 +207,11 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 				pwaRegisterPlugin({ skip: skipPwaGenerator }),
 				pwaAssetsPlugin({ webManifest, skip: skipPwaAssets, deploymentUrl: manifest.webManifest.url }),
 				seoPlugin(manifest.webManifest.url, manifest.webManifest, manifest.seo),
-				seoDefaultsPlugin(),
+				seoDefaultsPlugin({
+					deploymentUrl: manifest.webManifest.url,
+					titleSuffix: manifest.seo?.titleSuffix,
+					defaultOgImage: manifest.seo?.defaultOgImage,
+				}),
 				manifest.prerender && prerenderSettings(manifest.prerender),
 				manifest.seo?.robots !== false && robotsPlugin(manifest.webManifest.url, manifest.seo?.robots),
 				manifest.seo?.llmsTxt !== false && llmsTxtPlugin(manifest.webManifest.url, manifest.webManifest, manifest.seo?.llmsTxt || undefined),

@@ -109,6 +109,9 @@ export class Path extends HrefBase {
 }
 
 // @public
+export function readDeploymentUrl(): string | undefined;
+
+// @public
 export function restoreScrollPosition(): boolean;
 
 // @public
@@ -123,14 +126,6 @@ export type RouterOptions = {
         navigate?: NavigateHandler;
         error?: ErrorHandler;
     };
-    seo?: RouterSeoOptions;
-};
-
-// @public
-export type RouterSeoOptions = {
-    deploymentUrl?: string;
-    defaultOgImage?: string;
-    titleSuffix?: string;
 };
 
 // @public
