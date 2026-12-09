@@ -181,6 +181,8 @@ pnpm add fastify @fastify/static
 pnpm add express
 ```
 
+For typed middleware files with Express, also add `@types/express` as a dev dependency. Fastify needs nothing extra, it ships its own types.
+
 The routed adapter approach works for any Node.js host: Railway, Render, fly.io, Heroku, a VPS, or anything that can run `node dist/server.mjs`. No host-specific adapter is needed for these, just use Fastify or Express.
 
 If you need to register Fastify plugins or Express middleware (proxies, auth, rate-limiting) alongside the rooted handlers, see [advanced/server-middleware](../advanced/server-middleware.md). That middleware also runs in `vite dev` and `vite preview`, so you don't need a second process to reach your own routes while developing.

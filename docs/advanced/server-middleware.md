@@ -61,6 +61,12 @@ export default createMiddleware((app) => {
 })
 ```
 
+Fastify ships its own types. Express doesn't, so for the typed `app` add them yourself, otherwise `app` quietly becomes `any`:
+
+```sh
+pnpm add -D @types/express
+```
+
 The middleware function may be async (Fastify often needs `await app.register(...)`) or synchronous. The generated server awaits the return value either way.
 
 ## What gets shipped
