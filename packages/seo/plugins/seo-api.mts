@@ -169,8 +169,9 @@ export type LlmsTxtSection = {
  */
 export type LlmsTxtOptions = {
 	/**
-	 * Markdown block inserted between the site description and the auto-generated "Pages" section.
+	 * Markdown block inserted between the H1 and the auto-generated "Pages" section.
 	 * Useful for adding extra context, disclaimers, or links.
+	 * It replaces the `>` summary that's otherwise built from `webManifest.description`, so include a summary line yourself if you want one.
 	 */
 	intro?: string
 	/**
