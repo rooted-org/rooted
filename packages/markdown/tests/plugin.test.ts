@@ -1,10 +1,12 @@
+import { originalPositionFor, TraceMap } from '@jridgewell/trace-mapping'
 import { describe, test, expect } from 'vitest'
 
 import { rootedMarkdown, type MarkdownPluginOptions } from '../plugins/markdown.mts'
 
+import type { SourceMapInput } from '@jridgewell/trace-mapping'
 import type { Plugin, ResolvedConfig } from 'vite'
 
-type TransformHook = (this: unknown, code: string, id: string) => Promise<{ code: string } | undefined>
+type TransformHook = (this: unknown, code: string, id: string) => Promise<{ code: string, map?: unknown } | undefined>
 
 /** Drives the plugin's hooks the way Vite would, without booting Vite. */
 function transformer(command: ResolvedConfig['command'] = 'serve', options?: MarkdownPluginOptions) {
@@ -146,5 +148,70 @@ describe('rootedMarkdown()', () => {
 		const module = await evaluate(result!.code)
 		expect(module.frontmatter['title']).toBe('quote " and `tick`')
 		expect(module.html).toContain('<code>code</code>')
+	})
+})
+
+/** The 1-based line in the markdown that the first occurrence of `needle` in the emitted module maps back to. */
+function sourceLineOf(result: { code: string, map?: unknown }, needle: string): number | null {
+	const index = result.code.indexOf(needle)
+	const before = result.code.slice(0, index).split('\n')
+	const position = { line: before.length, column: before.at(-1)!.length }
+	return originalPositionFor(new TraceMap(result.map as SourceMapInput), position).line
+}
+
+describe('rootedMarkdown() source maps', () => {
+	test('maps the frontmatter export to the top of the file', async () => {
+		// Act
+		const result = await transformer()(source, '/src/about.md')
+
+		// Assert
+		expect(sourceLineOf(result!, 'export const frontmatter')).toBe(1)
+	})
+
+	test('maps each block\'s html to the line it was written on', async () => {
+		// Act
+		const result = await transformer()(source, '/src/about.md')
+
+		// Assert
+		expect(sourceLineOf(result!, '<h1>Hello')).toBe(6)
+		expect(sourceLineOf(result!, '<p>Some')).toBe(8)
+	})
+
+	test('still maps blocks to their lines when the html is minified', async () => {
+		// Act
+		const result = await transformer('build')(source, '/src/about.md')
+
+		// Assert
+		expect(sourceLineOf(result!, '<h1>Hello')).toBe(6)
+		expect(sourceLineOf(result!, '<p>Some')).toBe(8)
+	})
+
+	test('keeps the lines right in a file with Windows line endings', async () => {
+		// Act
+		const result = await transformer()(source.replaceAll('\n', '\r\n'), '/src/about.md')
+
+		// Assert
+		expect(sourceLineOf(result!, '<p>Some')).toBe(8)
+	})
+
+	test('names the markdown file as the source and carries its content', async () => {
+		// Act
+		const result = await transformer()(source, '/src/about.md')
+
+		// Assert
+		const map = result!.map as { sources: string[], sourcesContent: string[] }
+		expect(map.sources).toEqual(['/src/about.md'])
+		expect(map.sourcesContent[0]).toContain('# Hello')
+	})
+
+	test('renders the same html block by block as it would in one go', async () => {
+		// Arrange: a reference-style link, whose definition sits in a different block than its use
+		const markdown = 'See [the docs][docs].\n\n- one\n- two\n\n[docs]: https://example.com\n'
+
+		// Act
+		const module = await evaluate((await transformer()(markdown, '/src/refs.md'))!.code)
+
+		// Assert
+		expect(module.html).toBe('<p>See <a href="https://example.com">the docs</a>.</p>\n<ul>\n<li>one</li>\n<li>two</li>\n</ul>\n')
 	})
 })

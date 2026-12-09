@@ -1,5 +1,6 @@
-import matter from 'gray-matter'
 import { Marked } from 'marked'
+
+import { renderMarkdownModule } from './markdown.module.mts'
 
 import type { Options as MinifyOptions } from 'html-minifier-terser'
 import type { Plugin, ResolvedConfig } from 'vite'
@@ -61,22 +62,14 @@ export function rootedMarkdown(options: MarkdownPluginOptions = {}): Plugin {
 			// A query means the caller asked Vite for something specific (?raw, ?url)
 			if (query !== undefined || !file.endsWith('.md')) return
 
-			const { data, content } = matter(code)
-			const rendered = await marked.parse(content)
 			const shouldMinify = options.minify ?? config.command === 'build'
-			const html = shouldMinify
-				? await (await import('html-minifier-terser')).minify(rendered, minifyOptions)
-				: rendered
-
-			const frontmatter = JSON.stringify(data)
-			return {
-				code: [
-					`export const frontmatter = ${frontmatter}`,
-					`export const html = ${JSON.stringify(html)}`,
-					'export default { frontmatter, html }',
-				].join('\n'),
-				map: undefined,
+			async function minify(html: string): Promise<string> {
+				if (!shouldMinify) return html
+				const { minify: minifyHtml } = await import('html-minifier-terser')
+				return await minifyHtml(html, minifyOptions)
 			}
+
+			return await renderMarkdownModule(code, file, marked, minify)
 		},
 	}
 }
