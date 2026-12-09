@@ -11,7 +11,7 @@ import { matchRoute, SuccessRouteMatch } from './router.match.mts'
 import { renderWithViewTransition } from './router.view-transition.mts'
 import { currentEntryState, getSavedScrollOffset, registerScrollSaving, restoreScrollOffset, ScrollOffset, scrollToOffset } from './scroll.mts'
 import { readSeoDefaults } from './seo-meta.defaults.mts'
-import { applyRouteSeoMeta, type RouterSeoOptions } from './seo-meta.mts'
+import { applyRouteSeoMeta } from './seo-meta.mts'
 
 import type { ErrorHandler, NavigateHandler } from './navigate-event.mts'
 
@@ -97,8 +97,6 @@ export type RouterOptions = {
 		navigate?: NavigateHandler
 		error?: ErrorHandler
 	}
-	/** Runtime SEO meta tag injection options. */
-	seo?: RouterSeoOptions
 }
 
 /**
@@ -158,7 +156,6 @@ export function router<const T extends RouterConfig>(config: ValidatedRouterConf
 					target: scrollTarget,
 				} = {},
 				on: handlers,
-				seo: seoOptions,
 			} = options ?? {}
 
 			let lastPath: string | undefined
@@ -209,17 +206,17 @@ export function router<const T extends RouterConfig>(config: ValidatedRouterConf
 				try {
 					const matchRouteResult = await matchRoute(target, routes)
 					if (!matchRouteResult) {
-						applyRouteSeoMeta(undefined, target.pathOnly, seoOptions, seoDefaults, element)
+						applyRouteSeoMeta(undefined, target.pathOnly, seoDefaults, element)
 						applyTransition(() => renderRoute())
 					}
 					else if (matchRouteResult.kind === 'error') {
-						applyRouteSeoMeta(undefined, target.pathOnly, seoOptions, seoDefaults, element)
+						applyRouteSeoMeta(undefined, target.pathOnly, seoDefaults, element)
 						applyTransition(() => renderRoute())
 						reportRouteError(handlers?.error, matchRouteResult.error, matchRouteResult.route, currentHref)
 					}
 					else {
 						const seo = await resolveSeo(matchRouteResult.route, matchRouteResult.match)
-						applyRouteSeoMeta(seo, target.pathOnly, seoOptions, seoDefaults, element)
+						applyRouteSeoMeta(seo, target.pathOnly, seoDefaults, element)
 						applyTransition(() => renderRoute(matchRouteResult.element))
 					}
 				}

@@ -1,4 +1,4 @@
-import { describe, test, expect, afterEach } from 'vitest'
+import { describe, test, expect, afterEach, vi } from 'vitest'
 
 import { dictionary } from '../src/dictionary.mts'
 import { configureLocalization } from '../src/localization.mts'
@@ -28,6 +28,7 @@ let dispose: (() => void) | undefined
 afterEach(() => {
 	dispose?.()
 	dispose = undefined
+	vi.unstubAllEnvs()
 	visit('/')
 })
 
@@ -105,16 +106,16 @@ describe('observeDocument()', () => {
 		expect(ogLocales()).toHaveLength(0)
 	})
 
-	test('uses the deploymentUrl when provided', () => {
+	test('builds the alternate links on the deployment url from the build', () => {
 		// Arrange
+		vi.stubEnv('ROOTED_DEPLOYMENT_URL', 'https://built.example.com/')
 		visit('/nl-NL/about/')
 
 		// Act
-		dispose = localization.observeDocument({ deploymentUrl: 'https://example.com/' })
+		dispose = localization.observeDocument()
 
 		// Assert
-
-		expect(alternateLinks().find(l => l.hreflang === 'nl-NL')?.href).toBe('https://example.com/nl-NL/about/')
+		expect(alternateLinks().find(l => l.hreflang === 'nl-NL')?.href).toBe('https://built.example.com/nl-NL/about/')
 	})
 
 	test('dispose removes the managed tags and stops observing', () => {

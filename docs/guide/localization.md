@@ -284,8 +284,10 @@ Localized pages should also declare their language and alternates. Two pieces, u
 **At runtime**, `observeDocument` keeps the live document current across navigations: the `lang` attribute on `<html>`, one `<link rel="alternate" hreflang>` per locale plus `x-default`, and the `og:locale`/`og:locale:alternate` metas:
 
 ```ts
-const dispose = localization.observeDocument({ deploymentUrl: 'https://example.com/' })
+const dispose = localization.observeDocument()
 ```
+
+The alternate links are built on `webManifest.url` from your `rootedManifest`, like the pre-rendered ones. Under `vite dev` they use the dev server's origin.
 
 **At build time**, the `localizationSeo` Vite plugin writes the same things into the prerendered HTML (the runtime tags never end up in static files, prerender snapshots only capture the document body):
 

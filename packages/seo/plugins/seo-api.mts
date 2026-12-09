@@ -15,7 +15,8 @@ export type PageSeoMetadata = {
 	/** When `true`, omits this page from sitemap generation. Default: `false`. */
 	excludeFromSitemap?: boolean
 	/**
-	 * Override for `og:image`. Accepts an absolute URL or a root-relative path.
+	 * Override for `og:image`. Accepts an absolute URL or a path to a file in `public/`,
+	 * which is resolved against the deployment URL, base included (`/og/about.png` becomes `https://example.com/my-app/og/about.png`).
 	 * Falls back to the generated PWA icon (`pwa-512x512.png`) when omitted.
 	 */
 	image?: string
@@ -169,8 +170,9 @@ export type LlmsTxtSection = {
  */
 export type LlmsTxtOptions = {
 	/**
-	 * Markdown block inserted between the site description and the auto-generated "Pages" section.
+	 * Markdown block inserted between the H1 and the auto-generated "Pages" section.
 	 * Useful for adding extra context, disclaimers, or links.
+	 * It replaces the `>` summary that's otherwise built from `webManifest.description`, so include a summary line yourself if you want one.
 	 */
 	intro?: string
 	/**

@@ -1,4 +1,4 @@
-import { describe, test, expect, vi } from 'vitest'
+import { afterEach, describe, test, expect, vi } from 'vitest'
 
 // Suppress dev warnings during tests
 vi.mock('../src/dev-helper.mts', () => ({ devHelper: {} }))
@@ -7,6 +7,7 @@ import { route } from '../src/route.mts'
 import { token } from '../src/route.tokens.mts'
 import { applyRouteSeoMeta } from '../src/seo-meta.mts'
 
+import type { SeoDefaults } from '../src/seo-meta.defaults.mts'
 import type { ElementFactory } from '@rooted/components/elements'
 
 const elementFactory = ((tag: string, properties: Record<string, string>) => {
@@ -182,10 +183,20 @@ describe('route() — lazy seo resolvers', () => {
 })
 
 describe('applyRouteSeoMeta()', () => {
-	const defaults = { title: 'Site title', description: 'Site description' }
+	const defaults: SeoDefaults = {
+		title: 'Site title',
+		description: 'Site description',
+		deploymentUrl: undefined,
+		titleSuffix: undefined,
+		defaultOgImage: undefined,
+	}
 
-	function apply(seo: Parameters<typeof applyRouteSeoMeta>[0], options?: Parameters<typeof applyRouteSeoMeta>[2]) {
-		applyRouteSeoMeta(seo, '/test/', options, defaults, elementFactory)
+	afterEach(() => {
+		vi.unstubAllEnvs()
+	})
+
+	function apply(seo: Parameters<typeof applyRouteSeoMeta>[0], settings: Partial<SeoDefaults> = {}) {
+		applyRouteSeoMeta(seo, '/test/', { ...defaults, ...settings }, elementFactory)
 	}
 
 	function meta(selector: string) {
@@ -220,6 +231,65 @@ describe('applyRouteSeoMeta()', () => {
 		expect(document.head.querySelector('meta[property="og:url"]')?.getAttribute('content')).toBe('https://example.com/test/')
 	})
 
+	test('keeps the path of the deployment url in canonical and og:url', () => {
+		// Act
+		apply({ title: 'x' }, { deploymentUrl: 'https://example.com/my-app/' })
+
+		// Assert
+		expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe('https://example.com/my-app/test/')
+		expect(meta('meta[property="og:url"]')).toBe('https://example.com/my-app/test/')
+	})
+
+	test('uses the origin and the Vite base for canonical and og:url without a deployment url', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/my-app/')
+
+		// Act
+		apply({ title: 'x' })
+
+		// Assert
+		expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe(`${location.origin}/my-app/test/`)
+		expect(meta('meta[property="og:url"]')).toBe(`${location.origin}/my-app/test/`)
+	})
+
+	test('treats an empty deployment url as not set', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/my-app/')
+
+		// Act
+		apply({ title: 'x' }, { deploymentUrl: '' })
+
+		// Assert
+		expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe(`${location.origin}/my-app/test/`)
+	})
+
+	test('resolves a route\'s og:image path against the deployment url', () => {
+		// Act
+		apply({ image: '/og/test.png' }, { deploymentUrl: 'https://example.com/my-app/' })
+
+		// Assert
+		expect(meta('meta[property="og:image"]')).toBe('https://example.com/my-app/og/test.png')
+	})
+
+	test('resolves the default og:image path against the origin and the Vite base without a deployment url', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/my-app/')
+
+		// Act
+		apply({ title: 'x' }, { defaultOgImage: '/og/site.png' })
+
+		// Assert
+		expect(meta('meta[property="og:image"]')).toBe(`${location.origin}/my-app/og/site.png`)
+	})
+
+	test('leaves an absolute og:image alone', () => {
+		// Act
+		apply({ image: 'https://cdn.example.com/og.png' }, { deploymentUrl: 'https://example.com/my-app/' })
+
+		// Assert
+		expect(meta('meta[property="og:image"]')).toBe('https://cdn.example.com/og.png')
+	})
+
 	test('falls back to the default title and description without seo metadata', () => {
 		// Arrange
 		apply({ title: 'Previous', description: 'Previous description' })
@@ -247,7 +317,7 @@ describe('applyRouteSeoMeta()', () => {
 
 	test('points canonical at the current path without seo metadata', () => {
 		// Arrange
-		applyRouteSeoMeta({ title: 'Previous' }, '/previous/', { deploymentUrl: 'https://example.com/' }, defaults, elementFactory)
+		applyRouteSeoMeta({ title: 'Previous' }, '/previous/', { ...defaults, deploymentUrl: 'https://example.com/' }, elementFactory)
 
 		// Act
 		apply(undefined, { deploymentUrl: 'https://example.com/' })

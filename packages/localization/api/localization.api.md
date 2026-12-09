@@ -58,7 +58,7 @@ export type Localization<TLocale extends string> = {
     text(strings: TemplateStringsArray, ...values: unknown[]): string;
     branch<T>(loaders: LocaleBranches<TLocale, T>): Promise<T>;
     localized(render: LocalizedRender<TLocale>): GenericComponent;
-    observeDocument(options?: ObserveDocumentOptions): () => void;
+    observeDocument(): () => void;
 };
 
 // @public
@@ -76,11 +76,6 @@ export type LocalizationRoute = {
 
 // @public
 export type LocalizedRender<TLocale extends string> = (locale: TLocale) => Node | GenericComponent | Promise<Node | GenericComponent>;
-
-// @public
-export type ObserveDocumentOptions = {
-    deploymentUrl?: string;
-};
 
 // @public
 export type SupportedLocales<T> = T extends Localization<infer L> ? L : never;

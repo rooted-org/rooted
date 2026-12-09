@@ -56,7 +56,7 @@ The full set of fields:
 |-------|--------------|
 | `title` | Sets `<title>` and `og:title`. |
 | `description` | Sets `<meta name="description">` and `og:description`. |
-| `image` | Absolute URL or root-relative path for `og:image`. Falls back to the generated PWA icon. |
+| `image` | `og:image`, as a full URL or a path to a file in `public/`. A path is resolved against `webManifest.url`, base included, so `/og/recipe.png` ends up as `https://username.github.io/my-app/og/recipe.png`. Falls back to the generated PWA icon. |
 | `noIndex` | If `true`, injects `<meta name="robots" content="noindex">`. |
 | `excludeFromSitemap` | If `true`, the route is left out of `sitemap.xml`. |
 | `changeFrequency` | Sitemap `<changefreq>`. One of `always`, `hourly`, `daily`, `weekly`, `monthly`, `yearly`, `never`. |
@@ -92,21 +92,11 @@ Two paths:
   The plugin doesn't read your routes to do this. It asks whoever registered a page and metadata provider, and `routeSeoPlugin` is what registers them from the route manifest. That's why the routing-free half works on its own, and it's the seam to use if your pages come from somewhere other than routes.
 - **At runtime**, when the router navigates to a new route, it updates `document.title` and the existing meta tags in place. This happens inside the router; you don't have to wire it up.
 
-  A route that doesn't set a `seo.title` or `seo.description` shows the title and description from your `index.html`, the same as its pre-rendered page. Tags that only belong to the previous route, like its Open Graph title and description or a `noindex`, are removed when you navigate away. `og:image` only changes when the new route or `defaultOgImage` sets one, so set `defaultOgImage` if your routes don't all have an image.
+  A route that doesn't set a `seo.title` or `seo.description` shows the title and description from your `index.html`, the same as its pre-rendered page. Tags that only belong to the previous route, like its Open Graph title and description or a `noindex`, are removed when you navigate away. A route without a `seo.image` gets `defaultOgImage`, or the generated app icon (`pwa-512x512.png`) when you haven't set one and `webManifest.url` is set, the same as its pre-rendered page.
 
-You can pass router-specific SEO options through the router itself:
+The router uses the same settings as the build: `webManifest.url` for the canonical and `og:url`, and `seo.titleSuffix` and `seo.defaultOgImage` from your `rootedManifest`. You configure them once, in `vite.config.mts`, and the live page matches the pre-rendered one. Under `vite dev` the deployment URL is left out, so the links point at the dev server.
 
-```ts
-create(Router, {
-  seo: {
-    deploymentUrl: 'https://example.com/',
-    titleSuffix: ' | My App',
-    defaultOgImage: '/og/site.png',
-  },
-})
-```
-
-`titleSuffix` is appended to every runtime title that comes from a route's `seo.title`. `deploymentUrl` is used to build absolute canonical URLs for dynamic routes. `defaultOgImage` is the fallback when a route has no `seo.image`.
+`titleSuffix` is only added to titles that come from a route's `seo.title`. `defaultOgImage` is the fallback when a route has no `seo.image`. Like `seo.image`, a path is taken as a file in `public/` and gets the deployment URL (or the current origin plus the Vite base) in front, so `/og/site.png` ends up absolute.
 
 ## Build-time tooling
 
@@ -187,6 +177,8 @@ export const seo: SeoOptions = {
 ```
 
 In a real app, generate `entries` from your data source.
+
+The file always starts with an H1, which llmstxt.org requires. It's `webManifest.name`. Without a name it's the hostname of `webManifest.url`, and without that too it's `webManifest.id`. Under it comes `intro` when you set one, otherwise `webManifest.description` as a `>` summary line. If you set an intro and still want the summary, put the `>` line at the top of the intro yourself.
 
 Set `llmsTxt: false` to skip the file entirely.
 

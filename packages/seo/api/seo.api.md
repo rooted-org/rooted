@@ -59,6 +59,9 @@ export type PageSeoMetadata = {
 };
 
 // @public
+export function resolvePublicUrl(url: string, deploymentUrl: string | undefined, base: string): string;
+
+// @public
 export type RobotsOptions = {
     content?: string;
     append?: string;
