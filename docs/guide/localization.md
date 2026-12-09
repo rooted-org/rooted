@@ -78,7 +78,7 @@ export const AboutRoute = route`/${localization.parameter}/about/`({
 
 Only configured locales match. `/de-DE/about/` is a plain 404, without any filtering code in your resolver. At build time every locale gets its own page: `/en-GB/about/` and `/nl-NL/about/` are each prerendered and listed in the sitemap.
 
-Routes that combine the locale with a typed token (`/${localization.parameter}/recipe/${token('id', Number)}/`) still work at runtime, but stay dynamic at build time. They aren't prerendered or listed in the sitemap.
+Routes that combine the locale with a typed token (`/${localization.parameter}/recipe/${token('id', Number)}/`) still work at runtime, but stay dynamic at build time. They aren't prerendered or listed in the sitemap. Adapters do list them once per locale (`/en-GB/recipe/:id/`, `/nl-NL/recipe/:id/`), so on hosts that match `:param` routes an unconfigured locale like `/de-DE/recipe/1/` is still a real 404.
 
 Under the hood the parameter is a regular [constant-values token](./routing.md#constant-values), so everything from the routing guide applies to it.
 
