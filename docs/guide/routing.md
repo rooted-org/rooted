@@ -228,7 +228,7 @@ create(Link, {
 
 `href.path` puts the app's base path in front, so the link still points into the app when it's served from a subfolder, like `/my-repo/` on GitHub Pages. A plain string is used as the `<a>` element's `href` attribute exactly as written: `'/about/'` is the host's `/about/`, which is outside the app whenever there's a base path. Use a string for links that aren't app routes.
 
-If `target` is set (other than `_self`), the click is not intercepted and the browser handles the link. The same goes for a click with Ctrl, Cmd, Shift or Alt held, so opening a link in a new tab or window works the way people expect.
+If `target` is set (other than `_self`), the click is not intercepted and the browser handles the link.
 
 To build a typed `href` from a route reference, use `href.for`:
 
