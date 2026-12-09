@@ -107,6 +107,8 @@ rooted puts a `CacheFirst` rule for images in front of yours, so a rule of your 
 
 Everything the build emits is precached, so your own assets need no rule.
 
+Once the worker is installed, it answers every navigation with a page from the precache. With an [adapter](./adapters.md) in the config that's the adapter's fallback file (`404.html` unless the adapter calls it something else), the plain app shell, and the router renders the page from there. It isn't `index.html`, because the adapter pre-renders the home page into that, and you'd see the home page until the app had started. Without an adapter it's workbox's default, `index.html`, which is still the plain shell then.
+
 ## Your own worker code
 
 rooted generates the service worker, so there's no file of yours to put worker code in. `workerScripts` is the way in: a list of scripts, relative to the worker, that load at the very top of it, before workbox sets itself up.

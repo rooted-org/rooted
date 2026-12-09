@@ -93,7 +93,10 @@ async function walkRoutes(
 	root: string,
 	seoByPath: Map<string, PageSeoMetadata | undefined>,
 ): Promise<PageEntry[]> {
-	const pages: PageEntry[] = []
+	// `router()` always has a home page, but it only becomes a route at runtime, so the manifest never lists it.
+	// It has no seo of its own: the title and description in `index.html` are the home page's.
+	// The seo plugin gives it a `lastmod` when its `homeRouteFiles` match something, and that entry wins over this one.
+	const pages: PageEntry[] = [{ path: '/' }]
 
 	for (const route of manifestApi.routes) {
 		if (!Object.hasOwn(route, 'getMetadata')) continue

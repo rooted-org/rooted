@@ -10,7 +10,7 @@ Each adapter handles two things: writing a catch-all fallback so the browser-sid
 
 **Static adapters** are for file-based hosts (GitHub Pages, S3, Azure Blob, ...). They write:
 
-- A pre-rendered `index.html` for every static route the manifest knows about.
+- A pre-rendered `index.html` for every static route the manifest knows about, and for the home page (`/`). The router adds home itself, so it's never in the manifest, but it's always there.
 - A fallback HTML file (usually `404.html`) that the host serves for any URL that doesn't match a real file. The browser-side router picks up from there.
 - Any host-specific config files (`.nojekyll`, `_redirects`, `firebase.json`, ...).
 
