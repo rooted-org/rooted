@@ -9,7 +9,13 @@ Most of it is wired through `@rooted/application`'s `rootedManifest` helper, wit
 
 The build-time half lives in `@rooted/seo`, split across two entry points. `@rooted/seo` itself knows nothing about routing: meta tag injection, sitemap generation, `robots.txt`. `@rooted/seo/router` supplies the parts that read your routes: each page's metadata and the pages themselves.
 
-`rootedManifest` wires up the first for you. It doesn't wire up the second, because `@rooted/application` knows nothing about routing, and that's what keeps routing optional. If you use the router, add the plugin next to `generateRouteManifest()`:
+`rootedManifest` wires up the first for you. It doesn't wire up the second, because `@rooted/application` knows nothing about routing, and that's what keeps routing optional. If you use the router, install `@rooted/seo` yourself (it comes with `@rooted/application`, but pnpm won't let you import a package you didn't add):
+
+```sh
+pnpm add -D @rooted/seo@beta
+```
+
+Then add the plugin next to `generateRouteManifest()`:
 
 ```ts
 import { generateRouteManifest } from '@rooted/router/manifest'
@@ -216,6 +222,7 @@ This is most useful from another Vite plugin's `configResolved` or `buildStart` 
 
 - You don't write `sitemap.xml` yourself. It is generated from the routes discovered by the manifest plugin.
 - You don't write `robots.txt` yourself. The defaults are sensible. Pass `seo.robots` to override them.
+- `robots.txt` only gets a `Sitemap:` line when the build writes a sitemap and `webManifest.url` is set. Without `routeSeoPlugin()` the sitemap has no route pages, so if nothing else adds any, there's no sitemap and no `Sitemap:` line.
 - You don't have to update `<meta>` tags by hand. The router does it when navigating.
 
 If you need behaviour rooted's tooling doesn't support, the surface area is small. The relevant code is in [`packages/seo/plugins`](../../packages/seo/plugins).
