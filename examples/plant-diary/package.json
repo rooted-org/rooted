@@ -1,0 +1,32 @@
+{
+	"name": "@rooted/example-plant-diary",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"scripts": {
+		"dev": "vite",
+		"build": "pnpm build:ci",
+		"build:dev": "vite build --mode development -- --no-pwa",
+		"build:ci": "vite build -- --minify",
+		"preview": "vite preview",
+		"start": "node dist/server.mjs"
+	},
+	"dependencies": {
+		"@rooted/components": "workspace:^",
+		"@rooted/localization": "workspace:^",
+		"@rooted/markdown": "workspace:^",
+		"@rooted/observers": "workspace:^",
+		"@rooted/router": "workspace:^",
+		"@rooted/storage": "workspace:^",
+		"@rooted/store": "workspace:^",
+		"express": "^5.2.1"
+	},
+	"devDependencies": {
+		"@rooted-adapters/express": "workspace:^",
+		"@rooted/application": "workspace:^",
+		"@rooted/seo": "workspace:^",
+		"@types/express": "^5.0.6",
+		"typescript": "^6.0.3",
+		"vite": "^8.4.1"
+	}
+}
