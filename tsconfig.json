@@ -22,6 +22,8 @@
 		"docs",
 		"temp",
 		"packages/*/tests",
-		"packages/adapters/*/tests"
+		"packages/adapters/*/tests",
+		// Checked on its own: its @rooted/markdown types declare '*.md', and so does the recipe-book, differently
+		"examples/plant-diary"
 	]
 }
