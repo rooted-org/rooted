@@ -3,6 +3,7 @@ import { deepFreeze } from './deepFreeze.mts'
 import { hashState } from './hash.mts'
 import { Immutable } from './immutable.mts'
 import { storeAbortSignal } from './store-abort-signal.mts'
+import { mergesAsPartial } from './store.merge.mts'
 
 type StoreEventDetail<TState> = { state: ReadonlyState<TState> }
 
@@ -59,7 +60,11 @@ export type ReadonlyState<T> =
 									: T extends object ? { readonly [K in keyof T]: ReadonlyState<T[K]> }
 										: T
 
-type SetterResult<TState> = TState extends object ? Partial<TState> | void : TState | void
+// Only keyed records merge a partial, see `mergesAsPartial`. Everything else is replaced by what the setter returns.
+type SetterResult<TState> =
+	TState extends ReadonlyArray<unknown> | Date | ReadonlyMap<unknown, unknown> | ReadonlySet<unknown> | RegExp | Error | ArrayBuffer | ArrayBufferView | Immutable<unknown>
+		? TState | void
+		: TState extends object ? Partial<TState> | void : TState | void
 
 /**
  * A synchronous shared state container for inter-component communication.
@@ -80,8 +85,15 @@ export type Store<TState extends StateType | Array<StateType>> = {
 	 *
 	 * The setter receives the **live** state reference (not a clone). You can mutate it at any depth directly: `s.pad.aces = score` works.
 	 *
-	 * - For **object** state: return `void` to keep your mutations as-is, or return a `Partial<TState>` to merge specific keys on top of the current state.
-	 * - For **primitive** state: return the new value.
+	 * - For **object** state (a plain object or class instance): return `void` to keep your mutations as-is, or return a `Partial<TState>` to merge specific keys on top of the current state.
+	 * - For **primitive** state, and for arrays, `Date`, `Map`, `Set` and binary data: return the new value, and it replaces the state. Returning `void` keeps your mutations.
+	 *
+	 * @example
+	 * ```ts
+	 * const favourites = createStore<number[]>([])
+	 * favourites.update(ids => [...ids, 42])
+	 * favourites.update(ids => ids.filter(id => id !== 42))
+	 * ```
 	 *
 	 * Calling `update` invalidates the cached snapshot, so the next `value` read reflects the new state.
 	 */
@@ -140,9 +152,8 @@ export class StoreImpl<TState extends StateType | Array<StateType>> extends Even
 		const result = setter(this.#state)
 
 		if (result !== undefined) {
-			// An Immutable has nothing to merge into a plain object (its value sits in a private field), so a returned one replaces the state outright.
-			this.#state = this.#holdsObject && !(result instanceof Immutable)
-				? Object.assign({}, this.#state as object, result) as TState
+			this.#state = mergesAsPartial(this.#state) && mergesAsPartial(result)
+				? Object.assign({}, this.#state, result) as TState
 				: result as TState
 		}
 		this.#snapshot = undefined

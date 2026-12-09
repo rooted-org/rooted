@@ -1100,3 +1100,100 @@ describe('promises in state', () => {
 		expect(handler).toHaveBeenCalledTimes(1)
 	})
 })
+
+describe('createStore — update replaces state that is not a keyed record', () => {
+	test('a returned array replaces array state', () => {
+		// Arrange
+		const store = createStore<number[]>([1])
+
+		// Act
+		store.update(ids => [...ids, 2])
+
+		// Assert
+		expect(store.value).toEqual([1, 2])
+		expect(Array.isArray(store.value)).toBe(true)
+	})
+
+	test('a shorter returned array drops the removed items', () => {
+		// Arrange
+		const store = createStore([1, 2])
+
+		// Act
+		store.update(ids => ids.filter(id => id !== 1))
+
+		// Assert
+		expect(store.value).toEqual([2])
+	})
+
+	test('a returned Date replaces Date state', () => {
+		// Arrange
+		const store = createStore(new Date(0))
+
+		// Act
+		store.update(() => new Date(1000))
+
+		// Assert
+		expect(store.value).toBeInstanceOf(Date)
+		expect(store.value.getTime()).toBe(1000)
+	})
+
+	test('a returned Map replaces Map state', () => {
+		// Arrange
+		const store = createStore(new Map<string, number>([['a', 1]]))
+
+		// Act
+		store.update(() => new Map([['b', 2]]))
+
+		// Assert
+		expect(store.value).toBeInstanceOf(Map)
+		expect([...store.value]).toEqual([['b', 2]])
+	})
+
+	test('a returned Set replaces Set state', () => {
+		// Arrange
+		const store = createStore(new Set([1]))
+
+		// Act
+		store.update(() => new Set([2]))
+
+		// Assert
+		expect(store.value).toBeInstanceOf(Set)
+		expect([...store.value]).toEqual([2])
+	})
+
+	test('a returned typed array replaces typed array state', () => {
+		// Arrange
+		const store = createStore(new Uint8Array([1, 2]))
+
+		// Act
+		store.update(() => new Uint8Array([3]))
+
+		// Assert
+		expect(store.value).toBeInstanceOf(Uint8Array)
+		expect([...store.value]).toEqual([3])
+	})
+
+	test('replacing array state fires change', () => {
+		// Arrange
+		const store = createStore<number[]>([])
+		const onChange = vi.fn()
+		store.on('change', onChange)
+
+		// Act
+		store.update(ids => [...ids, 1])
+
+		// Assert
+		expect(onChange).toHaveBeenCalledOnce()
+	})
+
+	test('a partial still merges into plain object state', () => {
+		// Arrange
+		const store = createStore({ ids: [1], label: 'list' })
+
+		// Act
+		store.update(() => ({ ids: [2] }))
+
+		// Assert
+		expect(store.value).toEqual({ ids: [2], label: 'list' })
+	})
+})
