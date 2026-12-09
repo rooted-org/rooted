@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
+import { APP_ICON_FILE } from './app-icon.mts'
+
 import type { Plugin } from 'vite'
 
 export const seoDefaultsPluginName = 'vite-plugin:rooted-seo-defaults'
@@ -20,8 +22,10 @@ export type ManifestSeoSettings = {
 	deploymentUrl: string | undefined
 	/** `seo.titleSuffix`. */
 	titleSuffix: string | undefined
-	/** `seo.defaultOgImage`. Without it, the generated `pwa-512x512.png`, like the build uses, but only when there's a deployment URL. */
+	/** `seo.defaultOgImage`. Without it, `pwa-512x512.png`, like the build uses, but only when there's a deployment URL and the app has that icon. */
 	defaultOgImage: string | undefined
+	/** Whether the build under `root` ends up with a `pwa-512x512.png`. See `hasAppIcon`. */
+	hasAppIcon: (root: string) => boolean
 }
 
 /** A whole `<meta>` tag, including quoted values that contain `>`. */
@@ -74,7 +78,8 @@ export function seoDefaultsPlugin(settings: ManifestSeoSettings): Plugin {
 		name: seoDefaultsPluginName,
 
 		async config(userConfig, { command }) {
-			loaded = await readIndexHtml(path.resolve(userConfig.root ?? process.cwd()))
+			const root = path.resolve(userConfig.root ?? process.cwd())
+			loaded = await readIndexHtml(root)
 
 			return {
 				define: {
@@ -84,7 +89,7 @@ export function seoDefaultsPlugin(settings: ManifestSeoSettings): Plugin {
 					},
 					'import.meta.env.ROOTED_DEPLOYMENT_URL': JSON.stringify(command === 'serve' ? '' : settings.deploymentUrl ?? ''),
 					'import.meta.env.ROOTED_TITLE_SUFFIX': JSON.stringify(settings.titleSuffix ?? ''),
-					'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': JSON.stringify(defaultOgImage(settings)),
+					'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': JSON.stringify(defaultOgImage(settings, root)),
 				},
 			}
 		},
@@ -103,9 +108,9 @@ export function seoDefaultsPlugin(settings: ManifestSeoSettings): Plugin {
 }
 
 // The same fallback seoPlugin uses for the pre-rendered pages. The router resolves the path against the deployment URL.
-function defaultOgImage({ defaultOgImage, deploymentUrl }: ManifestSeoSettings): string {
+function defaultOgImage({ defaultOgImage, deploymentUrl, hasAppIcon }: ManifestSeoSettings, root: string): string {
 	if (defaultOgImage) return defaultOgImage
-	return deploymentUrl ? 'pwa-512x512.png' : ''
+	return deploymentUrl && hasAppIcon(root) ? APP_ICON_FILE : ''
 }
 
 async function readIndexHtml(root: string): Promise<HtmlSeoDefaults | undefined> {

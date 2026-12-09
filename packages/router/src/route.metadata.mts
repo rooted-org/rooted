@@ -33,7 +33,7 @@ export type RouteSeoMetadata = {
 	/**
 	 * Override for `og:image`. Accepts an absolute URL or a path to a file in `public/`,
 	 * which is resolved against the deployment URL, base included (`/og/about.png` becomes `https://example.com/my-app/og/about.png`).
-	 * Falls back to the generated PWA icon (`pwa-512x512.png`) when omitted.
+	 * Falls back to the generated PWA icon (`pwa-512x512.png`) when omitted, if the build has one.
 	 */
 	image?: string
 	/** Sitemap `changefreq` field. */

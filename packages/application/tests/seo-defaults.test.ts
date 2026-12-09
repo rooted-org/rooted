@@ -107,7 +107,7 @@ describe('seoDefaultsPlugin()', () => {
 		await rm(root, { recursive: true, force: true })
 	})
 
-	const noSettings = { deploymentUrl: undefined, titleSuffix: undefined, defaultOgImage: undefined }
+	const noSettings = { deploymentUrl: undefined, titleSuffix: undefined, defaultOgImage: undefined, hasAppIcon: () => true }
 
 	async function config(userConfig: UserConfig, plugin = seoDefaultsPlugin(noSettings), command: ConfigEnv['command'] = 'build') {
 		const hook = plugin.config as (config: UserConfig, environment: ConfigEnv) => Promise<UserConfig | undefined>
@@ -168,6 +168,7 @@ describe('seoDefaultsPlugin()', () => {
 			deploymentUrl: 'https://example.com/app/',
 			titleSuffix: ' | App',
 			defaultOgImage: 'https://example.com/app/og.png',
+			hasAppIcon: () => true,
 		})
 
 		// Act
@@ -201,6 +202,36 @@ describe('seoDefaultsPlugin()', () => {
 
 		// Assert
 		expect(result?.define).toMatchObject({ 'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': '"pwa-512x512.png"' })
+	})
+
+	test('leaves the og:image fallback out when the app has no icon', async () => {
+		// Arrange
+		const plugin = seoDefaultsPlugin({ ...noSettings, deploymentUrl: 'https://example.com/app/', hasAppIcon: () => false })
+
+		// Act
+		const result = await config({ root }, plugin)
+
+		// Assert
+		expect(result?.define).toMatchObject({ 'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': '""' })
+	})
+
+	test('asks about the icon for the vite project root', async () => {
+		// Arrange
+		const roots: string[] = []
+		const plugin = seoDefaultsPlugin({
+			...noSettings,
+			deploymentUrl: 'https://example.com/app/',
+			hasAppIcon: (iconRoot) => {
+				roots.push(iconRoot)
+				return true
+			},
+		})
+
+		// Act
+		await config({ root }, plugin)
+
+		// Assert
+		expect(roots).toEqual([root])
 	})
 
 	test('keeps the app icon fallback under vite dev, so dev shows the same og:image', async () => {

@@ -30,7 +30,7 @@ export default rootedManifest({
 })
 ```
 
-Be aware, a production build also gets a service worker and web manifest ([PWA](./pwa.md)), and SEO output like `robots.txt` ([SEO](./seo.md)). Once you know where the app will be deployed, set `webManifest.url` to that address. The SEO output and the base path are built from it.
+Be aware, a production build also gets a service worker and web manifest ([PWA](./pwa.md)), and SEO output like `robots.txt` ([SEO](./seo.md)). The app icons are generated from a `public/icon.svg`, so add one when you have a logo, the [PWA](./pwa.md) page has the details. Once you know where the app will be deployed, set `webManifest.url` to that address. The SEO output and the base path are built from it.
 
 Configure TypeScript imports and other ambient types:
 
@@ -144,7 +144,7 @@ export const Greeting = component({
 }
 ```
 
-Class names are scoped to this component only. The component's host element is `display: contents`, so it has no box of its own and styling it does nothing. When you need padding or a border around the content, put a class on an element of your own.
+Class names are scoped to this component and the components nested inside it. The component's host element is `display: contents`, so it has no box of its own and styling it does nothing. When you need padding or a border around the content, put a class on an element of your own.
 
 The CSS loader that `rootedManifest()` added in step 2 is what turns the import into a scoped CSS module.
 

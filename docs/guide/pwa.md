@@ -1,6 +1,15 @@
 # PWA
 
-Every rooted app is a progressive web app. `rootedManifest` runs [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) for you, so a production build already emits a service worker, a web manifest and a set of icons without you configuring anything.
+Every rooted app is a progressive web app. `rootedManifest` runs [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) for you, so a production build already emits a service worker and a web manifest without you configuring anything.
+
+The icons need one thing from you: a `public/icon.svg`. The build generates the PNG icons (`pwa-512x512.png` and friends) from it, writes them next to it in `public/`, and lists them in the manifest. Commit them or ignore them, either works, since an existing file isn't generated again. Without an `icon.svg` the build warns, the manifest lists no icons, and pages get no fallback `og:image`. Set `icon` in `rootedManifest` to generate from a different file.
+
+The generated icons aren't linked from `index.html`. Add the ones you want yourself:
+
+```html
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png">
+```
 
 This page is about the part you do have a say in: when a new version of your app reaches the people using it.
 

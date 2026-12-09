@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
@@ -21,6 +22,10 @@ const DEFAULT_HOME_ROUTE_FILES = [
 	'!./src/navigation/not-found.mts',
 ]
 
+
+/** The PWA icon `@rooted/application` generates, and the `og:image` fallback when nothing else is set. */
+const APP_ICON_FILE = 'pwa-512x512.png'
+
 export type SeoOptions = {
 	/**
 	 * Glob patterns (relative to the Vite project root) used to discover home/navigation files.
@@ -33,7 +38,7 @@ export type SeoOptions = {
 	 * Default `og:image` injected when a route has no `seo.image`.
 	 * A path is taken as a file in `public/` and resolved against the deployment URL, base included,
 	 * so `'/og/site.png'` becomes `https://username.github.io/my-app/og/site.png`. Full URLs are left alone.
-	 * Falls back to `{deploymentUrl}pwa-512x512.png` when omitted.
+	 * Falls back to `{deploymentUrl}pwa-512x512.png` when omitted, but only when the build has that file. Without it there's no `og:image`.
 	 */
 	defaultOgImage?: string
 	/**
@@ -140,7 +145,12 @@ export function seoPlugin(
 
 	function defaultOgImage(): string | undefined {
 		if (options?.defaultOgImage) return resolvePublicUrl(options.defaultOgImage, deploymentUrl, config.base)
-		return deploymentUrl ? new URL('pwa-512x512.png', deploymentUrl).href : undefined
+		if (!deploymentUrl) return undefined
+		// No `public/icon.svg` means no generated icons, and an og:image pointing at a missing file is worse than none.
+		// Called once the bundle is written, so an icon from `public/` or one the PWA plugin emitted is in the output by now.
+		const iconPresent = [config.build.outDir, config.publicDir]
+			.some(directory => directory && existsSync(path.resolve(config.root, directory, APP_ICON_FILE)))
+		return iconPresent ? new URL(APP_ICON_FILE, deploymentUrl).href : undefined
 	}
 
 	function routeSeo(staticPath: string): PageSeoMetadata | undefined {

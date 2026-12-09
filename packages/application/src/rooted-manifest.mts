@@ -8,6 +8,7 @@ import { ArrayElement } from '@rooted/util'
 
 type RuntimeCaching = NonNullable<NonNullable<VitePWAOptions['workbox']>['runtimeCaching']>[number]
 
+import { hasAppIcon } from '../plugins/app-icon.mts'
 import { importCycleDetector, type ImportCycleOptions } from '../plugins/import-cycle-detector.mts'
 import { pwaAssetsPlugin } from '../plugins/pwa-assets.mts'
 import { buildWebManifest, pwaPreset } from '../plugins/pwa-preset.mts'
@@ -66,7 +67,7 @@ export type RootedApplicationManifest = {
 	/**
 	 * Path (relative to Vite root) to the source SVG used to generate PWA icons.
 	 * Example: `'public/icon.svg'` When omitted, `public/icon.svg` under the Vite root is used automatically if the file exists.
-	 * If neither is available, icons fall back to `[{ src: 'icon.svg', sizes: 'any' }]` and the build warns about it.
+	 * If neither is available, the web manifest lists no icons, pages get no fallback `og:image`, and the build warns about it.
 	 */
 	icon?: string
 	seo?: SeoOptions
@@ -211,6 +212,7 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 					deploymentUrl: manifest.webManifest.url,
 					titleSuffix: manifest.seo?.titleSuffix,
 					defaultOgImage: manifest.seo?.defaultOgImage,
+					hasAppIcon: root => hasAppIcon(root, { icon: manifest.icon, skipPwaGenerator }),
 				}),
 				manifest.prerender && prerenderSettings(manifest.prerender),
 				manifest.seo?.robots !== false && robotsPlugin(manifest.seo?.robots),

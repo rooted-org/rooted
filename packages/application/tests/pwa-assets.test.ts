@@ -69,12 +69,12 @@ describe('pwaAssetsPlugin()', () => {
 		])
 	})
 
-	test('falls back to the svg when the root has no icon to generate from', () => {
+	test('lists no icons when the root has no icon to generate from', () => {
 		// Act
 		const { webManifest } = build()
 
 		// Assert
-		expect(webManifest.icons).toEqual([{ src: 'icon.svg', sizes: 'any' }])
+		expect(webManifest.icons).toEqual([])
 	})
 
 	test('reads the working directory when the config has no root, the way vite does', () => {
@@ -82,7 +82,7 @@ describe('pwaAssetsPlugin()', () => {
 		const { webManifest } = build({ config: {} })
 
 		// Assert -- the repo root has no public/icon.svg
-		expect(webManifest.icons).toEqual([{ src: 'icon.svg', sizes: 'any' }])
+		expect(webManifest.icons).toEqual([])
 	})
 
 	test('leaves icons the application configured alone', async () => {
