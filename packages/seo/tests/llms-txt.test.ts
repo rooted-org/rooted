@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { llmsTxtPlugin } from '../plugins/llms-txt.mts'
 import { seoPluginName } from '../plugins/plugin-names.mts'
 
-import type { SeoApi } from '../plugins/seo-api.mts'
+import type { PageSeoMetadata, SeoApi } from '../plugins/seo-api.mts'
 import type { Plugin, ResolvedConfig } from 'vite'
 
 type BuildHooks = {
@@ -140,5 +140,32 @@ describe('llmsTxtPlugin() home page', () => {
 
 		// Assert
 		expect(llmsTxt).toContain('- [Home](https://recipes.example.com/)')
+	})
+})
+
+describe('llmsTxtPlugin() noIndex', () => {
+	test('leaves out a page marked noIndex', async () => {
+		// Arrange
+		const plugin = llmsTxtPlugin(deploymentUrl, { name: 'Recipe book' }, undefined)
+		const pageSeo: Record<string, PageSeoMetadata> = {
+			'/': { title: 'Home' },
+			'/account/': { title: 'Account', noIndex: true },
+			'/recipes/': { title: 'Recipes', excludeFromSitemap: true },
+		}
+		const seo = {
+			name: seoPluginName,
+			api: {
+				prepare: async () => {},
+				getPages: async () => [{ path: '/' }, { path: '/account/' }, { path: '/recipes/' }],
+				getPageSeo: (staticPath: string) => pageSeo[staticPath],
+			} as Partial<SeoApi>,
+		}
+
+		// Act
+		const llmsTxt = await buildLlmsTxt(plugin, seo)
+
+		// Assert
+		expect(llmsTxt).not.toContain('Account')
+		expect(llmsTxt).toContain('- [Recipes](https://recipes.example.com/recipes/)')
 	})
 })
