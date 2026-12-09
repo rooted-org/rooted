@@ -42,7 +42,11 @@ describe('hasAppIcon()', () => {
 		expect(result).toBe(true)
 	})
 
-	test('is true when the manifest names an icon', () => {
+	test('is true when the icon the manifest names is there', async () => {
+		// Arrange
+		await mkdir(path.join(root, 'assets'))
+		await writeFile(path.join(root, 'assets', 'logo.svg'), '', 'utf8')
+
 		// Act
 		const result = hasAppIcon(root, { icon: 'assets/logo.svg', skipPwaGenerator: false })
 
@@ -70,5 +74,13 @@ describe('hasAppIcon()', () => {
 
 		// Assert
 		expect(result).toBe(true)
+	})
+
+	test('is false when the icon the manifest names is missing', () => {
+		// Act
+		const result = hasAppIcon(root, { icon: 'assets/logo.svg', skipPwaGenerator: false })
+
+		// Assert
+		expect(result).toBe(false)
 	})
 })
