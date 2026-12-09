@@ -1,0 +1,7 @@
+{
+	"extends": "@rooted/application/tsconfig",
+	"include": [
+		"src",
+		"vite.config.mts"
+	]
+}
