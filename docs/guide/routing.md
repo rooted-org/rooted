@@ -230,6 +230,20 @@ create(Link, {
 
 If `target` is set (other than `_self`), the click is not intercepted and the browser handles the link.
 
+`on` takes the same handlers as the `on` prop of `element('a', ...)`. A `click` handler runs before the link navigates, and calling `event.preventDefault()` in it stops the navigation:
+
+```ts
+create(Link, {
+  href: href.for(HomeRoute, {
+    locale: 'nl-NL'
+  }),
+  children: 'Nederlands',
+  on: {
+    click: () => cookieStorage.set('locale', 'nl-NL'),
+  },
+})
+```
+
 To build a typed `href` from a route reference, use `href.for`:
 
 ```ts

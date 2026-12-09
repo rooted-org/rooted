@@ -1,5 +1,6 @@
 import { component } from '@rooted/components'
 import { Aria, CssClasses, ElementChildren } from '@rooted/components/elements'
+import { ElementOnHandlers } from '@rooted/components/events'
 
 import { Path, Url } from './href.mts'
 import { navigate } from './navigation.mts'
@@ -22,6 +23,25 @@ export type LinkOptions = {
 	/** Maps to the `<a>` element's `rel` attribute. */
 	rel?: string
 	aria?: Aria
+	/**
+	 * Event handlers for the `<a>` element, the same as the `on` prop of `element('a', ...)`.
+	 *
+	 * A `click` handler runs before the link navigates.
+	 * Call `event.preventDefault()` in it to stop the navigation. That has to happen before the first `await`,
+	 * the same as with a plain `<a>`.
+	 *
+	 * @example Remember the language someone picked
+	 * ```ts
+	 * create(Link, {
+	 *   href: href.for(HomeRoute, { locale: 'nl-NL' }),
+	 *   children: 'Nederlands',
+	 *   on: {
+	 *     click: () => cookieStorage.set('locale', 'nl-NL'),
+	 *   },
+	 * })
+	 * ```
+	 */
+	on?: ElementOnHandlers<HTMLAnchorElement>
 }
 
 /**
@@ -70,16 +90,23 @@ export type LinkOptions = {
 export const Link = component<LinkOptions>({
 	name: '@rooted/navigation-link',
 	onMount({ options, append, element }) {
-		const { href, classes, children, target, rel, ...aria } = options
+		const { href, classes, children, target, rel, on, ...aria } = options
+		const handlers = on ?? {}
+		const ownClick = handlers.click
 
-		function navigateToHref(event: PointerEvent) {
-			event.preventDefault()
-			navigate(href)
+		function navigateToHref(event: PointerEvent & { currentTarget: HTMLAnchorElement }) {
+			// Not awaited: like the browser's own default action, only a synchronous preventDefault() counts
+			const handled = ownClick?.(event)
+			if (!event.defaultPrevented) {
+				event.preventDefault()
+				navigate(href)
+			}
+			return handled
 		}
 
 		const click = target === undefined || target === '_self'
 			? navigateToHref
-			: undefined
+			: ownClick
 
 		append(
 			element('a', {
@@ -90,6 +117,7 @@ export const Link = component<LinkOptions>({
 				target,
 				rel,
 				on: {
+					...handlers,
 					click,
 				},
 			}),

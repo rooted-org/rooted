@@ -9,6 +9,7 @@ import { Component } from '@rooted/components';
 import { createComponent } from '@rooted/components/elements';
 import { CssClasses } from '@rooted/components/elements';
 import { ElementChildren } from '@rooted/components/elements';
+import { ElementOnHandlers } from '@rooted/components/events';
 import { GenericComponent } from '@rooted/components';
 import { TupleResult } from '@rooted/util';
 
@@ -47,6 +48,7 @@ export type LinkOptions = {
     target?: string;
     rel?: string;
     aria?: Aria;
+    on?: ElementOnHandlers<HTMLAnchorElement>;
 };
 
 // @public
