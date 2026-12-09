@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { trackBuildFailure } from './build-failure.mts'
+import { readIndexHtmlSeoDefaults } from './html-seo-defaults.mts'
 import { seoPluginName } from './plugin-names.mts'
 
 import type { LlmsTxtOptions, SeoApi } from './seo-api.mts'
@@ -17,7 +18,8 @@ import type { ManifestOptions } from 'vite-plugin-pwa'
  * The H1 is `webManifest.name`, else the hostname of `deploymentUrl`, else `webManifest.id`.
  * Below it goes `llmsTxt.intro`, or `webManifest.description` as a `>` summary when there's no intro.
  *
- * Routes without a `seo.title` are skipped (a warning is logged).
+ * Routes without a `seo.title` are skipped (a message is logged). The home page (`/`) has no route to give it one,
+ * so it uses the `<title>` and description from `index.html` instead, the same as its pre-rendered page.
  * The home route (`/`) is listed first; remaining routes are sorted alphabetically by title.
  *
  * Only runs during production builds. If no named routes are found, nothing is written.
@@ -81,8 +83,11 @@ export function llmsTxtPlugin(
 				type Listing = { title: string, url: string, description?: string, isHome: boolean }
 				const pages: Listing[] = []
 
+				const homeDefaults = await readIndexHtmlSeoDefaults(config.root)
+
 				for (const page of await seoApi?.getPages() ?? []) {
-					const seo = seoApi?.getPageSeo(page.path)
+					const routeSeo = seoApi?.getPageSeo(page.path)
+					const seo = page.path === '/' && !routeSeo?.title ? homeDefaults : routeSeo
 					if (!seo?.title) {
 						config.logger.info(`[llms-txt] skipping ${page.path}: no seo.title`)
 						continue

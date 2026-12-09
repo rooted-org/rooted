@@ -8,6 +8,7 @@ import { ArrayElement } from '@rooted/util'
 
 type RuntimeCaching = NonNullable<NonNullable<VitePWAOptions['workbox']>['runtimeCaching']>[number]
 
+import { hasAppIcon } from '../plugins/app-icon.mts'
 import { importCycleDetector, type ImportCycleOptions } from '../plugins/import-cycle-detector.mts'
 import { pwaAssetsPlugin } from '../plugins/pwa-assets.mts'
 import { buildWebManifest, pwaPreset } from '../plugins/pwa-preset.mts'
@@ -60,13 +61,18 @@ export type RootedApplicationManifest = {
 	treeshaking?: TreeshakeOptions
 	webManifest: Partial<ManifestOptions> & {
 		id: ManifestOptions['id']
+		/**
+		 * The app's name, as people see it when they install it. Also the H1 of `llms.txt`.
+		 * There's no default: a placeholder would end up on someone's home screen.
+		 */
+		name: string
 		/** Deployment URL (e.g. `homepage` from `package.json`). The pathname is used as Vite's `base`. */
 		url?: string
 	}
 	/**
 	 * Path (relative to Vite root) to the source SVG used to generate PWA icons.
 	 * Example: `'public/icon.svg'` When omitted, `public/icon.svg` under the Vite root is used automatically if the file exists.
-	 * If neither is available, icons fall back to `[{ src: 'icon.svg', sizes: 'any' }]` and the build warns about it.
+	 * If neither is available, the web manifest lists no icons, pages get no fallback `og:image`, and the build warns about it.
 	 */
 	icon?: string
 	seo?: SeoOptions
@@ -156,6 +162,10 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 		const skipPwaGenerator = process.argv.includes('--no-pwa')
 		const skipPwaAssets = !!manifest.icon || skipPwaGenerator
 
+		if (!manifest.webManifest.name?.trim()) {
+			throw new Error('manifest.webManifest.name is required, it is the name people see when they install the app.')
+		}
+
 		// Shared on purpose: the assets plugin lists the icons it generates in here.
 		const webManifest = buildWebManifest(manifest)
 
@@ -211,6 +221,7 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 					deploymentUrl: manifest.webManifest.url,
 					titleSuffix: manifest.seo?.titleSuffix,
 					defaultOgImage: manifest.seo?.defaultOgImage,
+					hasAppIcon: root => hasAppIcon(root, { icon: manifest.icon, skipPwaGenerator }),
 				}),
 				manifest.prerender && prerenderSettings(manifest.prerender),
 				manifest.seo?.robots !== false && robotsPlugin(manifest.seo?.robots),

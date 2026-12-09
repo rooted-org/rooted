@@ -42,6 +42,7 @@ export type GitHubPagesAdapterOptions = {
  *   ],
  *   webManifest: {
  *     id: 'my-app',
+ *     name: 'My App',
  *     url: packageJson.homepage
  *   },
  * })

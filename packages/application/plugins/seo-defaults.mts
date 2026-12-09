@@ -1,58 +1,22 @@
-import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+
+import { readIndexHtmlSeoDefaults, type HtmlSeoDefaults } from '@rooted/seo'
+
+import { APP_ICON_FILE } from './app-icon.mts'
 
 import type { Plugin } from 'vite'
 
 export const seoDefaultsPluginName = 'vite-plugin:rooted-seo-defaults'
 
-/** The site-wide title and description, as written in `index.html`. */
-export type HtmlSeoDefaults = {
-	title: string | undefined
-	description: string | undefined
-}
-
-/**
- * The SEO settings from `rootedManifest` that the router needs at runtime too.
- * Leave one out and the runtime has no default for it.
- */
 export type ManifestSeoSettings = {
 	/** `webManifest.url`. */
 	deploymentUrl: string | undefined
 	/** `seo.titleSuffix`. */
 	titleSuffix: string | undefined
-	/** `seo.defaultOgImage`. Without it, the generated `pwa-512x512.png`, like the build uses, but only when there's a deployment URL. */
+	/** `seo.defaultOgImage`. Without it, `pwa-512x512.png`, like the build uses, but only when there's a deployment URL and the app has that icon. */
 	defaultOgImage: string | undefined
-}
-
-/** A whole `<meta>` tag, including quoted values that contain `>`. */
-const META_TAG = /<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi
-/** `name="description"`, as its own attribute, so `data-name` doesn't match. */
-const DESCRIPTION_NAME = /\sname\s*=\s*(?:"description"|'description'|description(?=[\s/>]))/i
-/** The `content` value, in whichever of the three quoting styles it's written. */
-const CONTENT_ATTRIBUTE = /\scontent\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i
-
-/**
- * Reads the `<title>` and the description meta out of the `<head>` of an HTML document.
- *
- * Regex, not a parser, so loading the config doesn't pull in a DOM library. It skips comments,
- * handles `>` inside quoted attribute values, and only looks at the head, so an `<svg><title>` in the body doesn't count.
- * Every pattern is linear, so no input makes it slow.
- */
-export function readHtmlSeoDefaults(html: string): HtmlSeoDefaults {
-	const withoutComments = html.replaceAll(/<!--[\s\S]*?(?:-->|$)/g, '')
-	const head = /<head\b[\s\S]*?<\/head>/i.exec(withoutComments)?.[0] ?? withoutComments
-
-	const title = /<title\b[^>]*>([^<]*)<\/title>/i.exec(head)?.[1]
-	const description = head.match(META_TAG)
-		?.find(tag => DESCRIPTION_NAME.test(tag))
-		?.match(CONTENT_ATTRIBUTE)
-		?.slice(1)
-		.find(value => value !== undefined)
-
-	return {
-		title: title === undefined ? undefined : decodeEntities(title),
-		description: description === undefined ? undefined : decodeEntities(description),
-	}
+	/** Whether the build under `root` ends up with a `pwa-512x512.png`. See `hasAppIcon`. */
+	hasAppIcon: (root: string) => boolean
 }
 
 /**
@@ -74,7 +38,8 @@ export function seoDefaultsPlugin(settings: ManifestSeoSettings): Plugin {
 		name: seoDefaultsPluginName,
 
 		async config(userConfig, { command }) {
-			loaded = await readIndexHtml(path.resolve(userConfig.root ?? process.cwd()))
+			const root = path.resolve(userConfig.root ?? process.cwd())
+			loaded = await readIndexHtmlSeoDefaults(root)
 
 			return {
 				define: {
@@ -84,7 +49,7 @@ export function seoDefaultsPlugin(settings: ManifestSeoSettings): Plugin {
 					},
 					'import.meta.env.ROOTED_DEPLOYMENT_URL': JSON.stringify(command === 'serve' ? '' : settings.deploymentUrl ?? ''),
 					'import.meta.env.ROOTED_TITLE_SUFFIX': JSON.stringify(settings.titleSuffix ?? ''),
-					'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': JSON.stringify(defaultOgImage(settings)),
+					'import.meta.env.ROOTED_DEFAULT_OG_IMAGE': JSON.stringify(defaultOgImage(settings, root)),
 				},
 			}
 		},
@@ -94,7 +59,7 @@ export function seoDefaultsPlugin(settings: ManifestSeoSettings): Plugin {
 			server.watcher.add(indexPath)
 			server.watcher.on('change', async (file) => {
 				if (path.resolve(file) !== indexPath) return
-				const current = await readIndexHtml(server.config.root)
+				const current = await readIndexHtmlSeoDefaults(server.config.root)
 				if (current?.title === loaded?.title && current?.description === loaded?.description) return
 				await server.restart()
 			})
@@ -103,22 +68,7 @@ export function seoDefaultsPlugin(settings: ManifestSeoSettings): Plugin {
 }
 
 // The same fallback seoPlugin uses for the pre-rendered pages. The router resolves the path against the deployment URL.
-function defaultOgImage({ defaultOgImage, deploymentUrl }: ManifestSeoSettings): string {
+function defaultOgImage({ defaultOgImage, deploymentUrl, hasAppIcon }: ManifestSeoSettings, root: string): string {
 	if (defaultOgImage) return defaultOgImage
-	return deploymentUrl ? 'pwa-512x512.png' : ''
-}
-
-async function readIndexHtml(root: string): Promise<HtmlSeoDefaults | undefined> {
-	const html = await readFile(path.join(root, 'index.html'), 'utf8').catch(() => undefined)
-	return html === undefined ? undefined : readHtmlSeoDefaults(html)
-}
-
-const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'' }
-
-function decodeEntities(text: string): string {
-	return text.replaceAll(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity: string, code: string) => {
-		if (code.startsWith('#x') || code.startsWith('#X')) return String.fromCodePoint(Number.parseInt(code.slice(2), 16))
-		if (code.startsWith('#')) return String.fromCodePoint(Number.parseInt(code.slice(1), 10))
-		return ENTITIES[code.toLowerCase()] ?? entity
-	})
+	return deploymentUrl && hasAppIcon(root) ? APP_ICON_FILE : ''
 }

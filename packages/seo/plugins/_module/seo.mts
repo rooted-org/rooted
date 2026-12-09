@@ -12,6 +12,7 @@
 
 export { seoPlugin, type SeoOptions } from '../seo.mts'
 export { resolvePublicUrl } from '../public-url.mts'
+export { readHtmlSeoDefaults, readIndexHtmlSeoDefaults, type HtmlSeoDefaults } from '../html-seo-defaults.mts'
 export { robotsPlugin, type RobotsOptions } from '../robots.mts'
 export { llmsTxtPlugin } from '../llms-txt.mts'
 export { gitLastModified } from '../git-last-modified.mts'

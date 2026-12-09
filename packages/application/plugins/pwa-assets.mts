@@ -1,14 +1,13 @@
-import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { seoPluginName } from '@rooted/seo'
 
+import { DEFAULT_ICON_PATH, findDefaultIcon } from './app-icon.mts'
+
 import type { SeoApi } from '@rooted/seo'
 import type { PluginOption, ResolvedConfig, UserConfig } from 'vite'
 import type { ManifestOptions } from 'vite-plugin-pwa'
-
-const DEFAULT_ICON_PATH = 'public/icon.svg'
 
 /** What the `minimal-2023` preset writes, minus the Apple touch icon, which the manifest doesn't list. */
 const generatedIcons: ManifestOptions['icons'] = [
@@ -18,14 +17,8 @@ const generatedIcons: ManifestOptions['icons'] = [
 	{ src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
 ]
 
-/** What's left when there's nothing to generate from. */
-const fallbackIcons: ManifestOptions['icons'] = [{ src: 'icon.svg', sizes: 'any' }]
-
-/** Absolute path to `public/icon.svg` under `root`, or `undefined` when it isn't there. */
-function findDefaultIcon(root: string): string | undefined {
-	const iconPath = path.resolve(root, DEFAULT_ICON_PATH)
-	return existsSync(iconPath) ? iconPath : undefined
-}
+/** What's left when there's nothing to generate from: no icons, rather than a link to a file that isn't there. */
+const fallbackIcons: ManifestOptions['icons'] = []
 
 export type PwaAssetsOptions = {
 	/** The manifest handed to `vite-plugin-pwa`, so the icons this generates can be written into it. */
@@ -45,7 +38,7 @@ export type PwaAssetsOptions = {
  * - `apple-touch-icon-180x180.png` (Apple)
  *
  * Assets are written to `public/` and are skipped when they already exist on disk (`overrideAssets: false`).
- * When there's no icon to generate from, the manifest falls back to `icon.svg` and the build says so.
+ * When there's no icon to generate from, the manifest lists no icons and the build says so.
  *
  * When a deployment URL is configured and the SEO plugin is present,
  * registers the generated icons as a `sitemap-icons.xml` entry via `SeoApi.addSitemap`.

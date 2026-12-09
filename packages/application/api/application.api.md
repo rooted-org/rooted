@@ -43,6 +43,7 @@ export type RootedApplicationManifest = {
     treeshaking?: TreeshakeOptions;
     webManifest: Partial<ManifestOptions> & {
         id: ManifestOptions['id'];
+        name: string;
         url?: string;
     };
     icon?: string;

@@ -127,6 +127,15 @@ const status = createStore<'idle' | 'busy'>('idle')
 status.update(() => 'busy')
 ```
 
+Only plain objects and class instances merge a returned partial. Arrays, `Date`, `Map`, `Set` and binary data are replaced by what you return, the same as primitives:
+
+```ts
+const favourites = createStore<number[]>([])
+
+favourites.update(ids => [...ids, 42])
+favourites.update(ids => ids.filter(id => id !== 42))
+```
+
 ## Subscribing
 
 A store fires two event types:

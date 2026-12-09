@@ -17,6 +17,12 @@ export type AdditionalSitemap = {
 export function gitLastModified(filePath: string | undefined, cwd: string): Promise<string>;
 
 // @public
+export type HtmlSeoDefaults = {
+    title: string | undefined;
+    description: string | undefined;
+};
+
+// @public
 export type LlmsTxtOptions = {
     intro?: string;
     sections?: LlmsTxtSection[];
@@ -57,6 +63,12 @@ export type PageSeoMetadata = {
     changeFrequency?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
     priority?: number;
 };
+
+// @public
+export function readHtmlSeoDefaults(html: string): HtmlSeoDefaults;
+
+// @public
+export function readIndexHtmlSeoDefaults(root: string): Promise<HtmlSeoDefaults | undefined>;
 
 // @public
 export function resolvePublicUrl(url: string, deploymentUrl: string | undefined, base: string): string;

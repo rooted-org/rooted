@@ -128,7 +128,7 @@ export const Recipe = component({
 })
 ```
 
-Class names are scoped to this component. A `.title` here won't collide with a `.title` in another component.
+Class names are scoped to this component and everything inside it. A `.title` here won't touch a `.title` in a sibling or a parent, but it does match one in a component nested inside this one, see [My styles are leaking](./faq.md#my-styles-are-leaking-into-other-components).
 
 ```css
 .title {
