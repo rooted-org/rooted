@@ -4,13 +4,14 @@ import { route } from '@rooted/router/routes'
 
 import { routeSeoPlugin } from '../plugins/route-seo.mts'
 
-import type { PageProvider, RouteSeoProvider, SeoPrepareTask } from '../plugins/seo-api.mts'
+import type { PageProvider, RouteSeoProvider, SeoPreparePhase, SeoPrepareTask } from '../plugins/seo-api.mts'
 import type { ResolvedConfig } from 'vite'
 
 type Registered = {
 	seoProviders: RouteSeoProvider[]
 	pageProviders: PageProvider[]
 	prepareTasks: SeoPrepareTask[]
+	preparePhases: (SeoPreparePhase | undefined)[]
 	warn: ReturnType<typeof vi.fn>
 }
 
@@ -21,6 +22,7 @@ function setup(options: { routes?: unknown[], withManifest?: boolean, withSeo?: 
 		seoProviders: [],
 		pageProviders: [],
 		prepareTasks: [],
+		preparePhases: [],
 		warn: vi.fn(),
 	}
 
@@ -33,7 +35,10 @@ function setup(options: { routes?: unknown[], withManifest?: boolean, withSeo?: 
 		api: {
 			addRouteSeoProvider(p: RouteSeoProvider) { registered.seoProviders.push(p) },
 			addPageProvider(p: PageProvider) { registered.pageProviders.push(p) },
-			addPrepareTask(task: SeoPrepareTask) { registered.prepareTasks.push(task) },
+			addPrepareTask(task: SeoPrepareTask, options?: { phase?: SeoPreparePhase }) {
+				registered.prepareTasks.push(task)
+				registered.preparePhases.push(options?.phase)
+			},
 		},
 	}
 
@@ -64,6 +69,14 @@ describe('routeSeoPlugin()', () => {
 		expect(registered.seoProviders).toHaveLength(1)
 		expect(registered.pageProviders).toHaveLength(1)
 		expect(registered.prepareTasks).toHaveLength(1)
+	})
+
+	test('resolves route seo in the resolve phase, after dictionaries and other preloads', () => {
+		// Act
+		const registered = setup()
+
+		// Assert
+		expect(registered.preparePhases).toEqual(['resolve'])
 	})
 
 	test('resolves route seo into the provider once prepare has run', async () => {

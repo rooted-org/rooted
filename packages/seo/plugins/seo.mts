@@ -12,7 +12,7 @@ import { injectCanonical, injectHeadLinks, injectMetaTags, injectOgTags, injectR
 import { buildSitemapIndexXml, buildSitemapXml } from './seo-sitemap.mts'
 
 import type { RobotsOptions } from './robots.mts'
-import type { AdditionalSitemap, LlmsTxtOptions, PageEntry, PageProvider, PageSeoMetadata, RouteHeadLinkProvider, RouteHtmlTransform, RouteSeoProvider, SeoApi, SeoPrepareTask, SitemapAlternateProvider, SitemapEntry } from './seo-api.mts'
+import type { AdditionalSitemap, LlmsTxtOptions, PageEntry, PageProvider, PageSeoMetadata, RouteHeadLinkProvider, RouteHtmlTransform, RouteSeoProvider, SeoApi, SeoPreparePhase, SeoPrepareTask, SitemapAlternateProvider, SitemapEntry } from './seo-api.mts'
 import type { Plugin, ResolvedConfig } from 'vite'
 import type { ManifestOptions } from 'vite-plugin-pwa'
 
@@ -89,13 +89,14 @@ export function seoPlugin(
 	const pageProviders: PageProvider[] = []
 	let collectedPages: Promise<PageEntry[]> | undefined
 	const htmlTransforms: RouteHtmlTransform[] = []
-	const prepareTasks: SeoPrepareTask[] = []
+	const prepareTasks: Record<SeoPreparePhase, SeoPrepareTask[]> = { preload: [], resolve: [] }
 	let prepared: Promise<void> | undefined
 	let sitemapEntries: Promise<Map<string, SitemapEntry>> | undefined
 
 	function prepare(): Promise<void> {
 		return prepared ??= (async () => {
-			for (const task of prepareTasks) await task()
+			for (const task of prepareTasks.preload) await task()
+			for (const task of prepareTasks.resolve) await task()
 		})()
 	}
 
@@ -225,8 +226,8 @@ export function seoPlugin(
 			addRouteHtmlTransform(transform: RouteHtmlTransform): void {
 				htmlTransforms.push(transform)
 			},
-			addPrepareTask(task: SeoPrepareTask): void {
-				prepareTasks.push(task)
+			addPrepareTask(task: SeoPrepareTask, taskOptions?: { phase?: SeoPreparePhase }): void {
+				prepareTasks[taskOptions?.phase ?? 'preload'].push(task)
 			},
 			prepare,
 		} satisfies SeoApi,
