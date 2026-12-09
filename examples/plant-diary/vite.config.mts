@@ -24,9 +24,8 @@ export default rootedManifest({
 			glob: './src/**/_routes.mts',
 			routeManifestPath: './src/_routes.g.mts',
 		}),
-		// Before routeSeoPlugin, or the prerendered Dutch titles come out in English (#528)
-		localizationSeo(),
 		routeSeoPlugin(),
+		localizationSeo(),
 		localizationDictionaryCheck({ strict: true }),
 		expressAdapter({ middlewarePath: './src/server-middleware' }),
 	],

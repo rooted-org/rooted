@@ -114,7 +114,9 @@ export type SeoApi = {
     getPages(): Promise<PageEntry[]>;
     getPageSeo(staticPath: string): PageSeoMetadata | undefined;
     addRouteHtmlTransform(transform: RouteHtmlTransform): void;
-    addPrepareTask(task: SeoPrepareTask): void;
+    addPrepareTask(task: SeoPrepareTask, options?: {
+        phase?: SeoPreparePhase;
+    }): void;
     prepare(): Promise<void>;
 };
 
@@ -135,6 +137,9 @@ export function seoPlugin(deploymentUrl: string | undefined, webManifest: Partia
 
 // @public
 export const seoPluginName = "rooted:seo";
+
+// @public
+export type SeoPreparePhase = 'preload' | 'resolve';
 
 // @public
 export type SeoPrepareTask = () => Promise<void>;

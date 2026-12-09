@@ -214,7 +214,7 @@ This is most useful from another Vite plugin's `configResolved` or `buildStart` 
 | `addRouteHeadLinks` | Adds `<link>` tags to a page's head, used by hreflang. |
 | `addSitemapAlternates` | Adds `xhtml:link` hreflang alternates to a page's `sitemap.xml` entry. |
 | `addRouteHtmlTransform` | Free-form HTML transform, after meta tags and head links. |
-| `addPrepareTask` | Async work that must finish before any metadata is read. |
+| `addPrepareTask` | Async work that must finish before any metadata is read. Pass `{ phase: 'resolve' }` for work that evaluates route seo; the default `preload` tasks, like loading dictionaries, always run first, whatever the plugin order. |
 
 `gitLastModified(file, root)` is exported too. It's what the sitemap uses for `lastmod`: the newest `git log` date for a file, falling back to its mtime when it isn't tracked.
 
