@@ -11,6 +11,7 @@ type RuntimeCaching = NonNullable<NonNullable<VitePWAOptions['workbox']>['runtim
 import { hasAppIcon } from '../plugins/app-icon.mts'
 import { importCycleDetector, type ImportCycleOptions } from '../plugins/import-cycle-detector.mts'
 import { pwaAssetsPlugin } from '../plugins/pwa-assets.mts'
+import { pwaAssetsServePlugin } from '../plugins/pwa-assets.serve.mts'
 import { buildWebManifest, pwaPreset } from '../plugins/pwa-preset.mts'
 import { pwaRegisterPlugin } from '../plugins/pwa-register.mts'
 import { seoDefaultsPlugin } from '../plugins/seo-defaults.mts'
@@ -215,6 +216,7 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 				pwaPreset({ manifest, webManifest, skipPwaGenerator, minify, runtimeCaching: manifest.runtimeCaching, workerScripts: manifest.workerScripts }),
 				pwaRegisterPlugin({ skip: skipPwaGenerator }),
 				pwaAssetsPlugin({ webManifest, icon: manifest.icon, skip: skipPwaGenerator, deploymentUrl: manifest.webManifest.url }),
+				pwaAssetsServePlugin({ icon: manifest.icon }),
 				seoPlugin(manifest.webManifest.url, manifest.webManifest, manifest.seo),
 				seoDefaultsPlugin({
 					deploymentUrl: manifest.webManifest.url,

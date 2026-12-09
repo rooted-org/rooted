@@ -126,7 +126,8 @@ export function pwaAssetsPlugin({ webManifest, icon, skip, deploymentUrl }: PwaA
 	}
 }
 
-async function readInstructions(svgPath: string, base: string): Promise<ImageAssetsInstructions> {
+/** Reads the `minimal-2023` icon set for `svgPath`. Shared with the dev server, which serves the same files. */
+export async function readInstructions(svgPath: string, base: string): Promise<ImageAssetsInstructions> {
 	const [
 		{ instructions },
 		{ minimal2023Preset },
