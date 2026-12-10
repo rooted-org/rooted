@@ -21,7 +21,7 @@ afterEach(async () => {
 })
 
 function api(): SeoApi {
-	const plugin = seoPlugin('https://example.com/', {}, undefined) as Plugin & {
+	const plugin = seoPlugin('https://example.com/', {}, undefined) as Omit<Plugin, 'configResolved'> & {
 		api: SeoApi
 		configResolved: (config: ResolvedConfig) => void
 	}

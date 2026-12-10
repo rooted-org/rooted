@@ -9,6 +9,11 @@ import { describe, expect, test, vi } from 'vitest'
 import { createElementFactory } from '../../elements/src/element-factory.mts'
 import { EventHandler, TargetedEvent } from '../../events/src/event.mts'
 
+// document.createElement's second parameter is options, not a namespace, so it can't be passed to the factory as it is
+const createElement = (tag: string, namespace?: string) => namespace
+	? document.createElementNS(namespace, tag)
+	: document.createElement(tag)
+
 // ---------------------------------------------------------------------------
 // Example component shape — a simple Button that forwards click to the parent
 // ---------------------------------------------------------------------------
@@ -20,7 +25,7 @@ type ButtonOptions = {
 }
 
 function createButton(options: ButtonOptions, signal: AbortSignal) {
-	const element = createElementFactory(document.createElement.bind(document), signal)
+	const element = createElementFactory(createElement, signal)
 	return element('button', {
 		on: {
 			click: options.on?.click,
@@ -98,7 +103,7 @@ describe('EventHandler<tag, event> — type-level guarantees', () => {
 	test('EventHandler<"input", "input"> accepts a typed handler', () => {
 		// Compile-time check: handler parameter is TargetedEvent<Event, HTMLInputElement>
 		const controller = new AbortController()
-		const element = createElementFactory(document.createElement.bind(document), controller.signal)
+		const element = createElementFactory(createElement, controller.signal)
 
 		let capturedTarget: HTMLInputElement | null = null
 		const input = element('input', {
@@ -117,7 +122,7 @@ describe('EventHandler<tag, event> — type-level guarantees', () => {
 
 	test('EventHandler with change on form element types currentTarget as HTMLFormElement', () => {
 		const controller = new AbortController()
-		const element = createElementFactory(document.createElement.bind(document), controller.signal)
+		const element = createElementFactory(createElement, controller.signal)
 
 		let capturedTarget: HTMLFormElement | null = null
 		const form = element('form', {

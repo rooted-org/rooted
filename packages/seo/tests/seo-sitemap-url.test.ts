@@ -24,7 +24,7 @@ afterEach(async () => {
 
 /** A resolved seo plugin's api, in an empty project, so there are no home route files to give the root a sitemap entry. */
 function api(url: string | undefined): SeoApi {
-	const plugin = seoPlugin(url, {}, undefined) as Plugin & {
+	const plugin = seoPlugin(url, {}, undefined) as Omit<Plugin, 'configResolved'> & {
 		api: SeoApi
 		configResolved: (config: ResolvedConfig) => void
 	}

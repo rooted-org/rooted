@@ -74,7 +74,9 @@ function setMetaByProperty(property: string, content: string | undefined, elemen
 		return
 	}
 	if (!tag) {
-		tag = element('meta', { property, content })
+		// `property` is an RDFa attribute with no DOM property behind it, so it can't go in the props
+		tag = element('meta', { content })
+		tag.setAttribute('property', property)
 		document.head.append(tag)
 		return
 	}

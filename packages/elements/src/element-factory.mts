@@ -3,6 +3,7 @@ import { ElementOnHandlers } from '@rooted/events'
 import { type Aria, buildAriaProperties } from './aria.mts'
 import { ElementChildren } from './children.mts'
 import { CssClasses } from './classes.mts'
+import { buildDataSet, type DataAttributes } from './data-set.mts'
 import { HtmlElementProperties } from './html-element-properties.mts'
 import { SvgElementProperties, SvgTagElement, SvgTagName } from './svg-element-properties.mts'
 
@@ -65,13 +66,16 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 	 *   entries are filtered out.
 	 * - `aria`: ARIA attributes. Accepts string IDs or `Element` references
 	 *   for IDL reflection properties (e.g. `aria-labelledby`).
+	 * - `dataSet`: `data-*` attributes, keyed like the DOM's `dataset`
+	 *   (`paidBy` is `data-paid-by`). Copied onto it key by key.
 	 * - `on`: an object of event handlers. Each listener is removed when the
 	 *   component unmounts.
 	 * - `children`: a single `Node` or an array; appended in order. `undefined`
 	 *   and `null` entries are skipped, same as `classes`.
 	 * - Other props are set as DOM properties (so `htmlFor` not `for`,
-	 *   `readOnly` not `readonly`). On SVG, anything that isn't a writable
-	 *   DOM property falls back to `setAttribute`.
+	 *   `readOnly` not `readonly`). On HTML, any other key is a type error.
+	 *   On SVG, anything that isn't a writable DOM property falls back to
+	 *   `setAttribute`.
 	 *
 	 * @example
 	 * ```ts
@@ -108,7 +112,7 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 	function createElement(tag: string, properties?: Record<string, unknown>): Element {
 		if (tag === 'svg' || tag.startsWith('svg:')) {
 			const actualTag = tag === 'svg' ? 'svg' : tag.slice(4)
-			const { classes, children, aria, on, style, ...attributes } = properties ?? {}
+			const { classes, children, aria, dataSet, on, style, ...attributes } = properties ?? {}
 			const newElement = constructElement(actualTag, 'http://www.w3.org/2000/svg') as SVGElement
 
 			for (const [key, value] of Object.entries(attributes)) {
@@ -126,6 +130,7 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 
 			if (style) Object.assign(newElement.style, style)
 			buildAriaProperties(aria as Aria | undefined, newElement)
+			buildDataSet(dataSet as DataAttributes | undefined, newElement)
 			buildOnHandlers(on as ElementOnHandlers<Element> | undefined, newElement, signal)
 
 			appendChildren(newElement, children as ElementChildren)
@@ -133,7 +138,7 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 			return newElement
 		}
 
-		const { aria, children, classes, on, style, ...assignableProperties } = properties ?? {}
+		const { aria, children, classes, dataSet, on, style, ...assignableProperties } = properties ?? {}
 		const newElement = constructElement(tag) as HTMLElement
 
 		const { className } = buildClassList(classes as CssClasses | undefined)
@@ -151,6 +156,7 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 
 		if (style) Object.assign(newElement.style, style)
 		buildAriaProperties(aria as Aria | undefined, newElement)
+		buildDataSet(dataSet as DataAttributes | undefined, newElement)
 		buildOnHandlers(on as ElementOnHandlers<HTMLElement> | undefined, newElement, signal)
 		appendChildren(newElement, children as ElementChildren)
 

@@ -42,10 +42,12 @@ describe('match', () => {
 
 	test('returns undefined for a key the record does not cover', () => {
 		// Arrange
-		const options = { draft: 'Not shared yet' } as Record<string, string>
+		// A plain string key is what lets a partial record type-check at all
+		const key: string = 'published'
+		const options: Record<string, string> = { draft: 'Not shared yet' }
 
 		// Act
-		const result = match('published', options)
+		const result = match(key, options)
 
 		// Assert
 		expect(result).toBeUndefined()

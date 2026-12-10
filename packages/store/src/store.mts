@@ -55,10 +55,16 @@ export type ReadonlyState<T> =
 							T extends ReadonlySet<infer V> ? ReadonlySet<ReadonlyState<V>> :
 								T extends ReadonlyArray<infer V>
 									? number extends T['length']
-										? ReadonlyArray<ReadonlyState<V>>
+										? ReadonlyArrayState<T, V>
 										: { readonly [K in keyof T]: ReadonlyState<T[K]> }
 									: T extends object ? { readonly [K in keyof T]: ReadonlyState<T[K]> }
 										: T
+
+// Keys an array carries on top of being an array, like a symbol-keyed brand. The snapshot keeps them, so the type does too.
+type ArrayExtraKeys<T> = Exclude<keyof T, keyof unknown[]>
+type ReadonlyArrayState<T, V> = [ArrayExtraKeys<T>] extends [never]
+	? ReadonlyArray<ReadonlyState<V>>
+	: ReadonlyArray<ReadonlyState<V>> & { readonly [K in ArrayExtraKeys<T>]: ReadonlyState<T[K]> }
 
 // Only keyed records merge a partial, see `mergesAsPartial`. Everything else is replaced by what the setter returns.
 type SetterResult<TState> =

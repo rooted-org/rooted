@@ -19,11 +19,11 @@ vi.mock('sonda/vite', async (importOriginal) => {
 })
 
 type SondaOptions = NonNullable<Parameters<typeof SondaVitePlugin>[0]>
-type UrlHooks = Plugin & {
+type UrlHooks = Omit<Plugin, 'configResolved' | 'closeBundle'> & {
 	configResolved: (config: ResolvedConfig) => void
 	closeBundle: { order: string, sequential: boolean, handler: () => void }
 }
-type SourcemapHooks = Plugin & {
+type SourcemapHooks = Omit<Plugin, 'config' | 'writeBundle' | 'closeBundle'> & {
 	config: (config: UserConfig) => UserConfig | undefined
 	writeBundle: (options: { dir?: string }, bundle: Record<string, object>) => void
 	closeBundle: { order: string, sequential: boolean, handler: () => Promise<void> }

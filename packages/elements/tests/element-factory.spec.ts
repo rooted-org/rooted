@@ -8,7 +8,12 @@ import { describe, expect, test } from 'vitest'
 import { cssClasses } from '../src/classes.mts'
 import { createElementFactory } from '../src/element-factory.mts'
 
-const element = createElementFactory(document.createElement.bind(document))
+// document.createElement's second parameter is options, not a namespace, so it can't be passed to the factory as it is
+const createElement = (tag: string, namespace?: string) => namespace
+	? document.createElementNS(namespace, tag)
+	: document.createElement(tag)
+
+const element = createElementFactory(createElement, new AbortController().signal)
 
 describe('element creation', () => {
 	test('creates element with the correct tag', () => {
@@ -35,6 +40,17 @@ describe('element creation', () => {
 	test('skips undefined property values', () => {
 		const input = element('input', { placeholder: undefined })
 		expect(input.placeholder).toBe('')
+	})
+
+	test('copies the dataSet prop onto the element\'s dataset', () => {
+		const li = element('li', { dataSet: { id: 42, paidBy: 'Ann', settled: false, note: undefined } })
+		expect(li.dataset).toEqual({ id: '42', paidBy: 'Ann', settled: 'false' })
+		expect(li.getAttribute('data-paid-by')).toBe('Ann')
+	})
+
+	test('copies the dataSet prop on svg elements too', () => {
+		const circle = element('svg:circle', { dataSet: { id: 1 } })
+		expect(circle.getAttribute('data-id')).toBe('1')
 	})
 
 	test('returns element of the correct type', () => {
@@ -67,6 +83,43 @@ describe('classes option', () => {
 	test('no classes option leaves className empty', () => {
 		const div = element('div')
 		expect(div.className).toBe('')
+	})
+})
+
+describe('style option', () => {
+	test('sets each property of the object on the inline style', () => {
+		const div = element('div', { style: { color: 'red', paddingTop: '4px' } })
+		expect(div.style.color).toBe('red')
+		expect(div.style.paddingTop).toBe('4px')
+	})
+})
+
+// These are checked by `pnpm typecheck`: each `@ts-expect-error` fails the check once the line compiles.
+// The calls are wrapped in functions that never run, so only their types are under test.
+describe('prop types', () => {
+	test('a string for style is a type error', () => {
+		// @ts-expect-error style only takes an object, a string throws in the browser (#549)
+		const typed = () => element('div', { style: 'color: red' })
+		expect(typed).toBeTypeOf('function')
+	})
+
+	test('a key the element does not have is a type error', () => {
+		// @ts-expect-error a typo is not a prop (#550)
+		const typo = () => element('div', { textContnet: 'typo' })
+		// @ts-expect-error data attributes go in the dataSet prop
+		const attribute = () => element('div', { 'data-id': '1' })
+		// @ts-expect-error the DOM's dataset is read-only, use dataSet
+		const dataset = () => element('div', { dataset: { id: '1' } })
+		// @ts-expect-error classList is read-only, use classes
+		const classList = () => element('div', { classList: 'x' })
+		expect([typo, attribute, dataset, classList]).toHaveLength(4)
+	})
+
+	test('a form keeps its own properties typed', () => {
+		const typed = () => element('form', { method: 'dialog', noValidate: true })
+		// @ts-expect-error method is a string
+		const wrong = () => element('form', { method: 1 })
+		expect([typed, wrong]).toHaveLength(2)
 	})
 })
 
