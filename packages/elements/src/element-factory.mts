@@ -5,6 +5,7 @@ import { ElementChildren } from './children.mts'
 import { CssClasses } from './classes.mts'
 import { buildDataSet, type DataAttributes } from './data-set.mts'
 import { HtmlElementProperties } from './html-element-properties.mts'
+import { setReflectedAttribute } from './reflected-attributes.mts'
 import { SvgElementProperties, SvgTagElement, SvgTagName } from './svg-element-properties.mts'
 
 function buildOnHandlers<TElement extends Element>(
@@ -146,6 +147,7 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 
 		for (const [key, value] of Object.entries(assignableProperties)) {
 			if (value === undefined || value === null) continue
+			if (setReflectedAttribute(newElement, key, value)) continue
 			if (isWritableDomProperty(newElement, key)) {
 				;(newElement as unknown as Record<string, unknown>)[key] = value
 			}

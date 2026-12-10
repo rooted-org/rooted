@@ -75,8 +75,11 @@ export function buildAriaProperties(aria: Aria | undefined, element: Element): v
 	if (!aria) return
 	for (const [key, value] of Object.entries(aria)) {
 		if (!(key in ariaIdReferenceAttributes)) {
-			const domKey = `aria${key[0].toUpperCase()}${key.slice(1)}`
-			setProperty(element, domKey, value)
+			// The attribute rather than the ariaLabel-style property: happy-dom, which prerendering runs in, doesn't reflect those, so they'd never reach the HTML.
+			// ARIA attribute names are the property name lowercased, `hasPopup` is `aria-haspopup`.
+			const attribute = `aria-${key.toLowerCase()}`
+			if (value === null || value === undefined) element.removeAttribute(attribute)
+			else element.setAttribute(attribute, String(value))
 			continue
 		}
 		if (value === null || value === undefined) {
