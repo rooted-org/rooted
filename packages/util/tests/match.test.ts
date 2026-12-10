@@ -96,3 +96,21 @@ describe('match', () => {
 		expect(result).toBe(0)
 	})
 })
+
+describe('match() with a key from outside the record', () => {
+	test.each(['constructor', 'toString', 'hasOwnProperty', '__proto__'])('returns undefined for %j, which only Object.prototype has', (key) => {
+		// Act
+		const result = match(key as string, { name: 'By name', date: 'By date' })
+
+		// Assert
+		expect(result).toBeUndefined()
+	})
+
+	test('still finds a record\'s own key that shares a name with Object.prototype', () => {
+		// Act
+		const result = match('constructor' as string, { constructor: 'built' })
+
+		// Assert
+		expect(result).toBe('built')
+	})
+})
