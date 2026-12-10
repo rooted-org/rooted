@@ -24,7 +24,7 @@ function buildUrlElement({ loc, lastmod, changeFrequency, priority, images, alte
 
 	const imageLines = images?.flatMap(({ loc: imageLoc, title, caption }) => [
 		`\t\t<image:image>`,
-		`\t\t\t<image:loc>${imageLoc}</image:loc>`,
+		`\t\t\t<image:loc>${escapeXml(imageLoc)}</image:loc>`,
 		...(title ? [`\t\t\t<image:title>${escapeXml(title)}</image:title>`] : []),
 		...(caption ? [`\t\t\t<image:caption>${escapeXml(caption)}</image:caption>`] : []),
 		`\t\t</image:image>`,
@@ -32,7 +32,7 @@ function buildUrlElement({ loc, lastmod, changeFrequency, priority, images, alte
 
 	return [
 		`\t<url>`,
-		`\t\t<loc>${loc}</loc>`,
+		`\t\t<loc>${escapeXml(loc)}</loc>`,
 		...(lastmod ? [`\t\t<lastmod>${lastmod}</lastmod>`] : []),
 		...(changeFrequency ? [`\t\t<changefreq>${changeFrequency}</changefreq>`] : []),
 		...(priority === undefined ? [] : [`\t\t<priority>${priority.toFixed(1)}</priority>`]),
@@ -47,7 +47,7 @@ export function buildSitemapIndexXml(sitemaps: Array<{ loc: string, lastmod: str
 		`<?xml version="1.0" encoding="UTF-8"?>`,
 		`<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
 		...sitemaps.map(({ loc, lastmod }) =>
-			`\t<sitemap>\n\t\t<loc>${loc}</loc>\n\t\t<lastmod>${lastmod}</lastmod>\n\t</sitemap>`,
+			`\t<sitemap>\n\t\t<loc>${escapeXml(loc)}</loc>\n\t\t<lastmod>${lastmod}</lastmod>\n\t</sitemap>`,
 		),
 		`</sitemapindex>`,
 	].join('\n')

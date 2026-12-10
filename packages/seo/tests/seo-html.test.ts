@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 
-import { injectHeadLinks, injectMetaTags } from '../plugins/seo-html.mts'
+import { injectHeadLinks, injectMetaTags, injectRootJsonLd } from '../plugins/seo-html.mts'
 
 const shell = '<html><head><title>x</title>\n</head><body></body></html>'
 
@@ -89,5 +89,40 @@ describe('injectMetaTags() on a pre-rendered page', () => {
 		// Assert
 		expect(result).toContain('content="https://example.com/runtime.png"')
 		expect(result).not.toContain('default.png')
+	})
+})
+
+describe('text that looks like a replacement pattern', () => {
+	const shell = '<html><head><title>x</title>\n</head><body></body></html>'
+
+	test.each(['Save $& now', 'Only $\' today', 'Was $$5', 'Back to $`'])('the title %j goes in literally', (title) => {
+		// Act
+		const result = injectMetaTags(shell, { title }, 'https://example.com/', undefined, undefined)
+
+		// Assert
+		expect(result).toContain(`<title>${title.replaceAll('&', '&amp;')}</title>`)
+	})
+
+	test('a description with $& and $\' goes in literally and leaves the page alone', () => {
+		// Act
+		const result = injectMetaTags(shell, { description: 'Only $\' today, $& more' }, 'https://example.com/', undefined, undefined)
+
+		// Assert
+		expect(result).toContain('<meta name="description" content="Only $\' today, $&amp; more" />')
+		expect(result.match(/<\/head>/g)).toHaveLength(1)
+	})
+})
+
+describe('injectRootJsonLd()', () => {
+	test('a </script> in the description can\'t close the script element', () => {
+		// Arrange
+		const shell = '<html><head>\n</head><body></body></html>'
+
+		// Act
+		const result = injectRootJsonLd(shell, { name: 'Shelf', description: 'Books </script><script>alert(1)</script>' }, undefined)
+
+		// Assert
+		expect(result.match(/<\/script>/g)).toHaveLength(1)
+		expect(result).toContain(String.raw`Books \u003c/script>`)
 	})
 })
