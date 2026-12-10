@@ -80,6 +80,9 @@ export type RouteParameter = Parameter | AnyRoute
  * The matched URL segment is automatically coerced to the specified `type`. If coercion fails (e.g. `"abc"` for `Number`),
  * the route is treated as a non-match.
  *
+ * `Number` only matches a finite number written the way `String()` writes it (`16`, `-1.5`), so `0x10`, `016` and `Infinity` don't match.
+ * `Date` only matches an ISO date (`2026-12-09`) or an ISO timestamp with a `Z` or offset.
+ *
  * Passing an array instead of a constructor creates a constant-values token:
  * it only matches the listed values, and the matched value keeps its literal type.
  * The array must hold values of one kind (all strings or all numbers).
@@ -160,20 +163,18 @@ function getMatcher<T extends ParameterType>(type: T) {
 	}
 
 	if (type === Number) return (value: string | number): TokenMatchResult<Number> => {
-		const numberValue = +value
-		if (Number.isNaN(numberValue)) return tupleResult.error(new Error(`"${value}" is not a number`))
+		const numberValue = Number(value)
+		// Only the way String() writes a finite number, so every number has one URL: no '0x10', '1e1', '010' or 'Infinity' for the same page.
+		if (!Number.isFinite(numberValue) || String(numberValue) !== String(value)) {
+			return tupleResult.error(new Error(`"${value}" is not a number`))
+		}
 		return tupleResult.success(numberValue)
 	}
 
 	if (type === Date) return (value: string | Date): TokenMatchResult<Date> => {
-		try {
-			const dateValue = (value instanceof Date) ? value : new Date(value)
-			if (Number.isNaN(dateValue.getTime())) return tupleResult.error(new Error(`"${String(value)}" is not a valid date`))
-			return tupleResult.success(dateValue)
-		}
-		catch (error) {
-			return tupleResult.error(error)
-		}
+		const dateValue = (value instanceof Date) ? value : parseIsoDate(value)
+		if (dateValue === undefined || Number.isNaN(dateValue.getTime())) return tupleResult.error(new Error(`"${String(value)}" is not a valid date`))
+		return tupleResult.success(dateValue)
 	}
 
 	// This is merely an illustration, this should never happen
@@ -187,6 +188,20 @@ function getMatcher<T extends ParameterType>(type: T) {
 	}
 
 	return tupleResult.error(new Error('Custom parameter types are not yet implemented'))
+}
+
+// A date, optionally with a time and a UTC offset. The offset is required with a time, because without one JavaScript reads it as the visitor's local time.
+const isoDatePattern = /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2}))?$/
+
+// Anything else `new Date()` accepts is up to the browser: V8 reads '12' as December 2001, other engines don't.
+function parseIsoDate(text: string): Date | undefined {
+	const parts = isoDatePattern.exec(text)
+	if (!parts) return undefined
+	// `new Date('2026-02-31')` rolls over into March instead of failing, so check the day exists.
+	const [year, month, day] = [Number(parts[1]), Number(parts[2]), Number(parts[3])]
+	const calendarDay = new Date(Date.UTC(year, month - 1, day))
+	if (calendarDay.getUTCMonth() !== month - 1 || calendarDay.getUTCDate() !== day) return undefined
+	return new Date(text)
 }
 
 /** Internal brand that distinguishes a {@link WildcardParameter} from a {@link PathParameter}. */

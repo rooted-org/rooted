@@ -258,6 +258,8 @@ function validatePattern(strings: TemplateStringsArray, values: readonly RoutePa
 	for (let index = 0; index < values.length; index++) {
 		const v = values[index]
 		if (isRoute(v)) {
+			if (v[routeMetadata].hasWildcard)
+				errors.push(new Error(`A route ending in a wildcard can't be a parent, the wildcard takes the rest of the path: "${pattern}"`))
 			if (index !== 0)
 				errors.push(new Error(`Route interpolation must be at the start of the pattern: "${pattern}"`))
 			if (strings[0] !== '/')
@@ -276,7 +278,20 @@ function validatePattern(strings: TemplateStringsArray, values: readonly RoutePa
 		}
 	}
 
+	const keys = tokenKeys(values)
+	for (const key of new Set(keys.filter((key, index) => keys.indexOf(key) !== index)))
+		errors.push(new Error(`Token '${key}' is used more than once, including any parent route: "${pattern}"`))
+
 	return errors
+}
+
+// Every token key in a pattern, its parent's first.
+function tokenKeys(parts: ReadonlyArray<string | RouteParameter>): string[] {
+	return parts.flatMap(part => {
+		if (isRoute(part)) return tokenKeys(part[routeMetadata].routeParts)
+		if (isParameterToken(part)) return [(part as Parameter).key]
+		return []
+	})
 }
 
 function zipTemplateParts<T extends RouteParameter>(strings: TemplateStringsArray, values: T[]) {

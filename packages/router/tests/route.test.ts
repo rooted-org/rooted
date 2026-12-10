@@ -8,6 +8,40 @@ import { route } from '../src/route.mts'
 import { token, wildcard } from '../src/route.tokens.mts'
 
 describe('route() — pattern validation', () => {
+	test('the same token key twice → error route', async () => {
+		// Arrange
+		const r = route`/x/${token('id', Number)}/${token('id', String)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await r.match({ target: '/x/1/a/' })
+
+		// Assert
+		expect(match.success).toBe(false)
+	})
+
+	test('a token key the parent already has → error route', async () => {
+		// Arrange
+		const user = route`/users/${token('id', Number)}/`({ resolve: () => Promise.resolve(void 0) })
+		const post = route`/${user}/posts/${token('id', String)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await post.match({ target: '/users/1/posts/a/' })
+
+		// Assert
+		expect(match.success).toBe(false)
+	})
+
+	test('a parent that ends in a wildcard → error route', () => {
+		// Arrange
+		const documentation = route`/docs/${wildcard()}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const edit = route`/${documentation}/edit/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Assert
+		expect(edit[routeMetadata].hasErrors).toBe(true)
+	})
+
 	test('missing leading slash → error route that never matches', async () => {
 		// Arrange
 		const r = route`no-slash/`({ resolve: () => Promise.resolve(void 0) })
