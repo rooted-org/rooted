@@ -150,7 +150,7 @@ export const seo: SeoOptions = {
 
 ## `llms.txt`
 
-`llms.txt` is a Markdown file that summarises the site for language models. The default behaviour writes a list of every static route with a `title`. You can override the section structure when you have a real content backend:
+`llms.txt` is a Markdown file that summarises the site for language models. The default behaviour writes a list of every static route with a `title`, apart from routes marked `noIndex`. Routes marked `excludeFromSitemap` are still listed. You can override the section structure when you have a real content backend:
 
 ```ts
 import type { SeoOptions } from '@rooted/seo'

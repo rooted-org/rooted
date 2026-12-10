@@ -149,4 +149,35 @@ describe('Link on', () => {
 		expect(clicked).toBe(true)
 		expect(location.pathname).toBe('/start/')
 	})
+
+	test.each(['ctrlKey', 'metaKey', 'shiftKey', 'altKey'] as const)('leaves a click with %s held to the browser', modifier => {
+		// Arrange
+		history.replaceState(undefined, '', '/start/')
+		const anchor = mountLink({
+			href: '/about/',
+		})
+		const click = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, [modifier]: true })
+		// Stands in for the browser opening a tab, after Link had its turn
+		anchor.addEventListener('click', event => event.preventDefault())
+
+		// Act
+		anchor.dispatchEvent(click)
+
+		// Assert
+		expect(location.pathname).toBe('/start/')
+	})
+
+	test('navigates on a plain click without a click handler', () => {
+		// Arrange
+		history.replaceState(undefined, '', '/start/')
+		const anchor = mountLink({
+			href: '/about/',
+		})
+
+		// Act
+		anchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))
+
+		// Assert
+		expect(location.pathname).toBe('/about/')
+	})
 })

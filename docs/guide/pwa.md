@@ -2,7 +2,7 @@
 
 Every rooted app is a progressive web app. `rootedManifest` runs [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) for you, so a production build already emits a service worker and a web manifest without you configuring anything.
 
-The icons need one thing from you: a `public/icon.svg`. The build generates the PNG icons (`pwa-512x512.png` and friends) from it, straight into the build output, and lists them in the manifest. Nothing is written to your source tree. If you want to hand-tune one, put a file with the same name in `public/` and the build uses yours instead. Without an `icon.svg` the build warns, the manifest lists no icons, and pages get no fallback `og:image`. Set `icon` in `rootedManifest` to generate from a different file, like `icon: 'assets/logo.svg'`.
+The icons need one thing from you: a `public/icon.svg`. The build generates the PNG icons (`pwa-512x512.png` and friends) from it, straight into the build output, and lists them in the manifest. Nothing is written to your source tree. `vite dev` serves the same icons, generated the first time one is asked for, so links to them work while you develop too. If you want to hand-tune one, put a file with the same name in `public/` and the build uses yours instead. Without an `icon.svg` the build warns, the manifest lists no icons, and pages get no fallback `og:image`. Set `icon` in `rootedManifest` to generate from a different file, like `icon: 'assets/logo.svg'`.
 
 The generated icons aren't linked from `index.html`. Add the ones you want yourself:
 

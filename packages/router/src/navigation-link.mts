@@ -45,6 +45,14 @@ export type LinkOptions = {
 }
 
 /**
+ * Whether the browser would open the link somewhere else: Ctrl or Cmd for a new tab, Shift for a new window, Alt to download.
+ * Those clicks are left to the browser, the same as a link with a `target`.
+ */
+function opensElsewhere(event: MouseEvent): boolean {
+	return event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+}
+
+/**
  * A built-in component that renders a client-side navigation link.
  *
  * `Link` renders a plain `<a>` element and intercepts clicks to perform SPA navigation via {@link navigate} instead of a full-page reload.
@@ -97,7 +105,7 @@ export const Link = component<LinkOptions>({
 		function navigateToHref(event: PointerEvent & { currentTarget: HTMLAnchorElement }) {
 			// Not awaited: like the browser's own default action, only a synchronous preventDefault() counts
 			const handled = ownClick?.(event)
-			if (!event.defaultPrevented) {
+			if (!event.defaultPrevented && !opensElsewhere(event)) {
 				event.preventDefault()
 				navigate(href)
 			}

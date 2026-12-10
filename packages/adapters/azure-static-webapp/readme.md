@@ -26,6 +26,10 @@ export default rootedManifest({
     generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' }),
     azureStaticWebappAdapter({ dynamicRoutes: 'catch-all' }),
   ],
+  webManifest: {
+    id: 'my-app',
+    name: 'My App',
+  },
 })
 ```
 

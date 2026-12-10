@@ -22,6 +22,10 @@ export default rootedManifest({
     generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' }),
     firebaseHostingAdapter(),
   ],
+  webManifest: {
+    id: 'my-app',
+    name: 'My App',
+  },
 })
 ```
 

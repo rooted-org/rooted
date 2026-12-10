@@ -25,7 +25,23 @@ export type ExtractParent<T extends readonly RouteParameter[]>
 	: ExtractParent<R>
 	: never
 
-export type PathParameterDictionary<T extends readonly RouteParameter[]> = ConvertPathParameters<FilterOutParent<T>>
+// Type hack to prevent infinite recursion
+type RecursionCounter = [never, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+/** The parameters a route declares, followed by its parent's, and so on up, as one flat list. */
+type RouteParameterChain<TRoute, D extends number = 10>
+	// `any`, as in `AnyRoute`: nothing to walk, and walking it anyway branches on every level
+	= 0 extends (1 & TRoute) ? Parameter[]
+	: [TRoute] extends [never] ? []
+	: D extends 0 ? []
+	// Read off the metadata rather than checked against `AnyRoute`: that check compares `match()`, whose result type is this one
+	: TRoute extends { readonly [routeMetadata]: { readonly tokenTypes: infer Own extends readonly Parameter[], readonly parentType: infer Parent } }
+		? [...Own, ...RouteParameterChain<Parent, RecursionCounter[D]>]
+		: []
+
+/** The tokens of a route with these parameters: its own, plus everything its parent routes declare. */
+export type PathParameterDictionary<T extends readonly RouteParameter[]>
+	= ConvertPathParameters<[...FilterOutParent<T>, ...RouteParameterChain<ExtractParent<T>>]>
 
 /**
  * Extracts the complete typed parameter dictionary for a route,
@@ -41,16 +57,8 @@ export type PathParameterDictionary<T extends readonly RouteParameter[]> = Conve
  * // { sectionSlug: string, id: number }
  * ```
  */
-// Type hack to prevent infinite recursion
-type RecursionCounter = [never, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 export type RouteParameterDictionary<TRoute extends AnyRoute, D extends number = 10>
-	= D extends 0
-	? Required<ConvertPathParameters<TRoute[typeof routeMetadata]['tokenTypes']>>
-	: [TRoute[typeof routeMetadata]['parentType']] extends [never]
-	? Required<ConvertPathParameters<TRoute[typeof routeMetadata]['tokenTypes']>>
-	: TRoute[typeof routeMetadata]['parentType'] extends AnyRoute
-	? Required<ConvertPathParameters<TRoute[typeof routeMetadata]['tokenTypes']>> & RouteParameterDictionary<TRoute[typeof routeMetadata]['parentType'], RecursionCounter[D]>
-	: Required<ConvertPathParameters<TRoute[typeof routeMetadata]['tokenTypes']>>
+	= ConvertPathParameters<RouteParameterChain<TRoute, D>>
 
 /**
  * A function that resolves the element to render for a matched route.

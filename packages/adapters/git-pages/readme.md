@@ -22,6 +22,10 @@ export default rootedManifest({
     generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' }),
     gitPagesAdapter(),
   ],
+  webManifest: {
+    id: 'my-app',
+    name: 'My App',
+  },
 })
 ```
 

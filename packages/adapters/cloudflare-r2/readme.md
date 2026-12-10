@@ -20,6 +20,10 @@ export default rootedManifest({
     generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' }),
     cloudflareR2Adapter(),
   ],
+  webManifest: {
+    id: 'my-app',
+    name: 'My App',
+  },
 })
 ```
 

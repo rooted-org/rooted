@@ -87,6 +87,8 @@ export function llmsTxtPlugin(
 
 				for (const page of await seoApi?.getPages() ?? []) {
 					const routeSeo = seoApi?.getPageSeo(page.path)
+					// A page that asks search engines to stay away doesn't want a model reading it either
+					if (routeSeo?.noIndex) continue
 					const seo = page.path === '/' && !routeSeo?.title ? homeDefaults : routeSeo
 					if (!seo?.title) {
 						config.logger.info(`[llms-txt] skipping ${page.path}: no seo.title`)
