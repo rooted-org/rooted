@@ -28,14 +28,18 @@ function hashBinaryData(value: ArrayBuffer | ArrayBufferView): string {
 	return `[${value.constructor.name}:${hex}]`
 }
 
-function hashReplacer(_key: string, value: unknown): unknown {
+function hashValue(value: unknown): unknown {
 	// eslint-disable-next-line unicorn/no-null
 	if (value === null) return value
 	if (value === undefined) return value
+	// JSON writes Infinity, -Infinity and NaN as null, which would make them all the same value.
+	if (typeof value === 'number' && !Number.isFinite(value)) return `[Number:${value}]`
 	if (typeof value === 'function') return referenceIdentity(value, 'Function')
 	if (isThenable(value)) return referenceIdentity(value, 'Promise')
 	if (typeof value === 'bigint') return value.toString()
 	if (value instanceof Date) return value.toISOString()
+	// A RegExp's only own key is lastIndex, so without this every pattern hashes the same.
+	if (value instanceof RegExp) return `[RegExp:${String(value)}]`
 	// Skipping the contents is what Immutable is for, so it goes by the identity of the value inside.
 	if (value instanceof Immutable) return referenceIdentity(value.value as object, 'Immutable')
 	if (typeof value === 'object' && isBinaryData(value)) return hashBinaryData(value)
@@ -68,7 +72,25 @@ function hashReplacer(_key: string, value: unknown): unknown {
 	return value
 }
 
+type Visited = { original: unknown, written: unknown }
+
 export function hashState(state: unknown): string {
 	if (state === undefined) return 'undefined'
-	return JSON.stringify(state, hashReplacer) ?? 'undefined'
+
+	// The objects on the path from the root to the value being written, so a cycle can be written as a reference to the ancestor it loops back to.
+	// JSON.stringify can't spot a cycle itself, because hashValue hands it a fresh object at every level, and it would recurse until the stack runs out.
+	// The replacer's `this` is the object holding the current key, which is how the path gets unwound on the way back up.
+	const path: Visited[] = []
+	function replacer(this: unknown, _key: string, value: unknown): unknown {
+		while (path.length > 0 && path.at(-1)!.written !== this) path.pop()
+
+		const ancestor = path.findIndex(visited => visited.original === value)
+		if (ancestor !== -1) return `[Circular:${ancestor}]`
+
+		const written = hashValue(value)
+		if (typeof written === 'object' && written !== null) path.push({ original: value, written })
+		return written
+	}
+
+	return JSON.stringify(state, replacer) ?? 'undefined'
 }

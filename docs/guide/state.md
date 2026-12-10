@@ -20,7 +20,7 @@ import { createStore } from '@rooted/store'
 const counter = createStore({ count: 0 })
 ```
 
-Stores hold pretty much anything: primitives, objects, arrays, `Date`, `Map`, `Set`, typed arrays, `ArrayBuffer`, `DataView`, class instances, even values with functions or symbol-keyed brands on them. `createStore()` without arguments returns a store with `undefined` as the initial value.
+Stores hold pretty much anything: primitives, objects, arrays, `Date`, `Map`, `Set`, `RegExp`, typed arrays, `ArrayBuffer`, `DataView`, class instances, structures that point back at themselves, even values with functions or symbol-keyed brands on them. `createStore()` without arguments returns a store with `undefined` as the initial value.
 
 ```ts
 const flag = createStore(true)             // Store<boolean>
@@ -230,6 +230,7 @@ The honest list:
 - `Map` and `Set` snapshots throw a `TypeError` on `.set` / `.add` / `.delete` / `.clear`, since `Object.freeze` can't reach their internal slots and we'd rather fail loudly than silently mutate.
 - Change detection reads a `Map` or `Set` in iteration order, because that order is something your code can see. The same entries added in a different order count as a change.
 - Typed arrays, `ArrayBuffer` and `DataView` snapshots are real copies, but they aren't frozen, because bytes can't be. TypeScript still marks them readonly. Writing into one at runtime never reaches the live state, but it does change that snapshot for everyone reading it until the next `update`. Each view gets a buffer of its own holding just its bytes, so two views that shared a buffer in state don't share one in the snapshot, and own properties on them aren't carried over.
+- An object with a `toJSON` method is compared by what `toJSON` returns, the way `JSON.stringify` would write it. That's what makes a `URL` compare by its address. The flip side: a class whose `toJSON` leaves fields out hides changes to those fields from `'change'`.
 - Change detection writes out the bytes of every typed array, `ArrayBuffer` and `DataView` in state as hex, on every `update`. For a few kilobytes that's nothing. For megabytes it's a string twice that size each time. Wrap values like that with [`Immutable.from`](#values-that-dont-change).
 - If your runtime supports immutable `ArrayBuffer`s (`buffer.sliceToImmutable()`, a TC39 proposal that no browser or Node version turns on by default yet), a buffer like that, and any view over it, is shared between state and snapshots instead of copied. Nobody can write to it, so there's nothing to protect.
 - State is concrete: no bare functions, no bare promises. `createStore.from` covers both, and a function or promise nested on a property is still fine.
