@@ -29,7 +29,7 @@ const theme = localStorage.get<'dark' | 'light'>('theme')
 localStorage.removeItem('theme')
 ```
 
-`get<T>` returns `undefined` if the key is missing. The type parameter tells TypeScript what to expect. Strings are written as-is; everything else is JSON-encoded on write. Reads are JSON-parsed, falling back to the raw string, so a string that is itself valid JSON (`'0042'`, `'true'`, `'null'`) comes back as a number, boolean or `null` for now ([#560](https://github.com/rooted-org/rooted/issues/560)).
+`get<T>` returns `undefined` if the key is missing. The type parameter tells TypeScript what to expect. Strings round-trip as-is; everything else is JSON-encoded on write and JSON-parsed on read.
 
 `get` and `set` are paired with the lower-level `getItem` and `setItem` that work in raw strings, plus `keys()`, `key(index)`, `length`, and `clear()` from the native interface.
 
@@ -47,7 +47,7 @@ sessionStorage.removeItem('draft')
 
 ## `cookieStorage`
 
-Cookies are different from the other two. They have an expiry, a path, and a `SameSite` policy. The API has two `set` overloads: one for plain reads/writes, and one that takes a full cookie init object.
+Cookies are different from the other two. They have an expiry, a path, a `SameSite` policy, and a `Secure` flag. The API has two `set` overloads: one for plain reads/writes, and one that takes a full cookie init object.
 
 ```ts
 import { cookieStorage } from '@rooted/storage/web'
@@ -61,6 +61,7 @@ cookieStorage.set({
   value: { id: 7 },
   path: '/account',
   sameSite: 'lax',
+  secure: true,
 })
 
 const locale = cookieStorage.get<string>('locale')
@@ -70,7 +71,7 @@ cookieStorage.removeItem('session', { path: '/account' })
 
 A few things to know:
 
-- The init form takes the fields of the standard `CookieInit`: `domain`, `path`, `expires`, `sameSite` and `partitioned`. Fields outside that list aren't passed on. There's no `secure`: a cookie only gets the `Secure` flag with `sameSite: 'none'`, which needs it ([#560](https://github.com/rooted-org/rooted/issues/560)).
+- The init form accepts everything in the standard `CookieInit`: `domain`, `path`, `expires`, `sameSite`, `secure`, and any new field the browser adds.
 - `get<T>` parses JSON, just like `localStorage.get`. Strings come back as strings. Objects come back as their original shape.
 - Every cookie gets a `Path`, and it defaults to the app root. Leave it off and the cookie is readable everywhere in the app. Without one the browser would scope the cookie to the directory of the page that set it, so a cookie written on `/recipes/pancakes` would be invisible on `/`, which is rarely what anyone means.
 - The app root comes from Vite's `base`, so an app served from `/my-repo/` gets `Path=/my-repo` and doesn't share cookies with a different app on the same host. If `base` is a full CDN URL or a relative `./`, there is nothing to derive it from and the path falls back to `/`.
