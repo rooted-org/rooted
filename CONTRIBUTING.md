@@ -193,6 +193,18 @@ Plenty of tests have nothing to arrange, and a test that only checks ambient sta
 
 There is no enforced coverage threshold, but PRs that reduce meaningful coverage without justification will be asked to add tests.
 
+### Type checked docs examples
+
+A docs code block fenced as ` ```ts twoslash ` is compiled against the packages' sources when the docs build, and `pnpm docs:build` fails if it doesn't type check. CI runs it. On the site, every name in such a block shows its type on hover, like in an editor.
+
+Put `// ^?` under a name to show its type under the line, the way the [routing guide](./docs/guide/routing.md) does for route tokens. Setup a reader doesn't need to see, like a stand-in component, goes above a `// ---cut---` line, which hides everything before it.
+
+A few limits, so you don't lose an afternoon to them:
+
+- Each block compiles on its own, so it needs its own imports, above the cut if they'd only be noise.
+- Twoslash doesn't handle `.mts` file names in its virtual files (`// @filename:`). To show an import from a `_routes.mts` the way an app would write it, name the hidden virtual file `_routes.mts.ts`. TypeScript finds it for `import ... from './_routes.mts'`, and the name stays above `// ---cut---` where nobody sees it. See the child route example in `docs/guide/routing.md`.
+- A `// ^?` answer that's long runs past the right edge of the block. The block scrolls, but keep queries to names whose type fits.
+
 
 ## Commit messages
 

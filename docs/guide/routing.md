@@ -12,11 +12,15 @@ All three live in `@rooted/router`.
 
 `route` is a tagged-template function. The pattern goes in the template string. Typed parameters go in interpolations.
 
-```ts
+```ts twoslash
+import { component } from '@rooted/components'
+const Article = component<{ id: number }>({ name: 'article', onMount() {} })
+// ---cut---
 import { route, token } from '@rooted/router/routes'
 
 export const ArticleRoute = route`/articles/${token('id', Number)}/`({
   resolve: ({ create, tokens }) => create(Article, {
+    //                ^?
     id: tokens.id
   }),
 })
@@ -45,13 +49,18 @@ Built-ins: `String`, `Number`, `Boolean`, `BigInt`, `Date`. Pass any of them as 
 
 Pass an array instead of a constructor to only match the listed values. The matched value keeps its literal type.
 
-```ts
+```ts twoslash
+import { component } from '@rooted/components'
+import { route, token } from '@rooted/router/routes'
+const PlanPage = component<{ plan: 'free' | 'pro' | 'team' }>({ name: 'plan-page', onMount() {} })
+// ---cut---
 export const PlanRoute = route`/plans/${token('plan', ['free', 'pro', 'team'])}/`({
   resolve: ({ create, tokens }) => create(PlanPage, {
     plan: tokens.plan
+    //           ^?
   }),
 })
-// tokens.plan is 'free' | 'pro' | 'team'; /plans/enterprise/ does not match
+// /plans/enterprise/ does not match
 ```
 
 The array must hold values of one kind, all strings or all numbers. Because the possible values are known, routes whose only dynamic parts are constant tokens are unrolled to concrete paths at build time: each value gets its own prerendered page and sitemap entry. Routes that mix a constant token with a typed token or wildcard stay dynamic.
@@ -60,12 +69,16 @@ The array must hold values of one kind, all strings or all numbers. Because the 
 
 Use `wildcard()` as the last interpolation to match the rest of the path. Its key is `rest` by default.
 
-```ts
+```ts twoslash
+import { component } from '@rooted/components'
+const Archive = component<{ slug: string }>({ name: 'archive', onMount() {} })
+// ---cut---
 import { route, wildcard } from '@rooted/router/routes'
 
 export const ArchiveRoute = route`/archive/${wildcard()}/`({
   resolve: ({ create, tokens }) => create(Archive, {
     slug: tokens.rest
+    //           ^?
   }),
 })
 ```
@@ -76,13 +89,24 @@ Wildcards must come last, and you can have at most one per pattern.
 
 To compose a child URL onto a parent route, interpolate the parent route as the first value:
 
-```ts
+```ts twoslash
+// @filename: articles/_routes.mts.ts
+import { component } from '@rooted/components'
 import { route, token } from '@rooted/router/routes'
-
+const Article = component<{ id: number }>({ name: 'article', onMount() {} })
+export const ArticleRoute = route`/articles/${token('id', Number)}/`({
+  resolve: ({ create, tokens }) => create(Article, { id: tokens.id }),
+})
+// @filename: comments/_routes.ts
+import { component } from '@rooted/components'
+const Comments = component<{ articleId: number }>({ name: 'comments', onMount() {} })
+// ---cut---
+import { route } from '@rooted/router/routes'
 import { ArticleRoute } from '../articles/_routes.mts'
 
 export const CommentsRoute = route`/${ArticleRoute}/comments/`({
   resolve: ({ create, tokens }) => create(Comments, {
+    //                ^?
     articleId: tokens.id
   }),
 })
@@ -232,13 +256,23 @@ If `target` is set (other than `_self`), the click is not intercepted and the br
 
 To build a typed `href` from a route reference, use `href.for`:
 
-```ts
+```ts twoslash
+// @filename: articles/_routes.mts.ts
+import { component } from '@rooted/components'
+import { route, token } from '@rooted/router/routes'
+const Article = component<{ id: number }>({ name: 'article', onMount() {} })
+export const ArticleRoute = route`/articles/${token('id', Number)}/`({
+  resolve: ({ create, tokens }) => create(Article, { id: tokens.id }),
+})
+// @filename: articles/page.ts
+import { createComponent as create } from '@rooted/components/elements'
+// ---cut---
 import { href, Link } from '@rooted/router'
-
-import { ArticleRoute } from '../articles/_routes.mts'
+import { ArticleRoute } from './_routes.mts'
 
 create(Link, {
   href: href.for(ArticleRoute, { id: 42 }),
+  //             ^?
   children: 'Read article',
 })
 ```

@@ -23,6 +23,9 @@ overrides:
   "vitepress>vite": "^6.4.3"
   "source-map@0.8.0-beta.0": "0.7.4"
   "sourcemap-codec": "npm:@jridgewell/sourcemap-codec@^1.4.15"
+  # @shikijs/vitepress-twoslash 2.5.0 publishes its @shikijs/twoslash dependency as "", which installs the newest one
+  # and its own shiki. Keep it on the shiki 2 line that vitepress 1 uses. Drop this once the docs move to vitepress 2.
+  "@shikijs/vitepress-twoslash>@shikijs/twoslash": "2.5.0"
 
 packageExtensions:
   # semantic-release's plugins load the conventionalcommits preset by name and take

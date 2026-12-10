@@ -1,0 +1,53 @@
+/*
+ * `// ^?` answers in ```ts twoslash blocks render as a line under the code (queryRendering: 'line').
+ * That puts the answer's own <pre> inside the page's code block, where VitePress's code block padding
+ * would apply to it too. Hover popups are rendered outside the page and don't need this.
+ */
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-code pre,
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-code pre code {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+/* The upstream spacing leaves a blank line under each answer. */
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-container {
+  margin-bottom: 0.5em;
+}
+
+/*
+ * The queried token also opens its usual floating popup, pinned open, right under the answer line.
+ * The line already says the same thing, and only the popup's arrow peeks out from behind it.
+ */
+.v-popper__popper.v-popper--theme-twoslash-query {
+  display: none;
+}
+
+/*
+ * An answer line is there to show a type. The symbol's TSDoc is long, renders as loose paragraphs in a
+ * line this narrow, and spills over whatever comes next. Hovering the symbol still shows it.
+ */
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-docs,
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-docs-tags {
+  display: none;
+}
+
+/*
+ * A long answer would widen the code block and hide its end behind a horizontal scrollbar. Instead it
+ * wraps inside its box: `contain: inline-size` keeps the answer line from widening the block, and the
+ * flex layout lets the box shrink to the space left after the spaces that line it up under the caret.
+ */
+.vp-doc .twoslash .twoslash-query-line {
+  display: flex;
+  contain: inline-size;
+}
+
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-container {
+  min-width: 0;
+}
+
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-code,
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-code pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
