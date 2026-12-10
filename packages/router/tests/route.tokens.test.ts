@@ -53,6 +53,22 @@ describe('token()', () => {
 			expect(result[0]).toBe(true)
 			expect(result[1]).toBe(3.14)
 		})
+
+		test('negative number', () => {
+			// Act
+			const result = token('x', Number).match('-1.5')
+
+			// Assert
+			expect(result).toEqual([true, -1.5])
+		})
+
+		test.each(['0x10', '0b10000', '1.6e1', '016', '16.0', 'Infinity', '-Infinity', ''])('rejects %j, which is not how String() writes a finite number', (segment) => {
+			// Act
+			const result = token('x', Number).match(segment)[0]
+
+			// Assert
+			expect(result).toBe(false)
+		})
 	})
 
 	describe('Boolean', () => {
@@ -108,6 +124,32 @@ describe('token()', () => {
 		})
 	})
 
+	describe('BigInt', () => {
+		test('reads a whole number past Number.MAX_SAFE_INTEGER without rounding it', () => {
+			// Act
+			const result = token('id', BigInt).match('9007199254740993')
+
+			// Assert
+			expect(result).toEqual([true, 9_007_199_254_740_993n])
+		})
+
+		test('reads a negative number', () => {
+			// Act
+			const result = token('id', BigInt).match('-4')
+
+			// Assert
+			expect(result).toEqual([true, -4n])
+		})
+
+		test.each(['016', '1.0', '1n', '-0', '0x10', '1e3', 'abc', ''])('rejects %j, which is not how String() writes a bigint', (segment) => {
+			// Act
+			const result = token('id', BigInt).match(segment)[0]
+
+			// Assert
+			expect(result).toBe(false)
+		})
+	})
+
 	describe('Date', () => {
 		test('valid date string', () => {
 			// Act
@@ -121,6 +163,26 @@ describe('token()', () => {
 		test('invalid date', () => {
 			// Act
 			const result = token('d', Date).match('not-a-date')[0]
+
+			// Assert
+			expect(result).toBe(false)
+		})
+
+		test.each([
+			['2026-12-09T10:30:00.000Z', '2026-12-09T10:30:00.000Z'],
+			['2026-12-09T10:30Z', '2026-12-09T10:30:00.000Z'],
+			['2026-12-09T11:30:00+01:00', '2026-12-09T10:30:00.000Z'],
+		])('reads the timestamp %j', (segment, expected) => {
+			// Act
+			const result = token('d', Date).match(segment)
+
+			// Assert
+			expect((result[1] as Date).toISOString()).toBe(expected)
+		})
+
+		test.each(['1', '12', '2026', 'December 9, 2026', '2026-02-31', '2026-12-09T10:30', '2026-12-09 10:30Z'])('rejects %j, which is not an ISO date', (segment) => {
+			// Act
+			const result = token('d', Date).match(segment)[0]
 
 			// Assert
 			expect(result).toBe(false)

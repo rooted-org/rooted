@@ -45,6 +45,14 @@ async resolve({ create, tokens }) {
 
 Built-ins: `String`, `Number`, `Boolean`, `BigInt`, `Date`. Pass any of them as the second argument to `token()`.
 
+`Number`, `BigInt` and `Date` are strict about how the segment is written, so each value has one URL:
+
+- `Number` matches a finite number written the way `String()` writes it: `16`, `-1.5`. Not `016`, `16.0`, `0x10`, `1.6e1` or `Infinity`.
+- `BigInt` matches a whole number of any size, written the same way: `9007199254740993`, `-4`. Not `016`, `1.0` or `1n`. Use it for ids past `Number.MAX_SAFE_INTEGER`, which a `Number` token would round.
+- `Date` matches an ISO date, `2026-12-09`, or an ISO timestamp with a `Z` or an offset, `2026-12-09T10:30:00Z`. A timestamp without one would be read in the visitor's time zone, so it doesn't match. Neither does anything else `new Date()` happens to accept, like `12`, which only some browsers read as a date at all.
+
+If a page should take `Infinity` as well, give it a second route with a constant token for it: `` route`/limit/${token('limit', ['Infinity'])}/` `` next to the `Number` one, both resolving to the same component.
+
 Token values are percent-encoded when `href.for` builds a path and decoded before a token reads them, so `tokens.name` is `'José'` and not `'Jos%C3%A9'`. A `Date` is written as `2026-12-09` when it's midnight UTC and as a full `toISOString()` timestamp otherwise. That's UTC on purpose: a `Date` made from `'2026-12-09'` is midnight UTC, and the same date has to come back whatever time zone the visitor is in.
 
 ### Constant values

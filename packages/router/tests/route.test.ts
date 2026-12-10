@@ -1,4 +1,4 @@
-import { describe, test, expect, vi } from 'vitest'
+import { describe, test, expect, expectTypeOf, vi } from 'vitest'
 
 // Suppress dev warnings during tests
 vi.mock('../src/dev-helper.mts', () => ({ devHelper: {} }))
@@ -8,6 +8,40 @@ import { route } from '../src/route.mts'
 import { token, wildcard } from '../src/route.tokens.mts'
 
 describe('route() — pattern validation', () => {
+	test('the same token key twice → error route', async () => {
+		// Arrange
+		const r = route`/x/${token('id', Number)}/${token('id', String)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await r.match({ target: '/x/1/a/' })
+
+		// Assert
+		expect(match.success).toBe(false)
+	})
+
+	test('a token key the parent already has → error route', async () => {
+		// Arrange
+		const user = route`/users/${token('id', Number)}/`({ resolve: () => Promise.resolve(void 0) })
+		const post = route`/${user}/posts/${token('id', String)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await post.match({ target: '/users/1/posts/a/' })
+
+		// Assert
+		expect(match.success).toBe(false)
+	})
+
+	test('a parent that ends in a wildcard → error route', () => {
+		// Arrange
+		const documentation = route`/docs/${wildcard()}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const edit = route`/${documentation}/edit/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Assert
+		expect(edit[routeMetadata].hasErrors).toBe(true)
+	})
+
 	test('missing leading slash → error route that never matches', async () => {
 		// Arrange
 		const r = route`no-slash/`({ resolve: () => Promise.resolve(void 0) })
@@ -431,5 +465,30 @@ describe('route() — checkInclusive: false', () => {
 
 		// Assert
 		expect(match.success).toBe(false)
+	})
+})
+
+describe('route() — BigInt token', () => {
+	test('tokens hold the bigint', async () => {
+		// Arrange
+		const r = route`/orders/${token('id', BigInt)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await r.match({ target: '/orders/9007199254740993/' })
+
+		// Assert
+		expect(match.success && match.tokens.id).toBe(9_007_199_254_740_993n)
+	})
+
+	test('tokens are typed bigint', async () => {
+		// Arrange
+		const r = route`/orders/${token('id', BigInt)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await r.match({ target: '/orders/1/' })
+
+		// Assert
+		if (!match.success) throw new Error('expected a match')
+		expectTypeOf(match.tokens.id).toEqualTypeOf<bigint>()
 	})
 })
