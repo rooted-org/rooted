@@ -1,4 +1,4 @@
-import { jsonStringify, safeJsonParse } from '../../serializer.mts'
+import { safeJsonParse, serializeValue } from '../../serializer.mts'
 
 /**
  * Typed wrapper around the browser's `localStorage`. Adds typed `get<T>` / `set<T>` (JSON-encoded), a `keys()` helper,
@@ -30,12 +30,12 @@ export type LocalStorage = Pick<globalThis.Storage, 'length' | 'clear' | 'setIte
 	 */
 	key(index: number): string | undefined
 	/**
-	 * Read and JSON-parse a stored value. Strings come back as-is; everything else is parsed through a prototype-pollution-safe reviver.
+	 * Read and JSON-parse a stored value, through a prototype-pollution-safe reviver. A value that isn't JSON (one written with `setItem`, say) comes back as the raw string.
 	 * Returns `undefined` when the key is missing.
 	 */
 	get<T = unknown>(key: string): T | undefined
 	/**
-	 * Write a value. Strings pass through unchanged so values written by `setItem` round-trip; everything else is JSON-encoded.
+	 * Write a value so `get` reads back the same thing. Everything but a string is JSON-encoded. A string is written as-is, unless it would read back as JSON (`'0042'`, `'true'`), then it's quoted.
 	 */
 	set<T>(key: string, value: T): void
 	/** All keys currently stored. Empty array under SSR. */
@@ -95,8 +95,7 @@ function get<T = unknown>(key: string): T | undefined {
 }
 
 function set<T>(key: string, value: T): void {
-	const serialized = typeof value === 'string' ? value : jsonStringify(value)
-	setItem(key, serialized)
+	setItem(key, serializeValue(value))
 }
 
 function keys(): string[] {

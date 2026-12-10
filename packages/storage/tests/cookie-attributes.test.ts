@@ -5,7 +5,7 @@ import { buildCookieString, parseCookieHeader } from '../src/web/cookies/cookie-
 describe('buildCookieString', () => {
 	test('URL-encodes name and value', () => {
 		expect(buildCookieString({ name: 'a b', value: 'c=d; e' }))
-			.toBe('a%20b=c%3Dd%3B%20e')
+			.toBe('a%20b=c%3Dd%3B%20e; Secure')
 	})
 
 	test('includes Path, Domain, Expires, SameSite when provided', () => {
@@ -26,20 +26,13 @@ describe('buildCookieString', () => {
 		expect(result).toContain('SameSite=Lax')
 	})
 
-	test('SameSite=None auto-adds Secure', () => {
-		const result = buildCookieString({ name: 'x', value: '1', sameSite: 'none' })
-		expect(result).toContain('SameSite=None')
-		expect(result).toContain('Secure')
+	test.each(['none', 'lax', 'strict'] as const)('SameSite=%s is Secure', (sameSite) => {
+		const result = buildCookieString({ name: 'x', value: '1', sameSite })
+		expect(result).toMatch(/; Secure$/)
 	})
 
-	test('SameSite=Strict does not add Secure', () => {
-		const result = buildCookieString({ name: 'x', value: '1', sameSite: 'strict' })
-		expect(result).toContain('SameSite=Strict')
-		expect(result).not.toContain('Secure')
-	})
-
-	test('omits attributes when undefined', () => {
-		expect(buildCookieString({ name: 'x', value: '1' })).toBe('x=1')
+	test('omits attributes when undefined, apart from Secure', () => {
+		expect(buildCookieString({ name: 'x', value: '1' })).toBe('x=1; Secure')
 	})
 })
 

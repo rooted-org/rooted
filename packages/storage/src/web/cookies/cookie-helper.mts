@@ -20,14 +20,13 @@ const SAME_SITE_LABEL: Record<globalThis.CookieSameSite, string> = {
  * A few things happen on the way out:
  * - Name and value are URL-encoded.
  * - `expires` is converted from a `DOMHighResTimeStamp` to a UTC string.
- * - `SameSite=None` auto-adds `Secure`. The spec requires it, and
- *   browsers reject `SameSite=None` cookies without it.
+ * - Every cookie is `Secure`. Chrome and Firefox count `http://localhost` as secure, so local development works there, but Safari and any other plain `http` origin (a LAN address while testing on a phone, say) drop the cookie.
  * - `null` attribute values are treated as unset, per the CookieStore spec.
  *
  * @example
  * ```ts
  * buildCookieString({ name: 'token', value: 'abc', path: '/', sameSite: 'lax' })
- * // 'token=abc; Path=/; SameSite=Lax'
+ * // 'token=abc; Path=/; SameSite=Lax; Secure'
  * ```
  */
 export function buildCookieString(init: globalThis.CookieInit): string {
@@ -40,10 +39,8 @@ export function buildCookieString(init: globalThis.CookieInit): string {
 	if (domain != undefined) parts.push(`Domain=${domain}`)
 	if (path != undefined) parts.push(`Path=${path}`)
 	if (expires != undefined) parts.push(`Expires=${new Date(expires).toUTCString()}`)
-	if (sameSite != undefined) {
-		parts.push(`SameSite=${SAME_SITE_LABEL[sameSite]}`)
-		if (sameSite === 'none') parts.push('Secure')
-	}
+	if (sameSite != undefined) parts.push(`SameSite=${SAME_SITE_LABEL[sameSite]}`)
+	parts.push('Secure')
 	if (partitioned === true) parts.push('Partitioned')
 
 	return parts.join('; ')

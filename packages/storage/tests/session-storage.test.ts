@@ -177,3 +177,24 @@ describe('sessionStorage — singleton', () => {
 		expect(Object.isFrozen(sessionStorage)).toBe(true)
 	})
 })
+
+describe('sessionStorage — strings that look like JSON', () => {
+	test.each(['0042', 'true', 'null', '"quoted"', '[1]', '{"a":1}'])('get reads back %j as the same string', (value) => {
+		// Arrange
+		sessionStorage.set('value', value)
+
+		// Act
+		const result = sessionStorage.get<string>('value')
+
+		// Assert
+		expect(result).toBe(value)
+	})
+
+	test('a plain string is stored without quotes', () => {
+		// Act
+		sessionStorage.set('theme', 'dark')
+
+		// Assert
+		expect(sessionStorage.getItem('theme')).toBe('dark')
+	})
+})

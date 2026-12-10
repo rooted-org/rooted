@@ -1,4 +1,4 @@
-import { jsonStringify, safeJsonParse } from '../../serializer.mts'
+import { safeJsonParse, serializeValue } from '../../serializer.mts'
 
 import { buildCookieString, parseCookieHeader } from './cookie-helper.mts'
 import { resolveCookiePath } from './cookie-path.mts'
@@ -77,12 +77,12 @@ export type CookieStorage = {
 	 */
 	setItem(name: string, value: string): void
 	/**
-	 * Typed read. Strings come back as-is, everything else is parsed from JSON through a prototype-pollution-safe reviver.
+	 * Typed read, parsed from JSON through a prototype-pollution-safe reviver. A cookie that isn't JSON, like a plain one a server wrote, comes back as the raw string.
 	 * Returns `undefined` when the cookie is missing.
 	 */
 	get<T = unknown>(name: string): T | undefined
 	/**
-	 * Typed write. Strings pass through unchanged so server-set cookies round-trip, everything else is JSON-encoded.
+	 * Typed write. Everything but a string is JSON-encoded. A string is written as-is so a server reads it plain, unless it would read back as JSON (`'0042'`, `'true'`), then it's quoted.
 	 */
 	set<T>(name: string, value: T): void
 	/**
@@ -148,16 +148,11 @@ function get<T = unknown>(name: string): T | undefined {
 
 function set<T>(nameOrInit: string | CookieInit<T>, value?: T): void {
 	if (typeof nameOrInit === 'string') {
-		const serialized = typeof value === 'string' ? value : jsonStringify(value)
-		writeCookie({ name: nameOrInit, value: serialized })
+		writeCookie({ name: nameOrInit, value: serializeValue(value) })
 		return
 	}
 
-	const serialized = typeof nameOrInit.value === 'string'
-		? nameOrInit.value
-		: jsonStringify(nameOrInit.value)
-
-	writeCookie({ ...nameOrInit, value: serialized })
+	writeCookie({ ...nameOrInit, value: serializeValue(nameOrInit.value) })
 }
 
 function removeItem(name: string, options?: Pick<CookieInit, 'domain' | 'path'>): void {

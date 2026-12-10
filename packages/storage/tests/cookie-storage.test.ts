@@ -158,7 +158,7 @@ describe('cookieStorage — set with CookieInit', () => {
 
 		cookieStorage.set({ name: 'x', value: 'plain' })
 
-		expect(setter.mock.calls[0][0]).toBe('x=plain; Path=/')
+		expect(setter.mock.calls[0][0]).toBe('x=plain; Path=/; Secure')
 	})
 })
 
@@ -182,7 +182,7 @@ describe('cookieStorage — cookie path', () => {
 		cookieStorage.setItem('token', 'abc123')
 
 		// Assert
-		expect(setter.mock.calls[0][0]).toBe('token=abc123; Path=/my-repo')
+		expect(setter.mock.calls[0][0]).toBe('token=abc123; Path=/my-repo; Secure')
 	})
 
 	test('set writes the app root as the path', () => {
@@ -194,7 +194,7 @@ describe('cookieStorage — cookie path', () => {
 		cookieStorage.set('count', 42)
 
 		// Assert
-		expect(setter.mock.calls[0][0]).toBe('count=42; Path=/my-repo')
+		expect(setter.mock.calls[0][0]).toBe('count=42; Path=/my-repo; Secure')
 	})
 
 	test('a path in the CookieInit form is resolved against the app root', () => {
@@ -206,7 +206,7 @@ describe('cookieStorage — cookie path', () => {
 		cookieStorage.set({ name: 'session', value: 'abc', path: '/settings' })
 
 		// Assert
-		expect(setter.mock.calls[0][0]).toBe('session=abc; Path=/my-repo/settings')
+		expect(setter.mock.calls[0][0]).toBe('session=abc; Path=/my-repo/settings; Secure')
 	})
 
 	test('removeItem writes the same path a write would', () => {
@@ -298,5 +298,30 @@ describe('cookieStorage — SSR guard', () => {
 describe('cookieStorage — singleton', () => {
 	test('is frozen so methods cannot be replaced', () => {
 		expect(Object.isFrozen(cookieStorage)).toBe(true)
+	})
+})
+
+describe('cookieStorage — strings that look like JSON', () => {
+	test.each(['0042', 'true', 'null', '"quoted"'])('get reads back %j as the same string', (value) => {
+		// Arrange
+		cookieStorage.set('value', value)
+
+		// Act
+		const result = cookieStorage.get<string>('value')
+
+		// Assert
+		expect(result).toBe(value)
+	})
+
+	test('a plain string is written without quotes, so a server reads it as-is', () => {
+		// Arrange
+		const setter = vi.fn<(value: string) => void>()
+		Object.defineProperty(document, 'cookie', { configurable: true, get: () => '', set: setter })
+
+		// Act
+		cookieStorage.set('locale', 'nl-NL')
+
+		// Assert
+		expect(setter.mock.calls[0][0]).toBe('locale=nl-NL; Path=/; Secure')
 	})
 })
