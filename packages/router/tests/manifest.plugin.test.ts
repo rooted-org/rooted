@@ -37,6 +37,23 @@ describe('generateRouteManifest()', () => {
 		// Assert
 		expect(plugin.api?.routes).toEqual([{ pattern: '/first/' }, { pattern: '/second/' }])
 	})
+
+	test('drops a route file removed while the dev server runs', async () => {
+		// Arrange
+		await writeRouteFile('first/_routes.mts', 'export const FirstRoute = { pattern: \'/first/\' }')
+		const removed = await writeRouteFile('second/_routes.mts', 'export const SecondRoute = { pattern: \'/second/\' }')
+		const plugin = generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' })
+		const server = fakeServer()
+		await start(plugin, server)
+		await rm(removed)
+
+		// Act
+		server.watcher.emit('unlink', removed)
+		await vi.waitFor(() => expect(server.hot.send).toHaveBeenCalled())
+
+		// Assert
+		expect(plugin.api?.routes).toEqual([{ pattern: '/first/' }])
+	})
 })
 
 async function writeRouteFile(relativePath: string, source: string) {

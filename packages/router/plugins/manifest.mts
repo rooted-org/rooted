@@ -101,9 +101,12 @@ export function generateRouteManifest(options: Options): Plugin<RouteManifestApi
 	let config: ResolvedConfig
 	const api: RouteManifestApi = { routes: [], routeManifestPath: options.routeManifestPath, routeSourceFiles: new Map() }
 
+	// What the last run found, so a removed file can still be recognised once the glob no longer matches it
+	let files: string[] = []
+
 	async function generate() {
 		const unsortedFiles = await glob(options.glob, { cwd: config.root, absolute: false })
-		const files = unsortedFiles.toSorted()
+		files = unsortedFiles.toSorted()
 		const rootPath = path.resolve(config.root, options.routeManifestPath)
 		const rootDirectory = path.dirname(rootPath)
 
@@ -220,7 +223,8 @@ export function generateRouteManifest(options: Options): Plugin<RouteManifestApi
 			const onAddOrUnlink = async (filePath: string) => {
 				const relativePath = path.relative(config.root, filePath).split('\\').join('/')
 				const matched = await glob(options.glob, { cwd: config.root })
-				if (!matched.includes(relativePath) && !filePath.endsWith('/_gate.mts')) return
+				const isRouteFile = matched.includes(relativePath) || files.includes(relativePath)
+				if (!isRouteFile && !filePath.endsWith('/_gate.mts')) return
 				await generate()
 				const rootPath = path.resolve(config.root, options.routeManifestPath)
 				const module_ = server.moduleGraph.getModuleById(rootPath)
