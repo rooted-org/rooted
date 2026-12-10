@@ -177,3 +177,24 @@ describe('localStorage — singleton', () => {
 		expect(Object.isFrozen(localStorage)).toBe(true)
 	})
 })
+
+describe('localStorage — strings that look like JSON', () => {
+	test.each(['0042', 'true', 'null', '"quoted"', '[1]', '{"a":1}'])('get reads back %j as the same string', (value) => {
+		// Arrange
+		localStorage.set('value', value)
+
+		// Act
+		const result = localStorage.get<string>('value')
+
+		// Assert
+		expect(result).toBe(value)
+	})
+
+	test('a plain string is stored without quotes', () => {
+		// Act
+		localStorage.set('theme', 'dark')
+
+		// Assert
+		expect(localStorage.getItem('theme')).toBe('dark')
+	})
+})

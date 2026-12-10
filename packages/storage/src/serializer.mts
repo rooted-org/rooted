@@ -52,3 +52,13 @@ export function safeJsonParse<T>(raw: string): T | undefined {
 export function jsonStringify(value: unknown): string {
 	return JSON.stringify(value)
 }
+
+/**
+ * Turn a value into the string that `get` reads back as that same value.
+ *
+ * Non-strings are JSON-encoded. A string is written as-is, so a cookie a server reads stays plain, unless `get` would parse it as JSON: `'0042'`, `'true'` or `'null'` get quoted, otherwise they'd come back as a number, a boolean or `null`.
+ */
+export function serializeValue(value: unknown): string {
+	if (typeof value !== 'string') return jsonStringify(value)
+	return safeJsonParse(value) === undefined ? value : jsonStringify(value)
+}

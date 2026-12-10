@@ -29,7 +29,7 @@ const theme = localStorage.get<'dark' | 'light'>('theme')
 localStorage.removeItem('theme')
 ```
 
-`get<T>` returns `undefined` if the key is missing. The type parameter tells TypeScript what to expect. Strings round-trip as-is; everything else is JSON-encoded on write and JSON-parsed on read.
+`get<T>` returns `undefined` if the key is missing. The type parameter tells TypeScript what to expect. Whatever you `set` is what `get` gives back. Everything but a string is JSON-encoded. A string is stored as-is, unless it would read back as JSON (`'0042'`, `'true'`, `'null'`), then it's stored quoted. A stored value that isn't JSON at all, like one written with `setItem`, comes back as the raw string.
 
 `get` and `set` are paired with the lower-level `getItem` and `setItem` that work in raw strings, plus `keys()`, `key(index)`, `length`, and `clear()` from the native interface.
 
@@ -47,7 +47,7 @@ sessionStorage.removeItem('draft')
 
 ## `cookieStorage`
 
-Cookies are different from the other two. They have an expiry, a path, a `SameSite` policy, and a `Secure` flag. The API has two `set` overloads: one for plain reads/writes, and one that takes a full cookie init object.
+Cookies are different from the other two. They have an expiry, a path, and a `SameSite` policy. The API has two `set` overloads: one for plain reads/writes, and one that takes a full cookie init object.
 
 ```ts
 import { cookieStorage } from '@rooted/storage/web'
@@ -61,7 +61,6 @@ cookieStorage.set({
   value: { id: 7 },
   path: '/account',
   sameSite: 'lax',
-  secure: true,
 })
 
 const locale = cookieStorage.get<string>('locale')
@@ -71,8 +70,9 @@ cookieStorage.removeItem('session', { path: '/account' })
 
 A few things to know:
 
-- The init form accepts everything in the standard `CookieInit`: `domain`, `path`, `expires`, `sameSite`, `secure`, and any new field the browser adds.
-- `get<T>` parses JSON, just like `localStorage.get`. Strings come back as strings. Objects come back as their original shape.
+- The init form takes the fields of the standard `CookieInit`: `domain`, `path`, `expires`, `sameSite` and `partitioned`.
+- Every cookie is `Secure`, there's no way to turn it off. Chrome and Firefox treat `http://localhost` as secure, so the dev server is fine there. Safari ([WebKit bug 231035](https://bugs.webkit.org/show_bug.cgi?id=231035)), and any other plain `http` address (testing on a phone over your LAN IP, say), drops the cookie. Use `vite --host` with HTTPS for that, or test in Chrome.
+- `get<T>` parses JSON, just like `localStorage.get`. Strings come back as strings. Objects come back as their original shape. A plain string is written without quotes, so a server reading the cookie gets `nl-NL` and not `"nl-NL"`.
 - Every cookie gets a `Path`, and it defaults to the app root. Leave it off and the cookie is readable everywhere in the app. Without one the browser would scope the cookie to the directory of the page that set it, so a cookie written on `/recipes/pancakes` would be invisible on `/`, which is rarely what anyone means.
 - The app root comes from Vite's `base`, so an app served from `/my-repo/` gets `Path=/my-repo` and doesn't share cookies with a different app on the same host. If `base` is a full CDN URL or a relative `./`, there is nothing to derive it from and the path falls back to `/`.
 - A `path` you pass yourself is read relative to the app too, the same way `href.path` in `@rooted/router` reads one. In an app served from `/my-repo/`, `path: '/settings'`, `path: 'settings'` and `path: '/my-repo/settings'` all end up as `/my-repo/settings`. There is no way to write a cookie outside the app base through this API: a path pointing outside it (`https://...`, or anything with a `..` segment) throws in development and falls back to the app root in production.
