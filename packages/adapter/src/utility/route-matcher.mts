@@ -1,3 +1,5 @@
+import { matchPatternSegments } from './route-pattern.mts'
+
 /** Adds the trailing slash that every route path is written with. */
 export function withTrailingSlash(value: string): string {
 	return value.endsWith('/') ? value : `${value}/`
@@ -10,7 +12,7 @@ export function looksLikeFile(pathname: string): boolean {
 
 /**
  * Tells app routes apart from everything else, with the same semantics as the router in the generated `server.mjs`:
- * a `:param` matches exactly one non-empty segment, and the rest of the path is compared as written.
+ * a `:param` matches exactly one non-empty segment, a `*wildcard` one or more, and the rest of the path is compared as written.
  *
  * Keep it that way. The point of this matcher is that `vite dev` and the built server agree on what counts as a route,
  * so a broken link fails in both.
@@ -20,6 +22,7 @@ export function looksLikeFile(pathname: string): boolean {
  * const matches = createRouteMatcher(resolveAdapterRoutes(manifestApi, options.routes))
  * matches('/recipe/42/')       // true
  * matches('/recipe/42/extra/') // false, :id is one segment
+ * matches('/tags/a/b/')        // true for a /tags/*rest/ pattern
  * ```
  */
 export function createRouteMatcher(
@@ -31,9 +34,6 @@ export function createRouteMatcher(
 	return (pathname: string) => {
 		if (staticPaths.has(pathname)) return true
 		const parts = pathname.split('/')
-		return dynamicPatterns.some(pattern =>
-			pattern.length === parts.length
-			&& pattern.every((segment, index) => segment.startsWith(':') ? parts[index] !== '' : segment === parts[index]),
-		)
+		return dynamicPatterns.some(pattern => matchPatternSegments(pattern, parts))
 	}
 }

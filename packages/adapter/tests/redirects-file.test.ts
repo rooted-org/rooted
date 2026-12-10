@@ -51,4 +51,12 @@ describe('buildRedirectsFile()', () => {
 		// Assert
 		expect(contents).toBe('/recipe/:pa  /error.html  200\n')
 	})
+
+	test('turns a wildcard into a splat at the end of the rule', () => {
+		// Act
+		const contents = buildRedirectsFile(['/docs/:version/*path/'], '404.html')
+
+		// Assert
+		expect(contents).toBe('/docs/:pa/*  /404.html  200\n')
+	})
 })

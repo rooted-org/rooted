@@ -53,7 +53,7 @@ export function vercelStaticAdapter(options?: VercelStaticAdapterOptions): Plugi
 		async setup({ config, resolvedRoutes }) {
 			const dynamicRewrites: VercelRewrite[] = resolvedRoutes.dynamicPatterns
 				.map(p => ({
-					source: p.endsWith('/') ? p.slice(0, -1) : p,
+					source: toVercelSource(p),
 					destination: '/404.html',
 				}))
 
@@ -70,3 +70,9 @@ export function vercelStaticAdapter(options?: VercelStaticAdapterOptions): Plugi
 
 type VercelRewrite = { source: string; destination: string }
 type VercelConfig = { rewrites: VercelRewrite[] }
+
+// Vercel reads path-to-regexp: `:param` as is, and a `*wildcard` becomes `:wildcard+`, one or more segments.
+function toVercelSource(pattern: string): string {
+	const source = pattern.replace(/\*([\w]+)/g, ':$1+')
+	return source.endsWith('/') ? source.slice(0, -1) : source
+}

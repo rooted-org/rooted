@@ -1,3 +1,5 @@
+import { isDynamicPattern } from './route-pattern.mts'
+
 import type { AdapterRoutes, ResolvedAdapterRoutes } from '../adapter.mts'
 import type { RouteManifestApi } from '@rooted/router/manifest'
 import type { RouteParameter } from '@rooted/router/routes'
@@ -10,11 +12,11 @@ export function resolveAdapterRoutes(
 	return {
 		staticPaths: [...new Set([
 			...collectStaticRoutePaths(manifestApi),
-			...manualRoutes.filter(route => !route.includes(':')),
+			...manualRoutes.filter(route => !isDynamicPattern(route)),
 		])],
 		dynamicPatterns: [...new Set([
 			...collectDynamicRoutePatterns(manifestApi),
-			...manualRoutes.filter(route => route.includes(':')),
+			...manualRoutes.filter(route => isDynamicPattern(route)),
 		])],
 	}
 }
@@ -47,25 +49,29 @@ function collectDynamicRoutePatterns(manifestApi: RouteManifestApi | undefined):
 	return patterns
 }
 
-// Builds the URL patterns for a route's parts, using :key for parameters.
-// Wildcard tokens also use :key -- the catch-all handler covers segments they miss.
+// Builds the URL patterns for a route's parts, using :key for parameters and *key for a wildcard.
+// A wildcard is always a route's last interpolation, which is what `hasWildcard` says it found.
 // Constant-values tokens are spelled out, one pattern per value, so a value that isn't listed doesn't match.
 // That's what the router does too: `/de-DE/plants/1/` is a 404 when only en-GB and nl-NL are configured.
 function buildRoutePatterns(route: RouteManifestApi['routes'][number]): string[] {
+	const { routeParts, hasWildcard } = route.getMetadata()
+	const wildcard = hasWildcard ? routeParts.findLast(part => typeof part !== 'string') : undefined
+
 	let patterns = ['']
-	for (const part of route.getMetadata().routeParts) {
-		const segments = patternSegments(part)
+	for (const part of routeParts) {
+		const segments = patternSegments(part, part === wildcard)
 		patterns = patterns.flatMap(pattern => segments.map(segment => pattern + segment))
 	}
 	return patterns
 }
 
-function patternSegments(part: string | RouteParameter): string[] {
+function patternSegments(part: string | RouteParameter, isWildcard: boolean): string[] {
 	if (typeof part === 'string') return [part]
 	if (Object.hasOwn(part, 'getMetadata')) return buildRoutePatterns(part as RouteManifestApi['routes'][number])
 
 	// Parameter token -- always has a `key`. Only a constant-values token has an array as its type.
 	const { key, type } = part as { key: string, type: unknown }
+	if (isWildcard) return [`*${key}`]
 	if (Array.isArray(type)) return type.map(String)
 	return [`:${key}`]
 }

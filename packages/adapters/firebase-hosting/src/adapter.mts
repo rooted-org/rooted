@@ -87,7 +87,7 @@ type FirebaseConfig = {
 	}
 }
 
-// Converts :param tokens to Firebase glob wildcard (*) segments.
+// Converts :param tokens to Firebase glob segments: `*` for one segment, `**` for a wildcard's one or more.
 function toWildcard(pattern: string): string {
-	return pattern.replace(/:[\w]+/g, '*')
+	return pattern.replace(/\*[\w]+/g, '**').replace(/:[\w]+/g, '*')
 }

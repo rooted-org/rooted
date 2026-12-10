@@ -23,11 +23,16 @@ app.addHook('onRequest', (request, reply, done) => {
 // Serves all pre-rendered HTML files and static assets automatically
 await app.register(fastifyStatic, { root: __dirname, prefix: base })
 
-// Parameterized routes: Fastify matches the pattern, SPA router handles content
+// Parameterized routes: Fastify matches the pattern, SPA router handles content.
+// Fastify only takes an unnamed * at the very end, so a *wildcard is cut there,
+// and isRoute turns away what * lets through that the route doesn't (the bare /tags/).
 for (const route of dynamicRoutes) {
-  app.get(prefix + route, (_req, reply) =>
-    reply.code(200).type('text/html').send(fallbackHtml)
-  )
+  const wildcard = route.search(/\\/\\*/)
+  const path = wildcard === -1 ? route : route.slice(0, wildcard) + '/*'
+  app.get(prefix + path, (request, reply) => {
+    if (!isRoute(request.url.split('?')[0].slice(prefix.length))) return reply.callNotFound()
+    return reply.code(200).type('text/html').send(fallbackHtml)
+  })
 }
 
 // Anything else is a real 404. Navigations still get the SPA shell so the
