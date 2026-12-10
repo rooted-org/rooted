@@ -66,7 +66,16 @@ onMount({ append, element }) {
 }
 ```
 
-The props object is typed against the DOM interface for the tag, so `tabIndex`, `className`, and friends are auto-completed and typo-proof.
+The props object is typed against the DOM interface for the tag, so `tabIndex`, `htmlFor`, and friends are auto-completed, and a key the element doesn't have is a type error. The one exception is `data-*` attributes, which you write as quoted keys:
+
+```ts
+element('li', {
+  'data-id': expense.id,
+  textContent: expense.description,
+})
+```
+
+`dataset` isn't accepted, it's read-only on the element.
 
 For the difference between `element` and writing your own custom element from scratch, see [advanced/elements](../advanced/elements.md).
 

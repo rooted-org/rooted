@@ -37,6 +37,11 @@ describe('element creation', () => {
 		expect(input.placeholder).toBe('')
 	})
 
+	test('writes data-* keys as attributes', () => {
+		const li = element('li', { 'data-id': 42, 'data-paid': true })
+		expect(li.dataset).toEqual({ id: '42', paid: 'true' })
+	})
+
 	test('returns element of the correct type', () => {
 		const button = element('button')
 		expect(button).toBeInstanceOf(HTMLButtonElement)

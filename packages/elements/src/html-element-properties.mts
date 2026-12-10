@@ -17,8 +17,8 @@ type SanitizedHtmlProperties<TElement extends HTMLElement> = Omit<
 type HtmlElementPropertiesMapped<TElement extends HTMLElement>
 	= Partial<SanitizedHtmlProperties<TElement>>
 	& {
-		// allows non-DOM attributes (data-*, aria-*, custom attributes like og property) as string/number fallbacks
-		[key: string]: unknown
+		// data-* attributes are the only keys that aren't DOM properties. Anything else unknown is a type error, so a typo doesn't compile (#550).
+		[key: `data-${string}`]: string | number | boolean
 		children?: ElementChildren
 		classes?: CssClasses
 		style?: InlineStyle
@@ -31,7 +31,12 @@ type HtmlElementPropertiesMapped<TElement extends HTMLElement>
  * Returned as the second argument to `element(tag, props)` for HTML tags.
  *
  * Includes the writable DOM properties of the element, plus rooted's own `classes`, `style`, `aria`, `on`,
- * and `children` shorthands. Unknown keys (`data-*`, custom attributes) fall through as strings.
+ * and `children` shorthands. `data-*` keys are written as attributes. Any other key that isn't one of these is a type error.
+ *
+ * @example
+ * ```ts
+ * element('li', { 'data-id': 42, textContent: 'Hotel' }) // <li data-id="42">Hotel</li>
+ * ```
  */
 export type HtmlElementProperties<KElement extends keyof HTMLElementTagNameMap>
 	= HtmlElementPropertiesMapped<HTMLElementTagNameMap[KElement]>

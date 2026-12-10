@@ -70,8 +70,9 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 	 * - `children`: a single `Node` or an array; appended in order. `undefined`
 	 *   and `null` entries are skipped, same as `classes`.
 	 * - Other props are set as DOM properties (so `htmlFor` not `for`,
-	 *   `readOnly` not `readonly`). On SVG, anything that isn't a writable
-	 *   DOM property falls back to `setAttribute`.
+	 *   `readOnly` not `readonly`). On HTML, `data-*` keys are written as
+	 *   attributes and any other unknown key is a type error. On SVG, anything
+	 *   that isn't a writable DOM property falls back to `setAttribute`.
 	 *
 	 * @example
 	 * ```ts
