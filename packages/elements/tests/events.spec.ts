@@ -8,7 +8,9 @@ import { describe, expect, test, vi } from 'vitest'
 import { createElementFactory } from '../src/element-factory.mts'
 
 // document.createElement's second parameter is options, not a namespace, so it can't be passed to the factory as it is
-const createElement = (tag: string, ns?: string) => ns ? document.createElementNS(ns, tag) : document.createElement(tag)
+const createElement = (tag: string, namespace?: string) => namespace
+	? document.createElementNS(namespace, tag)
+	: document.createElement(tag)
 
 describe('on: {} prop — basic usage', () => {
 	test('handler fires when element dispatches the event', () => {
