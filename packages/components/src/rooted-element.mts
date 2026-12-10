@@ -11,9 +11,8 @@ export type RootedElementConstructor = CustomElementConstructor & {
 const validTagName = /^[a-z][a-z0-9\\-]*$/
 
 /**
- * Abstract base for low-level custom elements. Reach for this when you want a specific tag name, attribute observation,
- * or shadow DOM. For most components,
- * use {@link Component} instead.
+ * The custom-element base the component runtime is built on. `GenericComponent`, the host every {@link Component} gets, extends it.
+ * It's internal: `@rooted/components/elements` exports it as a type only, so you can name it, not extend it. Write a {@link Component} instead.
  *
  * `RootedElement` wraps the standard custom-element lifecycle to:
  *
@@ -26,17 +25,13 @@ const validTagName = /^[a-z][a-z0-9\\-]*$/
  *
  * @example
  * ```ts
- * import { RootedElement } from '@rooted/components/elements'
+ * import { RootedElement } from './rooted-element.mts'
  *
  * export class MyCounter extends RootedElement {
  *   static tagName = 'my-counter'
  *
  *   protected onMount() {
  *     this.textContent = 'mounted'
- *   }
- *
- *   protected onUnmount() {
- *     this.textContent = ''
  *   }
  * }
  *
