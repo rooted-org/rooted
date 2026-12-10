@@ -184,6 +184,37 @@ importers:
         specifier: ^8.4.1
         version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
 
+  examples/shelf:
+    dependencies:
+      '@rooted/components':
+        specifier: workspace:^
+        version: link:../../packages/components
+      '@rooted/router':
+        specifier: workspace:^
+        version: link:../../packages/router
+      '@rooted/storage':
+        specifier: workspace:^
+        version: link:../../packages/storage
+      '@rooted/store':
+        specifier: workspace:^
+        version: link:../../packages/store
+    devDependencies:
+      '@rooted-adapters/github-pages':
+        specifier: workspace:^
+        version: link:../../packages/adapters/github-pages
+      '@rooted/application':
+        specifier: workspace:^
+        version: link:../../packages/application
+      '@rooted/seo':
+        specifier: workspace:^
+        version: link:../../packages/seo
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
+
   packages/adapter:
     dependencies:
       '@rooted/prerender':
