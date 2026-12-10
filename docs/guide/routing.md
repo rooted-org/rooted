@@ -265,6 +265,7 @@ import { href, Link } from '@rooted/router'
 // ArticleRoute comes from '../articles/_routes.mts'
 create(Link, {
   href: href.for(ArticleRoute, { id: 42 }),
+  //         ^?
   children: 'Read article',
 })
 ```

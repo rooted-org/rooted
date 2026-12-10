@@ -22,3 +22,12 @@
 .v-popper__popper.v-popper--theme-twoslash-query {
   display: none;
 }
+
+/*
+ * An answer line is there to show a type. The symbol's TSDoc is long, renders as loose paragraphs in a
+ * line this narrow, and spills over whatever comes next. Hovering the symbol still shows it.
+ */
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-docs,
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-docs-tags {
+  display: none;
+}
