@@ -43,7 +43,7 @@ async resolve({ create, tokens }) {
 
 `token('id', Number)` parses the segment as a number. The token type flows through to `tokens.id` (which is typed `number`).
 
-Built-ins: `String`, `Number`, `Boolean`, `Date`. Pass any of them as the second argument to `token()`.
+Built-ins: `String`, `Number`, `Boolean`, `BigInt`, `Date`. Pass any of them as the second argument to `token()`.
 
 Token values are percent-encoded when `href.for` builds a path and decoded before a token reads them, so `tokens.name` is `'José'` and not `'Jos%C3%A9'`. A `Date` is written as `2026-12-09` when it's midnight UTC and as a full `toISOString()` timestamp otherwise. That's UTC on purpose: a `Date` made from `'2026-12-09'` is midnight UTC, and the same date has to come back whatever time zone the visitor is in.
 
