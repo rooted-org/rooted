@@ -5,17 +5,6 @@ import { appendSourceLocation, isDevelopment } from '@rooted/util/dev'
 
 import { ComponentConstructor, definedAt } from '../../components/src/component.mts'
 
-function validateComponentName(name: string): void {
-	try {
-		document.createElement('div').setAttribute('component-name', name)
-	}
-	catch (innerError) {
-		throw new Error(`Invalid component name '${name}'.`, {
-			cause: innerError,
-		})
-	}
-}
-
 function componentNameChecker() {
 	const names = new Map<string, string[]>()
 	// Clear names on vite reload, this is to prevent the reload causing duplicate component name warnings.
@@ -26,8 +15,6 @@ function componentNameChecker() {
 	}
 
 	return function checkName(component: ComponentConstructor) {
-		validateComponentName(component.name)
-
 		const registeredForName = names.get(component.name) ?? []
 		if (registeredForName.length > 0) {
 			console.warn(`[@rooted/components] Duplicate component name detected: "${component.name}"`)

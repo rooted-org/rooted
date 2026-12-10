@@ -10,6 +10,7 @@ import { isInPreRenderedRoot } from '../pre-rendered-root.mts'
 import { RootedElement } from '../rooted-element.mts'
 
 import { applyContentStyleFallback, applyScope } from './styles.mts'
+import { textChild } from './text-child.mts'
 
 type ComponentData<T> = {
 	component: Readonly<ComponentConstructor>
@@ -138,7 +139,8 @@ export class GenericComponent extends RootedElement {
 					: nodeOrString
 			})
 
-			if ((nodes.length > 0 || base.children.length > 0))
+			// childNodes, not children: a host that only holds text has no element children.
+			if ((nodes.length > 0 || base.childNodes.length > 0))
 				base.replaceChildren(...realNodes)
 
 			return nodes.length === 1
@@ -150,15 +152,14 @@ export class GenericComponent extends RootedElement {
 		function remove<T extends Node | string | GenericComponent>(...node: T[]): T[]
 		function remove(...nodes: (Node | string | GenericComponent)[]): Node[]
 		function remove(...nodes: (Node | string | GenericComponent)[]): Node[] | Node {
+			// A string removes the first text child with that content, so each one is looked up after the ones before it are gone.
 			const realNodes = nodes.map((nodeOrString) => {
-				return typeof nodeOrString === 'string'
-					? document.createTextNode(nodeOrString)
+				const node = typeof nodeOrString === 'string'
+					? textChild(base, nodeOrString)
 					: nodeOrString
-			})
-
-			for (const node of realNodes)
 				// eslint-disable-next-line unicorn/prefer-dom-node-remove -- remove does not exist on type Node
-				base.removeChild(node)
+				return base.removeChild(node)
+			})
 
 			return nodes.length === 1
 				? realNodes[0]
