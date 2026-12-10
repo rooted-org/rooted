@@ -62,5 +62,10 @@ export function match<TValue>(
 ): TValue | undefined {
 	// Array.isArray doesn't narrow a ReadonlyArray out of the union, so both branches need a cast.
 	if (Array.isArray(options)) return (options as ReadonlyArray<TValue>)[key as number]
-	return (options as Readonly<Record<MatchKey, TValue>>)[key]
+	// Read only the record's own keys: a key like 'constructor' or 'toString'
+	// exists on Object.prototype, and a bare lookup would hand back the
+	// inherited member instead of undefined.
+	return Object.hasOwn(options, key)
+		? (options as Readonly<Record<MatchKey, TValue>>)[key]
+		: undefined
 }

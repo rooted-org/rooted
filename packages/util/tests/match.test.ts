@@ -53,6 +53,42 @@ describe('match', () => {
 		expect(result).toBeUndefined()
 	})
 
+	test('returns undefined for a key that only exists on Object.prototype', () => {
+		// Arrange
+		// 'constructor', 'toString' and friends are inherited, not own keys
+		const key: string = 'constructor'
+		const options: Record<string, unknown> = { name: 'By name' }
+
+		// Act
+		const result = match(key, options)
+
+		// Assert
+		expect(result).toBeUndefined()
+	})
+
+	test('returns undefined for __proto__ when the record has no own key', () => {
+		// Arrange
+		const key: string = '__proto__'
+		const options: Record<string, unknown> = { name: 'By name' }
+
+		// Act
+		const result = match(key, options)
+
+		// Assert
+		expect(result).toBeUndefined()
+	})
+
+	test('returns an own property even when it shadows a prototype member', () => {
+		// Act
+		const result = match('constructor' as 'constructor' | 'name', {
+			constructor: 'Overridden',
+			name: 'By name',
+		})
+
+		// Assert
+		expect(result).toBe('Overridden')
+	})
+
 	test('reads an array by index', () => {
 		// Act
 		const result = match(1, ['first', 'second', 'third'])
