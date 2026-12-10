@@ -197,3 +197,16 @@ describe('href namespace', () => {
 		expect(href.for).toBe(forAny)
 	})
 })
+
+describe('href.for() with a BigInt token', () => {
+	test('writes the bigint in full', () => {
+		// Arrange
+		const orderRoute = route`/orders/${token('id', BigInt)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const result = forAny(orderRoute, { id: 9_007_199_254_740_993n })
+
+		// Assert
+		expect(result.href).toBe('/orders/9007199254740993/')
+	})
+})

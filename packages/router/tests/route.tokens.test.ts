@@ -124,6 +124,32 @@ describe('token()', () => {
 		})
 	})
 
+	describe('BigInt', () => {
+		test('reads a whole number past Number.MAX_SAFE_INTEGER without rounding it', () => {
+			// Act
+			const result = token('id', BigInt).match('9007199254740993')
+
+			// Assert
+			expect(result).toEqual([true, 9_007_199_254_740_993n])
+		})
+
+		test('reads a negative number', () => {
+			// Act
+			const result = token('id', BigInt).match('-4')
+
+			// Assert
+			expect(result).toEqual([true, -4n])
+		})
+
+		test.each(['016', '1.0', '1n', '-0', '0x10', '1e3', 'abc', ''])('rejects %j, which is not how String() writes a bigint', (segment) => {
+			// Act
+			const result = token('id', BigInt).match(segment)[0]
+
+			// Assert
+			expect(result).toBe(false)
+		})
+	})
+
 	describe('Date', () => {
 		test('valid date string', () => {
 			// Act

@@ -1,4 +1,4 @@
-import { describe, test, expect, vi } from 'vitest'
+import { describe, test, expect, expectTypeOf, vi } from 'vitest'
 
 // Suppress dev warnings during tests
 vi.mock('../src/dev-helper.mts', () => ({ devHelper: {} }))
@@ -465,5 +465,30 @@ describe('route() — checkInclusive: false', () => {
 
 		// Assert
 		expect(match.success).toBe(false)
+	})
+})
+
+describe('route() — BigInt token', () => {
+	test('tokens hold the bigint', async () => {
+		// Arrange
+		const r = route`/orders/${token('id', BigInt)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await r.match({ target: '/orders/9007199254740993/' })
+
+		// Assert
+		expect(match.success && match.tokens.id).toBe(9_007_199_254_740_993n)
+	})
+
+	test('tokens are typed bigint', async () => {
+		// Arrange
+		const r = route`/orders/${token('id', BigInt)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await r.match({ target: '/orders/1/' })
+
+		// Assert
+		if (!match.success) throw new Error('expected a match')
+		expectTypeOf(match.tokens.id).toEqualTypeOf<bigint>()
 	})
 })

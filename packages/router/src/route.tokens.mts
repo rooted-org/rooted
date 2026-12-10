@@ -9,6 +9,7 @@ import type { AnyRoute } from './route.mts'
 /** The constructor types accepted as the `type` argument to {@link token}. */
 export type ParameterType
 	= NumberConstructor
+	| BigIntConstructor
 	| StringConstructor
 	| BooleanConstructor
 	| DateConstructor
@@ -28,6 +29,7 @@ export type Constant<V extends string | number = string | number> = readonly V[]
 
 export type ParameterTokenType
 	= Number
+	| BigInt
 	| String
 	| Boolean
 	| Date
@@ -37,6 +39,7 @@ export type ParameterTokenType
 
 type ParameterToTokenType<V extends ParameterType>
 	= V extends NumberConstructor ? number
+	: V extends BigIntConstructor ? bigint
 	: V extends StringConstructor ? string
 	: V extends BooleanConstructor ? boolean
 	: V extends DateConstructor ? Date
@@ -50,6 +53,7 @@ type ParameterToTokenType<V extends ParameterType>
 export type ParameterToValueType<V extends ParameterTokenType>
 	= V extends Constant<infer U> ? U
 	: V extends Number ? number
+	: V extends BigInt ? bigint
 	: V extends String ? string
 	: V extends Boolean ? boolean
 	: V extends Date ? Date
@@ -81,6 +85,7 @@ export type RouteParameter = Parameter | AnyRoute
  * the route is treated as a non-match.
  *
  * `Number` only matches a finite number written the way `String()` writes it (`16`, `-1.5`), so `0x10`, `016` and `Infinity` don't match.
+ * `BigInt` is the same for whole numbers of any size (`9007199254740993`), so `016` and `1.0` don't match.
  * `Date` only matches an ISO date (`2026-12-09`) or an ISO timestamp with a `Z` or offset.
  *
  * Passing an array instead of a constructor creates a constant-values token:
@@ -91,7 +96,7 @@ export type RouteParameter = Parameter | AnyRoute
  * prerendering). See `RouteMetadata.staticPaths`.
  *
  * @param name - Property name in the `tokens` dictionary passed to `resolve`.
- * @param type - One of `Number`, `String`, `Boolean`, or `Date`, or an array of allowed values.
+ * @param type - One of `Number`, `BigInt`, `String`, `Boolean`, or `Date`, or an array of allowed values.
  *
  * @example
  * ```ts
@@ -169,6 +174,13 @@ function getMatcher<T extends ParameterType>(type: T) {
 			return tupleResult.error(new Error(`"${value}" is not a number`))
 		}
 		return tupleResult.success(numberValue)
+	}
+
+	if (type === BigInt) return (value: string | bigint): TokenMatchResult<BigInt> => {
+		if (typeof value === 'bigint') return tupleResult.success(value)
+		// Whole numbers only, written the way String() writes a bigint, for the same one-URL-per-value reason as Number.
+		if (!/^-?\d+$/.test(value) || String(BigInt(value)) !== value) return tupleResult.error(new Error(`"${value}" is not a whole number`))
+		return tupleResult.success(BigInt(value))
 	}
 
 	if (type === Date) return (value: string | Date): TokenMatchResult<Date> => {
