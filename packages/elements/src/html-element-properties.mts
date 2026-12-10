@@ -3,7 +3,7 @@ import { ElementOnHandlers } from '@rooted/events'
 import { type Aria } from './aria.mts'
 import { ElementChildren } from './children.mts'
 import { CssClasses } from './classes.mts'
-import { type DataAttributes } from './dataset.mts'
+import { type DataAttributes } from './data-set.mts'
 import { FunctionKeys, InlineStyle, KnownKeys, NonWritableKeys, OnHandlerKeys } from './element-type-utilities.mts'
 
 type SanitizedHtmlProperties<TElement extends HTMLElement> = Omit<
@@ -22,7 +22,7 @@ type HtmlElementPropertiesMapped<TElement extends HTMLElement>
 		classes?: CssClasses
 		style?: InlineStyle
 		aria?: Aria
-		dataset?: DataAttributes
+		dataSet?: DataAttributes
 		on?: ElementOnHandlers<TElement>
 	}
 
@@ -31,7 +31,7 @@ type HtmlElementPropertiesMapped<TElement extends HTMLElement>
  * Returned as the second argument to `element(tag, props)` for HTML tags.
  *
  * Includes the writable DOM properties of the element, plus rooted's own `classes`, `style`, `aria`, `on`,
- * `dataset` and `children` shorthands. Any other key is a type error, so a typo doesn't compile (#550).
+ * `dataSet` and `children` shorthands. Any other key is a type error, so a typo doesn't compile (#550).
  */
 export type HtmlElementProperties<KElement extends keyof HTMLElementTagNameMap>
 	= HtmlElementPropertiesMapped<HTMLElementTagNameMap[KElement]>

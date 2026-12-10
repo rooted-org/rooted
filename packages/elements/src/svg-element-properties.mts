@@ -3,7 +3,7 @@ import { ElementOnHandlers } from '@rooted/events'
 import { type Aria } from './aria.mts'
 import { ElementChildren } from './children.mts'
 import { CssClasses } from './classes.mts'
-import { type DataAttributes } from './dataset.mts'
+import { type DataAttributes } from './data-set.mts'
 import { FunctionKeys, InlineStyle, KnownKeys, NonWritableKeys, OnHandlerKeys } from './element-type-utilities.mts'
 
 /**
@@ -36,7 +36,7 @@ type SvgElementPropertiesMapped<TElement extends SVGElement>
 		style?: InlineStyle
 		children?: ElementChildren
 		aria?: Aria
-		dataset?: DataAttributes
+		dataSet?: DataAttributes
 		on?: ElementOnHandlers<TElement>
 	}
 
