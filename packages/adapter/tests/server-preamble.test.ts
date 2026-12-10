@@ -21,6 +21,8 @@ const routeSets = {
 	parameterAtRoot: { staticPaths: [], dynamicPatterns: ['/:slug/'] },
 	parameterInside: { staticPaths: [], dynamicPatterns: ['/recipe/:id/edit/'] },
 	overlapping: { staticPaths: ['/recipe/new/'], dynamicPatterns: ['/recipe/:id/'] },
+	wildcard: { staticPaths: [], dynamicPatterns: ['/tags/*rest/'] },
+	wildcardAfterParameter: { staticPaths: [], dynamicPatterns: ['/docs/:version/*path/'] },
 } satisfies Record<string, Routes>
 
 type RouteSetName = keyof typeof routeSets
@@ -47,6 +49,14 @@ const routeCases: Array<[RouteSetName, string, boolean]> = [
 	['parameterInside', '/recipe/42/', false],
 	['overlapping', '/recipe/new/', true],
 	['overlapping', '/recipe/42/', true],
+	['wildcard', '/tags/sf/', true],
+	['wildcard', '/tags/sf/classics/', true],
+	['wildcard', '/tags/', false],
+	['wildcard', '/tags//', false],
+	['wildcard', '/tags/sf//classics/', false],
+	['wildcard', '/other/sf/', false],
+	['wildcardAfterParameter', '/docs/2/guide/routing/', true],
+	['wildcardAfterParameter', '/docs/2/', false],
 ]
 
 /** [route set, base, url, expected Location or undefined] */
@@ -55,6 +65,7 @@ const redirectCases: Array<[RouteSetName, string, string, string | undefined]> =
 	['slashed', '/', '/categories/', undefined],
 	['unslashed', '/', '/privacy', '/privacy/'],
 	['oneParameter', '/', '/recipe/42', '/recipe/42/'],
+	['wildcard', '/', '/tags/sf/classics', '/tags/sf/classics/'],
 	['oneParameter', '/', '/recipe/42?sort=name&page=2', '/recipe/42/?sort=name&page=2'],
 	['oneParameter', '/', '/recipe/42/?sort=name', undefined],
 	// The parameter swallows the dot, but a path that looks like a file is left

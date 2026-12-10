@@ -1,3 +1,5 @@
+import { isWildcardSegment } from './route-pattern.mts'
+
 /**
  * Builds a `_redirects` file for the hosts that read Netlify's format:
  * Netlify itself, Cloudflare Pages and GitLab Pages.
@@ -7,6 +9,8 @@
  * and a `/*  /404.html  200` line would override that with a soft 404 on every typo and every scanner probe.
  *
  * `:param` becomes a placeholder, which all three match against a single non-empty path segment, the same as `createRouteMatcher`.
+ * A `*wildcard` becomes a `*` splat and ends the rule, since that's the only place the format allows one.
+ * The splat also matches the bare prefix (`/tags/`), which `createRouteMatcher` doesn't: the host is a little looser than dev there.
  * The names are rewritten to letters because that's all the format allows, and they're never read back:
  * the destination is a fixed file.
  *
@@ -16,9 +20,10 @@
  *
  * @example
  * ```ts
- * buildRedirectsFile(['/recipe/:id/', '/user/:name/posts/'], '404.html')
+ * buildRedirectsFile(['/recipe/:id/', '/user/:name/posts/', '/tags/*rest/'], '404.html')
  * // /recipe/:pa  /404.html  200
  * // /user/:pa/posts  /404.html  200
+ * // /tags/*  /404.html  200
  * ```
  */
 export function buildRedirectsFile(dynamicPatterns: string[], fallbackFileName: string): string {
@@ -28,12 +33,16 @@ export function buildRedirectsFile(dynamicPatterns: string[], fallbackFileName: 
 		.concat(dynamicPatterns.length === 0 ? '' : '\n')
 }
 
-/** `/recipe/:id/` becomes `/recipe/:pa`, because the format only allows letters. */
+/** `/recipe/:id/` becomes `/recipe/:pa`, because the format only allows letters, and `/tags/*rest/` becomes `/tags/*`. */
 function toPlaceholders(pattern: string): string {
 	let index = 0
-	const placeholders = pattern
-		.split('/')
-		.map(segment => segment.startsWith(':') ? `:p${letters(index++)}` : segment)
+	const segments = pattern.split('/')
+	const wildcardIndex = segments.findIndex(segment => isWildcardSegment(segment))
+	const placeholders = (wildcardIndex === -1 ? segments : segments.slice(0, wildcardIndex + 1))
+		.map(segment => {
+			if (isWildcardSegment(segment)) return '*'
+			return segment.startsWith(':') ? `:p${letters(index++)}` : segment
+		})
 		.join('/')
 	return placeholders.endsWith('/') ? placeholders.slice(0, -1) : placeholders
 }
