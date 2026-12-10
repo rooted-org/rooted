@@ -66,13 +66,13 @@ onMount({ append, element }) {
 }
 ```
 
-The props object is typed against the DOM interface for the tag, so `tabIndex`, `htmlFor`, and friends are auto-completed, and a key the element doesn't have is a type error. Only writable properties are props: read-only ones like `dataset` and `classList` aren't.
+The props object is typed against the DOM interface for the tag, so `tabIndex`, `htmlFor`, and friends are auto-completed, and a key the element doesn't have is a type error. Only writable properties are props, with two exceptions that rooted handles itself: `classList` is `classes` (see [Class names](#class-names)), and `dataset` is copied onto the element key by key, since the DOM won't let you replace it.
 
-`data-*` attributes go in `data`, keyed the way `dataset` names them:
+`data-*` attributes go in `dataset`, keyed the way the DOM names them:
 
 ```ts
 element('li', {
-  data: {
+  dataset: {
     id: expense.id,
     paidBy: expense.paidBy, // data-paid-by
   },

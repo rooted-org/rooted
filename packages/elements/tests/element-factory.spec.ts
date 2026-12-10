@@ -42,14 +42,14 @@ describe('element creation', () => {
 		expect(input.placeholder).toBe('')
 	})
 
-	test('writes the data prop as data-* attributes', () => {
-		const li = element('li', { data: { id: 42, paidBy: 'Ann', settled: false, note: undefined } })
+	test('copies the dataset prop onto the element\'s dataset', () => {
+		const li = element('li', { dataset: { id: 42, paidBy: 'Ann', settled: false, note: undefined } })
 		expect(li.dataset).toEqual({ id: '42', paidBy: 'Ann', settled: 'false' })
 		expect(li.getAttribute('data-paid-by')).toBe('Ann')
 	})
 
-	test('writes the data prop on svg elements too', () => {
-		const circle = element('svg:circle', { data: { id: 1 } })
+	test('copies the dataset prop on svg elements too', () => {
+		const circle = element('svg:circle', { dataset: { id: 1 } })
 		expect(circle.getAttribute('data-id')).toBe('1')
 	})
 
@@ -106,11 +106,11 @@ describe('prop types', () => {
 	test('a key the element does not have is a type error', () => {
 		// @ts-expect-error a typo is not a prop (#550)
 		const typo = () => element('div', { textContnet: 'typo' })
-		// @ts-expect-error dataset is read-only, use the data prop (#550)
-		const dataset = () => element('div', { dataset: { id: '1' } })
-		// @ts-expect-error data attributes go in the data prop
+		// @ts-expect-error data attributes go in the dataset prop
 		const attribute = () => element('div', { 'data-id': '1' })
-		expect([typo, dataset, attribute]).toHaveLength(3)
+		// @ts-expect-error classList is read-only, use classes
+		const classList = () => element('div', { classList: 'x' })
+		expect([typo, attribute, classList]).toHaveLength(3)
 	})
 
 	test('a form keeps its own properties typed', () => {

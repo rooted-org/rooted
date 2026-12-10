@@ -3,7 +3,7 @@ import { ElementOnHandlers } from '@rooted/events'
 import { type Aria, buildAriaProperties } from './aria.mts'
 import { ElementChildren } from './children.mts'
 import { CssClasses } from './classes.mts'
-import { buildDataAttributes, type DataAttributes } from './data.mts'
+import { buildDataset, type DataAttributes } from './dataset.mts'
 import { HtmlElementProperties } from './html-element-properties.mts'
 import { SvgElementProperties, SvgTagElement, SvgTagName } from './svg-element-properties.mts'
 
@@ -66,8 +66,8 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 	 *   entries are filtered out.
 	 * - `aria`: ARIA attributes. Accepts string IDs or `Element` references
 	 *   for IDL reflection properties (e.g. `aria-labelledby`).
-	 * - `data`: `data-*` attributes, keyed like `dataset` (`paidBy` is
-	 *   `data-paid-by`).
+	 * - `dataset`: `data-*` attributes, keyed like the DOM's `dataset`
+	 *   (`paidBy` is `data-paid-by`). Copied onto it key by key.
 	 * - `on`: an object of event handlers. Each listener is removed when the
 	 *   component unmounts.
 	 * - `children`: a single `Node` or an array; appended in order. `undefined`
@@ -112,7 +112,7 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 	function createElement(tag: string, properties?: Record<string, unknown>): Element {
 		if (tag === 'svg' || tag.startsWith('svg:')) {
 			const actualTag = tag === 'svg' ? 'svg' : tag.slice(4)
-			const { classes, children, aria, data, on, style, ...attributes } = properties ?? {}
+			const { classes, children, aria, dataset, on, style, ...attributes } = properties ?? {}
 			const newElement = constructElement(actualTag, 'http://www.w3.org/2000/svg') as SVGElement
 
 			for (const [key, value] of Object.entries(attributes)) {
@@ -130,7 +130,7 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 
 			if (style) Object.assign(newElement.style, style)
 			buildAriaProperties(aria as Aria | undefined, newElement)
-			buildDataAttributes(data as DataAttributes | undefined, newElement)
+			buildDataset(dataset as DataAttributes | undefined, newElement)
 			buildOnHandlers(on as ElementOnHandlers<Element> | undefined, newElement, signal)
 
 			appendChildren(newElement, children as ElementChildren)
@@ -138,7 +138,7 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 			return newElement
 		}
 
-		const { aria, children, classes, data, on, style, ...assignableProperties } = properties ?? {}
+		const { aria, children, classes, dataset, on, style, ...assignableProperties } = properties ?? {}
 		const newElement = constructElement(tag) as HTMLElement
 
 		const { className } = buildClassList(classes as CssClasses | undefined)
@@ -156,7 +156,7 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 
 		if (style) Object.assign(newElement.style, style)
 		buildAriaProperties(aria as Aria | undefined, newElement)
-		buildDataAttributes(data as DataAttributes | undefined, newElement)
+		buildDataset(dataset as DataAttributes | undefined, newElement)
 		buildOnHandlers(on as ElementOnHandlers<HTMLElement> | undefined, newElement, signal)
 		appendChildren(newElement, children as ElementChildren)
 
