@@ -50,10 +50,6 @@ jobs:
           check-latest: true
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      # The ```ts twoslash examples type check against @rooted/router and @rooted/components.
-      # Packages without a `source` export condition resolve to their dist, so build those first.
-      - name: Build packages the docs examples import
-        run: pnpm --filter "@rooted/router..." --filter "@rooted/components..." run build:ci
       - name: Build docs
         run: pnpm docs:build
       - name: Setup Pages

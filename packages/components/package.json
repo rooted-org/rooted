@@ -33,22 +33,27 @@
 	},
 	"exports": {
 		".": {
+			"source": "./src/_module/components.mts",
 			"import": "./dist/components.mjs",
 			"types": "./dist/components.d.mjs"
 		},
 		"./application": {
+			"source": "./src/_module/application.mts",
 			"import": "./dist/application.mjs",
 			"types": "./dist/application.d.mjs"
 		},
 		"./elements": {
+			"source": "./src/_module/elements.mts",
 			"import": "./dist/elements.mjs",
 			"types": "./dist/elements.d.mjs"
 		},
 		"./events": {
+			"source": "./src/_module/events.mts",
 			"import": "./dist/events.mjs",
 			"types": "./dist/events.d.mjs"
 		},
 		"./css-loader": {
+			"source": "./plugins/_module/css-loader.mts",
 			"import": "./dist/css-loader.mjs",
 			"types": "./dist/css-loader.d.mts"
 		},

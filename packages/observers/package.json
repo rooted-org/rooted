@@ -33,6 +33,7 @@
 	},
 	"exports": {
 		".": {
+			"source": "./src/_module/observers.mts",
 			"import": "./dist/observers.mjs",
 			"types": "./dist/observers.d.mjs"
 		}

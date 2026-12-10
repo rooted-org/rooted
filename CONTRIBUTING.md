@@ -195,7 +195,7 @@ There is no enforced coverage threshold, but PRs that reduce meaningful coverage
 
 ### Type checked docs examples
 
-A docs code block fenced as ` ```ts twoslash ` is type checked when the docs build, and `pnpm docs:build` fails if it doesn't compile. CI runs it. Build the packages first (`pnpm build:dev`): packages with a `source` export condition, like `@rooted/router`, are checked against their sources, but the rest, like `@rooted/components`, resolve to their `dist`. On the site, every name in such a block shows its type on hover, like in an editor.
+A docs code block fenced as ` ```ts twoslash ` is type checked when the docs build, and `pnpm docs:build` fails if it doesn't compile. CI runs it. It resolves `@rooted/*` imports through their `source` export condition, so a package a block imports needs one, or it gets checked against a stale `dist` (or fails to resolve when nothing is built). On the site, every name in such a block shows its type on hover, like in an editor.
 
 Put `// ^?` under a name to show its type under the line, the way the [routing guide](./docs/guide/routing.md) does for route tokens. Setup a reader doesn't need to see, like a stand-in component, goes above a `// ---cut---` line, which hides everything before it.
 
