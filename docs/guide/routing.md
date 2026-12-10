@@ -45,6 +45,8 @@ async resolve({ create, tokens }) {
 
 Built-ins: `String`, `Number`, `Boolean`, `BigInt`, `Date`. Pass any of them as the second argument to `token()`.
 
+Token values are percent-encoded when `href.for` builds a path and decoded before a token reads them, so `tokens.name` is `'José'` and not `'Jos%C3%A9'`. A `Date` is written as `2026-12-09` when it's midnight UTC and as a full `toISOString()` timestamp otherwise. That's UTC on purpose: a `Date` made from `'2026-12-09'` is midnight UTC, and the same date has to come back whatever time zone the visitor is in.
+
 ### Constant values
 
 Pass an array instead of a constructor to only match the listed values. The matched value keeps its literal type.
