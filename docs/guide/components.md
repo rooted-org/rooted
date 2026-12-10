@@ -68,7 +68,7 @@ onMount({ append, element }) {
 
 The props object is typed against the DOM interface for the tag, so `tabIndex`, `htmlFor`, and friends are auto-completed, and a key the element doesn't have is a type error. Only writable properties are props. For the two read-only ones you'd reach for, rooted has its own: `classes` instead of `classList` (see [Class names](#class-names)), and `dataSet` instead of `dataset`.
 
-ARIA goes in `aria`, not in the `ariaLabel`-style properties, which are a type error. The keys drop the `aria` prefix, and the ones that point at other elements take either an id or the element itself:
+ARIA goes in `aria`, not in `ariaLabel`-style properties, or `aria-label` style properties. The keys drop the `aria` prefix, and the ones that point at other elements take either an id or the element itself:
 
 ```ts
 element('button', {
