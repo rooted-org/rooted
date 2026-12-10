@@ -616,6 +616,73 @@ describe('text', () => {
 		expect(rendered).toBe('hello Jansen, Sanne')
 	})
 
+	test('an interpolated value goes in as-is, even when it looks like a placeholder', async () => {
+		// Arrange
+		const localization = configure()
+		visit('/nl-NL/greeting/')
+		await localization.load()
+
+		// Act
+		const rendered = localization.text`hello ${'{firstName}'}, ${'$& $1'}`
+
+		// Assert
+		expect(rendered).toBe('hallo $& $1 {firstName}')
+	})
+
+	test('a translation can use a parameter more than once', async () => {
+		// Arrange
+		const localization = configureLocalization({
+			default: 'en-GB',
+			dictionaries: {
+				'nl-NL': loader({ default: dictionary(translation('{count} new', '{count} nieuw, {count} totaal')) }),
+			},
+		})
+		visit('/nl-NL/greeting/')
+		await localization.load()
+
+		// Act
+		const rendered = localization.text`${3} new`
+
+		// Assert
+		expect(rendered).toBe('3 nieuw, 3 totaal')
+	})
+
+	test('a translation can leave a parameter out', async () => {
+		// Arrange
+		const localization = configureLocalization({
+			default: 'en-GB',
+			dictionaries: {
+				'nl-NL': loader({ default: dictionary(translation('{count} items by {author}', '{count} items')) }),
+			},
+		})
+		visit('/nl-NL/greeting/')
+		await localization.load()
+
+		// Act
+		const rendered = localization.text`${3} items by ${'Sanne'}`
+
+		// Assert
+		expect(rendered).toBe('3 items')
+	})
+
+	test('escaped braces in a translation match single braces in the text and render as single braces', async () => {
+		// Arrange
+		const localization = configureLocalization({
+			default: 'en-GB',
+			dictionaries: {
+				'nl-NL': loader({ default: dictionary(translation('use {{braces}} here', 'gebruik {{accolades}} hier')) }),
+			},
+		})
+		visit('/nl-NL/greeting/')
+		await localization.load()
+
+		// Act
+		const rendered = localization.text`use {braces} here`
+
+		// Assert
+		expect(rendered).toBe('gebruik {accolades} hier')
+	})
+
 	test('missing translation shows the dev marker', async () => {
 		// Arrange
 		const localization = configure()

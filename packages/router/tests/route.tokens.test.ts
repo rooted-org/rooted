@@ -162,6 +162,14 @@ describe('token()', () => {
 			expect(result).toBe(false)
 		})
 
+		test.each(['01', '1.0', '1e0', ' 1'])('rejects %j, another spelling of a listed number', (segment) => {
+			// Act
+			const result = token('version', [1, 2]).match(segment)[0]
+
+			// Assert
+			expect(result).toBe(false)
+		})
+
 		test('accepts its own matched output again (href.for round-trip)', () => {
 			// Arrange
 			const t = token('locale', ['en-GB', 'nl-NL'])
