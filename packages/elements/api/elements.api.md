@@ -39,6 +39,9 @@ export function cssClasses(...classNames: Array<CssClass>): CssClass;
 export function cssClasses(classNames: CssClassDictionary): CssClass;
 
 // @public
+export type DataAttributes = Record<string, string | number | boolean | null | undefined>;
+
+// @public
 export type ElementChild = Node | string | undefined | null;
 
 // @public

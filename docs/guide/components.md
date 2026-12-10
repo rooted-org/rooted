@@ -66,16 +66,19 @@ onMount({ append, element }) {
 }
 ```
 
-The props object is typed against the DOM interface for the tag, so `tabIndex`, `htmlFor`, and friends are auto-completed, and a key the element doesn't have is a type error. The one exception is `data-*` attributes, which you write as quoted keys:
+The props object is typed against the DOM interface for the tag, so `tabIndex`, `htmlFor`, and friends are auto-completed, and a key the element doesn't have is a type error. Only writable properties are props: read-only ones like `dataset` and `classList` aren't.
+
+`data-*` attributes go in `data`, keyed the way `dataset` names them:
 
 ```ts
 element('li', {
-  'data-id': expense.id,
+  data: {
+    id: expense.id,
+    paidBy: expense.paidBy, // data-paid-by
+  },
   textContent: expense.description,
 })
 ```
-
-`dataset` isn't accepted, it's read-only on the element.
 
 Props are DOM properties, not HTML attributes, and in forms that matters. `checked: true` or `value: 'x'` sets the current state, so `form.reset()` clears it again. To set what a reset goes back to, use `defaultChecked`, `defaultValue` or, on an `option`, `defaultSelected`.
 

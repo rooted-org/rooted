@@ -9,7 +9,9 @@ import { cssClasses } from '../src/classes.mts'
 import { createElementFactory } from '../src/element-factory.mts'
 
 // document.createElement's second parameter is options, not a namespace, so it can't be passed to the factory as it is
-const createElement = (tag: string, ns?: string) => ns ? document.createElementNS(ns, tag) : document.createElement(tag)
+const createElement = (tag: string, namespace?: string) => namespace
+	? document.createElementNS(namespace, tag)
+	: document.createElement(tag)
 
 const element = createElementFactory(createElement, new AbortController().signal)
 
@@ -40,9 +42,15 @@ describe('element creation', () => {
 		expect(input.placeholder).toBe('')
 	})
 
-	test('writes data-* keys as attributes', () => {
-		const li = element('li', { 'data-id': 42, 'data-paid': true })
-		expect(li.dataset).toEqual({ id: '42', paid: 'true' })
+	test('writes the data prop as data-* attributes', () => {
+		const li = element('li', { data: { id: 42, paidBy: 'Ann', settled: false, note: undefined } })
+		expect(li.dataset).toEqual({ id: '42', paidBy: 'Ann', settled: 'false' })
+		expect(li.getAttribute('data-paid-by')).toBe('Ann')
+	})
+
+	test('writes the data prop on svg elements too', () => {
+		const circle = element('svg:circle', { data: { id: 1 } })
+		expect(circle.getAttribute('data-id')).toBe('1')
 	})
 
 	test('returns element of the correct type', () => {
@@ -96,11 +104,13 @@ describe('prop types', () => {
 	})
 
 	test('a key the element does not have is a type error', () => {
-		// @ts-expect-error a typo is not a data-* key (#550)
+		// @ts-expect-error a typo is not a prop (#550)
 		const typo = () => element('div', { textContnet: 'typo' })
-		// @ts-expect-error dataset is read-only, use data-* keys (#550)
+		// @ts-expect-error dataset is read-only, use the data prop (#550)
 		const dataset = () => element('div', { dataset: { id: '1' } })
-		expect([typo, dataset]).toHaveLength(2)
+		// @ts-expect-error data attributes go in the data prop
+		const attribute = () => element('div', { 'data-id': '1' })
+		expect([typo, dataset, attribute]).toHaveLength(3)
 	})
 
 	test('a form keeps its own properties typed', () => {
