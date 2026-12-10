@@ -6,6 +6,8 @@ import { RootedElement } from '../src/rooted-element.mts'
 
 class ChildrenElement extends RootedElement {
 	static tagName = 'children-element'
+
+	protected onMount() {}
 }
 
 // The typed overload of create() only exposes the element's own properties, so

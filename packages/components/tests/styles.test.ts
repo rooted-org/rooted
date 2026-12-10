@@ -3,6 +3,8 @@ import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { cssArtifacts, type CssModule } from '../src/component/css-artifacts.mts'
 import { applyContentStyleFallback, injectStyles } from '../src/component/styles.mts'
 
+import type { Window as HappyDomWindow } from 'happy-dom'
+
 function connectedHost() {
 	const host = document.createElement('r--')
 	document.body.append(host)
@@ -24,8 +26,9 @@ function stylesheetLinks(href: string) {
 
 beforeAll(() => {
 	// happy-dom fetches every stylesheet link it sees, and there's no server behind these
-	window.happyDOM.settings.disableCSSFileLoading = true
-	window.happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
+	const { happyDOM } = window as unknown as HappyDomWindow
+	happyDOM.settings.disableCSSFileLoading = true
+	happyDOM.settings.handleDisabledFileLoadingAsSuccess = true
 })
 
 afterEach(() => {

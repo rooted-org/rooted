@@ -7,6 +7,8 @@ import { route } from '../src/route.mts'
 import { token } from '../src/route.tokens.mts'
 import { applyRouteSeoMeta } from '../src/seo-meta.mts'
 
+import type { RouteSeoMetadata } from '../src/route.metadata.mts'
+import type { AnyRoute } from '../src/route.mts'
 import type { SeoDefaults } from '../src/seo-meta.defaults.mts'
 import type { ElementFactory } from '@rooted/components/elements'
 
@@ -38,7 +40,7 @@ describe('route() — seo metadata', () => {
 				noIndex: true,
 				excludeFromSitemap: true,
 				image: '/og-test.png',
-				changefreq: 'weekly',
+				changeFrequency: 'weekly',
 				priority: 0.8,
 			},
 		})
@@ -51,7 +53,7 @@ describe('route() — seo metadata', () => {
 			noIndex: true,
 			excludeFromSitemap: true,
 			image: '/og-test.png',
-			changefreq: 'weekly',
+			changeFrequency: 'weekly',
 			priority: 0.8,
 		})
 	})
@@ -65,9 +67,9 @@ describe('route() — seo metadata', () => {
 
 		// Assert
 
-		expect(r.getMetadata().seo?.title).toBe('Just a title')
-		expect(r.getMetadata().seo?.description).toBeUndefined()
-		expect(r.getMetadata().seo?.noIndex).toBeUndefined()
+		expect(staticSeo(r)?.title).toBe('Just a title')
+		expect(staticSeo(r)?.description).toBeUndefined()
+		expect(staticSeo(r)?.noIndex).toBeUndefined()
 	})
 
 	test('child route seo is independent of parent seo', () => {
@@ -85,8 +87,8 @@ describe('route() — seo metadata', () => {
 
 		// Assert
 
-		expect(parent.getMetadata().seo?.title).toBe('Parent')
-		expect(child.getMetadata().seo?.title).toBe('Child')
+		expect(staticSeo(parent)?.title).toBe('Parent')
+		expect(staticSeo(child)?.title).toBe('Child')
 	})
 
 	test('child route without seo has undefined seo even when parent has seo', () => {
@@ -126,8 +128,8 @@ describe('route() — seo metadata', () => {
 
 		// Assert
 
-		expect(r.getMetadata().seo?.title).toBe('Article')
-		expect(r.getMetadata().seo?.noIndex).toBe(true)
+		expect(staticSeo(r)?.title).toBe('Article')
+		expect(staticSeo(r)?.noIndex).toBe(true)
 	})
 })
 
@@ -337,3 +339,10 @@ describe('applyRouteSeoMeta()', () => {
 		expect(document.title).toBe('Site title')
 	})
 })
+
+/** The seo a route was declared with, for routes that pass an object rather than a function. */
+function staticSeo(declared: AnyRoute): RouteSeoMetadata | undefined {
+	const { seo } = declared.getMetadata()
+	if (typeof seo === 'function') throw new Error('expected seo as an object, not a function')
+	return seo
+}

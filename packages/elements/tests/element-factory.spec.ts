@@ -8,7 +8,10 @@ import { describe, expect, test } from 'vitest'
 import { cssClasses } from '../src/classes.mts'
 import { createElementFactory } from '../src/element-factory.mts'
 
-const element = createElementFactory(document.createElement.bind(document))
+// document.createElement's second parameter is options, not a namespace, so it can't be passed to the factory as it is
+const createElement = (tag: string, ns?: string) => ns ? document.createElementNS(ns, tag) : document.createElement(tag)
+
+const element = createElementFactory(createElement, new AbortController().signal)
 
 describe('element creation', () => {
 	test('creates element with the correct tag', () => {
@@ -80,6 +83,31 @@ describe('style option', () => {
 		const div = element('div', { style: { color: 'red', paddingTop: '4px' } })
 		expect(div.style.color).toBe('red')
 		expect(div.style.paddingTop).toBe('4px')
+	})
+})
+
+// These are checked by `pnpm typecheck`: each `@ts-expect-error` fails the check once the line compiles.
+// The calls are wrapped in functions that never run, so only their types are under test.
+describe('prop types', () => {
+	test('a string for style is a type error', () => {
+		// @ts-expect-error style only takes an object, a string throws in the browser (#549)
+		const typed = () => element('div', { style: 'color: red' })
+		expect(typed).toBeTypeOf('function')
+	})
+
+	test('a key the element does not have is a type error', () => {
+		// @ts-expect-error a typo is not a data-* key (#550)
+		const typo = () => element('div', { textContnet: 'typo' })
+		// @ts-expect-error dataset is read-only, use data-* keys (#550)
+		const dataset = () => element('div', { dataset: { id: '1' } })
+		expect([typo, dataset]).toHaveLength(2)
+	})
+
+	test('a form keeps its own properties typed', () => {
+		const typed = () => element('form', { method: 'dialog', noValidate: true })
+		// @ts-expect-error method is a string
+		const wrong = () => element('form', { method: 1 })
+		expect([typed, wrong]).toHaveLength(2)
 	})
 })
 

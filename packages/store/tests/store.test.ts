@@ -822,7 +822,7 @@ describe('createStore — symbol-keyed values on arrays', () => {
 describe('createStore — function-typed state properties', () => {
 	test('replacing a function with a different reference fires update and change', () => {
 		// Arrange
-		const store = createStore({ fn: () => 1 })
+		const store = createStore<{ fn: () => number }>({ fn: () => 1 })
 		const controller = new AbortController()
 		const updates = vi.fn()
 		const changes = vi.fn()

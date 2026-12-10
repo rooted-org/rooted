@@ -7,10 +7,13 @@ import { describe, expect, test, vi } from 'vitest'
 
 import { createElementFactory } from '../src/element-factory.mts'
 
+// document.createElement's second parameter is options, not a namespace, so it can't be passed to the factory as it is
+const createElement = (tag: string, ns?: string) => ns ? document.createElementNS(ns, tag) : document.createElement(tag)
+
 describe('on: {} prop — basic usage', () => {
 	test('handler fires when element dispatches the event', () => {
 		const controller = new AbortController()
-		const element = createElementFactory(document.createElement.bind(document), controller.signal)
+		const element = createElementFactory(createElement, controller.signal)
 
 		const handler = vi.fn()
 		const button = element('button', { on: { click: handler } })
@@ -21,7 +24,7 @@ describe('on: {} prop — basic usage', () => {
 
 	test('handler receives event with typed currentTarget', () => {
 		const controller = new AbortController()
-		const element = createElementFactory(document.createElement.bind(document), controller.signal)
+		const element = createElementFactory(createElement, controller.signal)
 
 		let capturedTarget: EventTarget | null = null
 		const input = element('input', {
@@ -38,7 +41,7 @@ describe('on: {} prop — basic usage', () => {
 
 	test('no-arg handler fires without needing the event parameter', () => {
 		const controller = new AbortController()
-		const element = createElementFactory(document.createElement.bind(document), controller.signal)
+		const element = createElementFactory(createElement, controller.signal)
 
 		const handler = vi.fn()
 		const button = element('button', { on: { click: handler } })
@@ -49,7 +52,7 @@ describe('on: {} prop — basic usage', () => {
 
 	test('multiple events on same element each fire independently', () => {
 		const controller = new AbortController()
-		const element = createElementFactory(document.createElement.bind(document), controller.signal)
+		const element = createElementFactory(createElement, controller.signal)
 
 		const onFocus = vi.fn()
 		const onBlur = vi.fn()
@@ -68,7 +71,7 @@ describe('on: {} prop — basic usage', () => {
 describe('on: {} prop — signal / unmount cleanup', () => {
 	test('listener is removed when the abort signal fires', () => {
 		const controller = new AbortController()
-		const element = createElementFactory(document.createElement.bind(document), controller.signal)
+		const element = createElementFactory(createElement, controller.signal)
 
 		const handler = vi.fn()
 		const button = element('button', { on: { click: handler } })
@@ -81,9 +84,8 @@ describe('on: {} prop — signal / unmount cleanup', () => {
 		expect(handler).toHaveBeenCalledOnce() // still just once
 	})
 
-	test('no-signal factory — listener fires indefinitely', () => {
-		// createElementFactory without a signal: listeners are never removed
-		const element = createElementFactory(document.createElement.bind(document))
+	test('a signal that never aborts keeps the listener', () => {
+		const element = createElementFactory(createElement, new AbortController().signal)
 
 		const handler = vi.fn()
 		const button = element('button', { on: { click: handler } })
@@ -97,7 +99,7 @@ describe('on: {} prop — signal / unmount cleanup', () => {
 describe('on: {} prop — form events', () => {
 	test('submit event on form receives HTMLFormElement as currentTarget', () => {
 		const controller = new AbortController()
-		const element = createElementFactory(document.createElement.bind(document), controller.signal)
+		const element = createElementFactory(createElement, controller.signal)
 
 		let capturedTarget: EventTarget | null = null
 		const form = element('form', {

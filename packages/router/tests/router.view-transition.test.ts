@@ -2,11 +2,13 @@ import { describe, test, expect, vi, afterEach } from 'vitest'
 
 import { renderWithViewTransition } from '../src/router.view-transition.mts'
 
-type TestDocument = Document & {
+// Only the part the code under test calls. lib.dom has startViewTransition as required with a fuller signature,
+// so the stub goes through a type of its own.
+type TestDocument = {
 	startViewTransition?: (callback: () => void) => { ready: Promise<void> }
 }
 
-const testDocument = document as TestDocument
+const testDocument = document as unknown as TestDocument
 
 function stubViewTransition(ready: Promise<void>) {
 	testDocument.startViewTransition = (callback) => {

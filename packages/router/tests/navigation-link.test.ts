@@ -5,6 +5,9 @@ import { ComponentContext } from '@rooted/components'
 import { createElementFactory } from '../../elements/src/element-factory.mts'
 import { Link, LinkOptions } from '../src/navigation-link.mts'
 
+// document.createElement's second parameter is options, not a namespace, so it can't be passed to the factory as it is
+const createElement = (tag: string, ns?: string) => ns ? document.createElementNS(ns, tag) : document.createElement(tag)
+
 /**
  * Mounts Link without registering a custom element. Only `options`, `append` and `element` are used by onMount,
  * so the rest of the context stays off.
@@ -15,7 +18,7 @@ function mountLink(options: LinkOptions): HTMLAnchorElement {
 
 	Link.onMount({
 		options,
-		element: createElementFactory(document.createElement.bind(document), controller.signal),
+		element: createElementFactory(createElement, controller.signal),
 		append(node: HTMLAnchorElement) {
 			anchor = node
 			return node

@@ -171,7 +171,7 @@ describe('token()', () => {
 
 			// Assert
 			expect(first[0]).toBe(true)
-			expect(t.match(first[1] as string)[0]).toBe(true)
+			expect(t.match(String(first[1]))[0]).toBe(true)
 		})
 
 		test('isConstantParameter returns true', () => {

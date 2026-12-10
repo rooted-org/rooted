@@ -162,6 +162,7 @@ pnpm test:watch    # re-run on change
 - Test the public API surface — avoid testing private internals.
 - Each meaningful behaviour should have its own `test()` block with a descriptive name.
 - If you add a new feature or fix a bug, add or update tests to cover it.
+- Tests are type checked by `pnpm typecheck`, same as the source. A type error in a test fails CI, and a `@ts-expect-error` that no longer has an error to expect fails it too, which makes it a fine way to test that something doesn't compile.
 
 ### Unit tests
 

@@ -45,7 +45,7 @@ afterEach(async () => {
 
 /** Runs the plugin's build hooks and returns the `llms.txt` it wrote. */
 async function buildLlmsTxt(plugin: Plugin, seo = seoPlugin) {
-	const hooks = plugin as Plugin & BuildHooks
+	const hooks = plugin as Omit<Plugin, keyof BuildHooks> & BuildHooks
 	hooks.configResolved({
 		root,
 		base: '/',

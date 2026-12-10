@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from 'vitest'
 // Mock dev-helper to avoid DOM dependency (validateComponentName uses document.createElement)
 vi.mock('../src/dev-helper.mts', () => ({ devHelper: {} }))
 
-import { component, definedAt, isComponent } from '../src/component.mts'
+import { component, type ComponentConstructor, definedAt, isComponent } from '../src/component.mts'
 
 describe('isComponent', () => {
 	test('returns false for null', () => {
@@ -11,7 +11,7 @@ describe('isComponent', () => {
 	})
 
 	test('returns false for undefined', () => {
-		expect(isComponent()).toBe(false)
+		expect(isComponent(undefined)).toBe(false)
 	})
 
 	test('returns false for a number', () => {
@@ -40,7 +40,7 @@ describe('component', () => {
 
 	test('definedAt is undefined when devHelper.appendSourceLocation is absent', () => {
 		// The mock returns devHelper: {} so appendSourceLocation?.() is undefined
-		const ctor = { name: 'no-location', onMount() {} }
+		const ctor: ComponentConstructor = { name: 'no-location', onMount() {} }
 		component(ctor)
 		expect(ctor[definedAt]).toBeUndefined()
 	})

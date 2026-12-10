@@ -30,7 +30,7 @@ afterEach(async () => {
 
 /** Resolves the plugin against a config whose output folder doesn't exist, the way a failed build leaves it. */
 function resolveWithoutOutput(plugin: Plugin, otherPlugins: Plugin[] = []) {
-	const hooks = plugin as Plugin & BuildHooks
+	const hooks = plugin as Omit<Plugin, keyof BuildHooks> & BuildHooks
 	hooks.configResolved({
 		root,
 		base: '/',

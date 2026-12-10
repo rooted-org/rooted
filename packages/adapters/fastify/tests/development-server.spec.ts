@@ -12,7 +12,7 @@ import { nodeMiddlewareServer } from '@rooted/adapter'
 import { createFastifyServer } from '../src/development-server.mts'
 
 import type { FastifyInstance } from 'fastify'
-import type { Server } from 'node:http'
+import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import type { Connect, Plugin, ResolvedConfig, ViteDevServer } from 'vite'
 
@@ -91,7 +91,7 @@ describe('createFastifyServer()', () => {
 			}
 		`)
 		const url = await listen(async (request, response) => {
-			const chunks = []
+			const chunks: Buffer[] = []
 			for await (const chunk of request) chunks.push(chunk)
 			response.statusCode = 418
 			response.end(Buffer.concat(chunks).toString('utf8'))
@@ -140,7 +140,7 @@ async function writeMiddleware(fileName: string, source: string) {
  * Boots the plugin against a stub dev server,
  * then puts the connect handler it registered behind a real http server so requests exercise the real thing.
  */
-async function listen(fallback = defaultFallback) {
+async function listen(fallback: (request: IncomingMessage, response: ServerResponse) => void | Promise<void> = defaultFallback) {
 	const config = {
 		root,
 		environments: { client: { build: { outDir: 'dist' } } },
@@ -177,7 +177,7 @@ async function listen(fallback = defaultFallback) {
 	return `http://127.0.0.1:${port}`
 }
 
-function defaultFallback(_request: unknown, response: { statusCode: number, end: () => void }) {
+function defaultFallback(_request: IncomingMessage, response: ServerResponse) {
 	response.statusCode = 418
 	response.end()
 }
