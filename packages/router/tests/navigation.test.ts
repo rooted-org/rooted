@@ -158,3 +158,46 @@ describe('navigate() scroll saving', () => {
 		expect(getSavedScrollOffset(history.state, registration.id)).toBeUndefined()
 	})
 })
+
+describe('navigate.state()', () => {
+	test('reads back what a state-only navigate wrote', () => {
+		// Arrange
+		navigate({ modal: 'add-book' })
+
+		// Act
+		const state = navigate.state<{ modal: string }>()
+
+		// Assert
+		expect(state).toEqual({ modal: 'add-book' })
+	})
+
+	test('leaves out the scroll positions the router keeps on the entry', () => {
+		// Arrange -- what the entry looks like after a later push saved the scroll position onto it
+		history.replaceState({ modal: 'add-book', '@rooted/router': { '#1': [0, 120] } }, '')
+
+		// Act
+		const state = navigate.state<{ modal: string }>()
+
+		// Assert
+		expect(state).toEqual({ modal: 'add-book' })
+	})
+
+	test('is undefined when the entry only holds the router\'s own state', () => {
+		// Arrange
+		history.replaceState({ '@rooted/router': { '#1': [0, 0] } }, '')
+
+		// Act
+		const state = navigate.state()
+
+		// Assert
+		expect(state).toBeUndefined()
+	})
+
+	test('is undefined for an entry without state', () => {
+		// Act
+		const state = navigate.state()
+
+		// Assert
+		expect(state).toBeUndefined()
+	})
+})

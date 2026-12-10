@@ -136,7 +136,7 @@ const Application = component({
 })
 ```
 
-Rooted does not generate shells, layouts, or wrappers for you. The shell is just another component. If you want nested layouts, write them as components and use [gates](./routing.md#gates) to mount them on the right URLs.
+Rooted does not generate shells, layouts, or wrappers for you. The shell is just another component. For a layout inside one page, write it as a component and use [gates](./routing.md#gates) to show its parts on the right URLs. A layout shared by a route and its child routes is built again on each route change, see [gates and child routes](./routing.md#gates-and-child-routes).
 
 ## Slice-shared code
 
