@@ -59,6 +59,10 @@ function hashReplacer(_key: string, value: unknown): unknown {
 			])
 		}
 		entries.sort(([a], [b]) => a.localeCompare(b))
+		// A Map or Set keeps its contents in internal slots, so it has no own keys and would hash as `{}` whatever it holds.
+		// The contents go first, under a key no property name can take, in iteration order because that order is observable.
+		if (value instanceof Map) entries.unshift(['[[MapEntries]]', [...value]])
+		if (value instanceof Set) entries.unshift(['[[SetValues]]', [...value]])
 		return Object.fromEntries(entries)
 	}
 	return value
