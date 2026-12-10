@@ -7,5 +7,13 @@ export type FunctionKeys<T> = {
 }[keyof T]
 export type OnHandlerKeys<T> = { [P in keyof T]: P extends `on${string}` ? P : never }[keyof T]
 
-/** A subset of CSSStyleDeclaration containing only the individual CSS style properties. */
-export type InlineStyle = { [K in keyof CSSStyleDeclaration as CSSStyleDeclaration[K] extends string ? K extends 'cssText' ? never : K : never]?: string }
+/**
+ * A subset of CSSStyleDeclaration containing only the individual CSS style properties.
+ *
+ * Only string keys: the declaration's numeric index would otherwise let a plain string through, which throws on assignment (#549).
+ */
+export type InlineStyle = {
+	[K in keyof CSSStyleDeclaration as K extends string
+		? CSSStyleDeclaration[K] extends string ? K extends 'cssText' ? never : K : never
+		: never]?: string
+}

@@ -70,6 +70,14 @@ describe('classes option', () => {
 	})
 })
 
+describe('style option', () => {
+	test('sets each property of the object on the inline style', () => {
+		const div = element('div', { style: { color: 'red', paddingTop: '4px' } })
+		expect(div.style.color).toBe('red')
+		expect(div.style.paddingTop).toBe('4px')
+	})
+})
+
 describe('aria option', () => {
 	test('sets ariaLabel via the aria prop', () => {
 		const button = element('button', { aria: { label: 'Close dialog' } })
