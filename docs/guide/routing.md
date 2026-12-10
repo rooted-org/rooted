@@ -90,15 +90,20 @@ Wildcards must come last, and you can have at most one per pattern.
 To compose a child URL onto a parent route, interpolate the parent route as the first value:
 
 ```ts twoslash
+// @filename: articles/_routes.mts.ts
 import { component } from '@rooted/components'
 import { route, token } from '@rooted/router/routes'
 const Article = component<{ id: number }>({ name: 'article', onMount() {} })
-const ArticleRoute = route`/articles/${token('id', Number)}/`({
+export const ArticleRoute = route`/articles/${token('id', Number)}/`({
   resolve: ({ create, tokens }) => create(Article, { id: tokens.id }),
 })
+// @filename: comments/_routes.ts
+import { component } from '@rooted/components'
 const Comments = component<{ articleId: number }>({ name: 'comments', onMount() {} })
 // ---cut---
-// ArticleRoute comes from '../articles/_routes.mts'
+import { route } from '@rooted/router/routes'
+import { ArticleRoute } from '../articles/_routes.mts'
+
 export const CommentsRoute = route`/${ArticleRoute}/comments/`({
   resolve: ({ create, tokens }) => create(Comments, {
     //                ^?
@@ -252,17 +257,19 @@ If `target` is set (other than `_self`), the click is not intercepted and the br
 To build a typed `href` from a route reference, use `href.for`:
 
 ```ts twoslash
+// @filename: articles/_routes.mts.ts
 import { component } from '@rooted/components'
 import { route, token } from '@rooted/router/routes'
 const Article = component<{ id: number }>({ name: 'article', onMount() {} })
-const ArticleRoute = route`/articles/${token('id', Number)}/`({
+export const ArticleRoute = route`/articles/${token('id', Number)}/`({
   resolve: ({ create, tokens }) => create(Article, { id: tokens.id }),
 })
+// @filename: articles/page.ts
 import { createComponent as create } from '@rooted/components/elements'
 // ---cut---
 import { href, Link } from '@rooted/router'
+import { ArticleRoute } from './_routes.mts'
 
-// ArticleRoute comes from '../articles/_routes.mts'
 create(Link, {
   href: href.for(ArticleRoute, { id: 42 }),
   //             ^?

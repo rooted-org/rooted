@@ -202,7 +202,7 @@ Put `// ^?` under a name to show its type under the line, the way the [routing g
 A few limits, so you don't lose an afternoon to them:
 
 - Each block compiles on its own, so it needs its own imports, above the cut if they'd only be noise.
-- Twoslash doesn't handle `.mts` file names in its virtual files (`// @filename:`), so a block can't import from a `_routes.mts` of its own the way an app would. Declare what it needs in its hidden setup instead, and say in a comment where it would come from.
+- Twoslash doesn't handle `.mts` file names in its virtual files (`// @filename:`). To show an import from a `_routes.mts` the way an app would write it, name the hidden virtual file `_routes.mts.ts`. TypeScript finds it for `import ... from './_routes.mts'`, and the name stays above `// ---cut---` where nobody sees it. See the child route example in `docs/guide/routing.md`.
 - A `// ^?` answer that's long runs past the right edge of the block. The block scrolls, but keep queries to names whose type fits.
 
 
