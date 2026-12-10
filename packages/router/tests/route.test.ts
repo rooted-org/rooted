@@ -199,6 +199,17 @@ describe('route() — wildcard matching', () => {
 		expect(match.tokens.rest).toBe('hello/world')
 	})
 
+	test('needs at least one character to match', async () => {
+		// Arrange
+		const r = route`/search/${wildcard()}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await r.match({ target: '/search/' })
+
+		// Assert
+		expect(match.success).toBe(false)
+	})
+
 	test('named wildcard uses the given key', async () => {
 		// Arrange
 		const r = route`/search/${wildcard('query')}/`({ resolve: () => Promise.resolve(void 0) })
