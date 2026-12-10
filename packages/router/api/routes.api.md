@@ -93,8 +93,8 @@ export type RouteMetadata<T extends {
 // @public (undocumented)
 export type RouteParameter = Parameter | AnyRoute;
 
-// @public (undocumented)
-export type RouteParameterDictionary<TRoute extends AnyRoute, D extends number = 10> = D extends 0 ? Required<ConvertPathParameters<TRoute[typeof routeMetadata]['tokenTypes']>> : [TRoute[typeof routeMetadata]['parentType']] extends [never] ? Required<ConvertPathParameters<TRoute[typeof routeMetadata]['tokenTypes']>> : TRoute[typeof routeMetadata]['parentType'] extends AnyRoute ? Required<ConvertPathParameters<TRoute[typeof routeMetadata]['tokenTypes']>> & RouteParameterDictionary<TRoute[typeof routeMetadata]['parentType'], RecursionCounter[D]> : Required<ConvertPathParameters<TRoute[typeof routeMetadata]['tokenTypes']>>;
+// @public
+export type RouteParameterDictionary<TRoute extends AnyRoute, D extends number = 10> = ConvertPathParameters<RouteParameterChain<TRoute, D>>;
 
 // @public
 export type RouteSeoMetadata = {

@@ -30,7 +30,7 @@ export function buildPathForRoute<TRoute extends AnyRoute>(route: TRoute, parame
 			}
 			if (tokens.isParameterToken(part)) {
 				// Feed through the matcher again to validate the value
-				const result = part.match(parameters[part.key as keyof typeof parameters]) as TokenMatchResult<string>
+				const result = part.match((parameters as Record<string, string>)[part.key]) as TokenMatchResult<string>
 				if (tupleResult.isError(result)) return result
 				url += tupleResult.value(result)
 				continue
