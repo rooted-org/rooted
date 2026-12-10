@@ -89,6 +89,38 @@ describe('join()', () => {
 		// Assert
 		expect(result).toBeInstanceOf(Url)
 	})
+
+	test('keeps the query parameters of every part, in order', () => {
+		// Act
+		const result = join(path('/a/?x=1', false), path('/b/?y=2', false))
+
+		// Assert
+		expect(result.href).toBe('/a/b/?x=1&y=2')
+	})
+
+	test('adds a part\'s query parameters to a Url\'s', () => {
+		// Act
+		const result = join(url('https://example.com/?x=1'), path('/b/?y=2', false))
+
+		// Assert
+		expect(result.href).toBe('https://example.com/b/?x=1&y=2')
+	})
+
+	test('leaves the query alone when a part has none', () => {
+		// Act
+		const result = join(url('https://example.com/?x=1'), path('/b/', false))
+
+		// Assert
+		expect(result.href).toBe('https://example.com/b/?x=1')
+	})
+
+	test('the last hash wins', () => {
+		// Act
+		const result = join(path('/a/#first', false), path('/b/#second', false), path('/c/', false))
+
+		// Assert
+		expect(result.href).toBe('/a/b/c/#second')
+	})
 })
 
 describe('current()', () => {

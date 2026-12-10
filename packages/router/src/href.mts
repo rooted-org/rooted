@@ -43,7 +43,8 @@ export class Path extends HrefBase {
 	}
 
 	public get pathOnly() { return this.url.pathname }
-	public get href() { return super.href.replace(Path.baseUrl, '') }
+	// Built from the parts, not by stripping an origin: a Path made from `location` or a full URL has a real one.
+	public get href() { return this.url.pathname + this.url.search + this.url.hash }
 }
 
 /**
@@ -97,20 +98,18 @@ const multiSlashPattern = /\/{2,}/g
 
 /**
  * Joins one or more {@link Path} segments onto a {@link Url} or {@link Path} base,
- * normalising duplicate slashes. Query strings and hashes from each segment are merged in order.
+ * normalising duplicate slashes. Query parameters from every part are kept, in order, and the last hash wins.
  * @__PURE__
  */
 export function join(url: Url, ...paths: Path[]): Url
 export function join(...paths: Path[]): Path
 export function join(urlOrPath: HrefBase, ...paths: Path[]): Url | Path {
-	const start = urlOrPath instanceof Path
-		? new URL(urlOrPath.pathOnly, 'https://rooted-is.awesome')
-		: new URL(urlOrPath.href)
+	const start = new URL(urlOrPath.href, 'https://rooted-is.awesome')
 
 	for (const path of paths) {
 		start.pathname += path.pathOnly
-		start.search = start.search + (start.search.length > 0 ? '&' : '') + path.queryString
-		start.hash = path.hash
+		for (const [key, value] of path.query) start.searchParams.append(key, value)
+		if (path.hash) start.hash = path.hash
 	}
 
 	start.pathname = start.pathname.replaceAll(multiSlashPattern, '/')
@@ -160,12 +159,13 @@ export function forAny(target: AnyRoute | URL | Location | Url | Path, dictionar
 	return Path.fromString(appBase.length > 1 ? appBase.slice(0, -1) + routePath : routePath)
 }
 
-/** Returns a {@link Path} representing the current `location.pathname`, with the app base stripped. @__PURE__ */
+/** Returns a {@link Path} for the current location, with the app base stripped. The query string and hash are kept. @__PURE__ */
 export function current() {
 	const raw = Path.fromLocation(location)
 	const appBase = baseUrl()
-	if (appBase.length > 1 && raw.pathOnly.startsWith(appBase.slice(0, -1))) {
-		return Path.fromString('/' + raw.pathOnly.slice(appBase.length))
-	}
-	return raw
+	if (appBase.length <= 1) return raw
+
+	const inApp = raw.pathOnly.startsWith(appBase) || raw.pathOnly === appBase.slice(0, -1)
+	if (!inApp) return raw
+	return Path.fromString('/' + raw.pathOnly.slice(appBase.length) + raw.queryString + raw.hash)
 }
