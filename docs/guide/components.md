@@ -82,8 +82,6 @@ element('li', {
 
 Props are DOM properties, not HTML attributes, and in forms that matters. `checked: true` or `value: 'x'` sets the current state, so `form.reset()` clears it again. To set what a reset goes back to, use `defaultChecked`, `defaultValue` or, on an `option`, `defaultSelected`.
 
-For the difference between `element` and writing your own custom element from scratch, see [advanced/elements](../advanced/elements.md).
-
 ### Conditional children
 
 `undefined` and `null` entries in a `children` array are skipped, so a child that isn't always there doesn't need a branch around the whole element:

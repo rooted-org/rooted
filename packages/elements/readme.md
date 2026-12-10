@@ -36,4 +36,4 @@ const card = element('div', {
 
 The `ns` branch is what makes `element('svg', ...)` and the `svg:*` tags work, so don't drop it. Aborting the controller removes every listener registered through the `on` prop, which is how components clean up on unmount.
 
-More in the [elements page](https://github.com/rooted-org/rooted/blob/main/docs/advanced/elements.md).
+More in the [components guide](https://github.com/rooted-org/rooted/blob/main/docs/guide/components.md#building-elements).

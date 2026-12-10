@@ -17,6 +17,20 @@ export function createComponent<TOptions extends object>(component: Component<TO
 // @public (undocumented)
 export function createComponent<TComponent extends RootedElement>(component: RootedElementClass<TComponent>, properties: NoInfer<RootedElementProperties<TComponent>>): TComponent;
 
+// @public
+export abstract class RootedElement extends HTMLElement {
+    // (undocumented)
+    connectedCallback(): void;
+    // (undocumented)
+    disconnectedCallback(): void;
+    protected abstract onMount(): void;
+    protected onUnmount(): void;
+    static register<TElement extends RootedElementConstructor>(element: TElement): void;
+    // (undocumented)
+    static rootedElement: boolean;
+    static validateTagName(name: string): void;
+}
+
 
 export * from "@rooted/elements";
 
