@@ -2,7 +2,7 @@
  * The route table a generated `server.mjs` matches against: `isRoute`,
  * and the `canonicalRedirect` that sends `/recipe/42` to `/recipe/42/`.
  *
- * This is the emitted twin of `createRouteMatcher` and `redirectToCanonical`,
+ * This is the emitted twin of `createRouteMatcher` (and its `matchPatternSegments`) and `redirectToCanonical`,
  * which is why it's generated on its own rather than inline: a test evaluates this snippet and runs the same cases through both,
  * so the built server and `vite dev` can't quietly start disagreeing about what a route is.
  *
@@ -19,13 +19,24 @@ const prefix = base.replace(/\\/$/, '')
 const slashed = (value) => value.endsWith('/') ? value : value + '/'
 const knownStatic = new Set(['/', ...staticRoutes.map(slashed)])
 const knownDynamic = dynamicRoutes.map(route => slashed(route).split('/'))
+// A :param takes one non-empty segment, a *wildcard one or more.
+const segmentMatches = (segment, part) =>
+  part !== undefined && (segment.startsWith(':') ? part !== '' : segment === part)
+const matchesPattern = (pattern, parts) => {
+  const wildcardIndex = pattern.findIndex(segment => segment.startsWith('*'))
+  if (wildcardIndex === -1)
+    return pattern.length === parts.length && pattern.every((segment, index) => segmentMatches(segment, parts[index]))
+  const tail = pattern.slice(wildcardIndex + 1)
+  const tailStart = parts.length - tail.length
+  if (tailStart <= wildcardIndex) return false
+  return pattern.slice(0, wildcardIndex).every((segment, index) => segmentMatches(segment, parts[index]))
+    && tail.every((segment, index) => segmentMatches(segment, parts[tailStart + index]))
+    && parts.slice(wildcardIndex, tailStart).every(part => part !== '')
+}
 const isRoute = (pathname) => {
   if (knownStatic.has(pathname)) return true
   const parts = pathname.split('/')
-  return knownDynamic.some(pattern =>
-    pattern.length === parts.length &&
-    pattern.every((segment, index) => segment.startsWith(':') ? parts[index] !== '' : segment === parts[index])
-  )
+  return knownDynamic.some(pattern => matchesPattern(pattern, parts))
 }
 
 const canonicalRedirect = (rawUrl) => {

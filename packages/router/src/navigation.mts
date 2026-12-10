@@ -1,5 +1,5 @@
 import { Path, Url } from './href.mts'
-import { saveScrollOffsets } from './scroll.mts'
+import { ROUTER_KEY, saveScrollOffsets } from './scroll.mts'
 
 /**
  * The two ways to name a navigation target: a URL to go to, or history state on its own.
@@ -41,6 +41,21 @@ export type Navigate = NavigateCall & {
 	 * ```
 	 */
 	readonly replace: NavigateCall
+	/**
+	 * Reads back what a state-only {@link navigate} wrote on the current history entry, or `undefined` when there's none.
+	 *
+	 * The router keeps its own scroll positions on the same entry. This leaves those out,
+	 * so you only see your own keys. The type parameter is a promise you make: nothing checks the shape.
+	 * Call it in a `popstate` listener, which fires on `navigate` as well as on back and forward:
+	 * ```ts
+	 * on('window', 'popstate', () => {
+	 *   const open = navigate.state<{ modal?: string }>()?.modal === 'add-book'
+	 *   if (open && !dialog.open) dialog.showModal()
+	 *   if (!open && dialog.open) dialog.close()
+	 * })
+	 * ```
+	 */
+	readonly state: <T extends object>() => T | undefined
 }
 
 /**
@@ -62,7 +77,10 @@ export type Navigate = NavigateCall & {
  */
 export const navigate = Object.freeze(Object.assign(
 	(hrefOrState: string | Url | Path | URL | object) => write(hrefOrState, false),
-	{ replace: (hrefOrState: string | Url | Path | URL | object) => write(hrefOrState, true) },
+	{
+		replace: (hrefOrState: string | Url | Path | URL | object) => write(hrefOrState, true),
+		state: readState,
+	},
 )) as Navigate
 
 /** Writes to history and tells the router about it. The only difference between push and replace. */
@@ -87,4 +105,13 @@ function resolveHref(hrefOrState: string | Url | Path | URL | object): string | 
 	if (hrefOrState instanceof Path || hrefOrState instanceof Url || hrefOrState instanceof URL) return hrefOrState.href
 
 	return undefined
+}
+
+/** The current entry's state without the router's own key. `undefined` when nothing else is on it. */
+function readState<T extends object>(): T | undefined {
+	const current: unknown = history.state
+	if (typeof current !== 'object' || current === null) return undefined
+
+	const { [ROUTER_KEY]: _router, ...own } = current as Record<string, unknown>
+	return Object.keys(own).length === 0 ? undefined : own as T
 }

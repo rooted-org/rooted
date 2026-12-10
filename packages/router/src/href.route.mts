@@ -1,6 +1,7 @@
 import { tupleResult } from '@rooted/util'
 
 import { isRoute, routeMetadata } from './route.metadata.mts'
+import { encodeTokenValue } from './route.segment.mts'
 import * as tokens from './route.tokens.mts'
 
 import type { AnyRoute, RouteParameterDictionary } from './route.mts'
@@ -8,7 +9,7 @@ import type { TokenMatchResult } from './route.tokens.mts'
 
 /**
  * @internal Builds a path string from a route and its parameter dictionary.
- * Each token value is fed back through its own matcher for validation.
+ * Each token value is fed back through its own matcher for validation, then percent-encoded.
  * Throws if any token value is invalid or an unrecognized part is encountered.
  */
 export function buildPathForRoute<TRoute extends AnyRoute>(route: TRoute, parameters: RouteParameterDictionary<TRoute>): string {
@@ -25,14 +26,14 @@ export function buildPathForRoute<TRoute extends AnyRoute>(route: TRoute, parame
 				continue
 			}
 			if (tokens.isWildcardParameter(part)) {
-				url += (parameters as Record<string, string>)[part.key]
+				url += encodeTokenValue((parameters as Record<string, string>)[part.key], true)
 				continue
 			}
 			if (tokens.isParameterToken(part)) {
 				// Feed through the matcher again to validate the value
 				const result = part.match((parameters as Record<string, string>)[part.key]) as TokenMatchResult<string>
 				if (tupleResult.isError(result)) return result
-				url += tupleResult.value(result)
+				url += encodeTokenValue(tupleResult.value(result), false)
 				continue
 			}
 

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest'
 
-import { route, token } from '@rooted/router/routes'
+import { route, token, wildcard } from '@rooted/router/routes'
 
 import { resolveAdapterRoutes } from '../src/utility/adapter-routes.mts'
 
@@ -81,5 +81,35 @@ describe('resolveAdapterRoutes()', () => {
 
 		// Assert
 		expect(resolved).toEqual({ staticPaths: ['/'], dynamicPatterns: ['/recipe/:id/'] })
+	})
+
+	test('writes a wildcard as *key, so it can take more than one segment', () => {
+		// Arrange
+		const manifestApi = manifest([route`/tags/${wildcard()}/`({ resolve: noContent })])
+
+		// Act
+		const resolved = resolveAdapterRoutes(manifestApi, undefined)
+
+		// Assert
+		expect(resolved.dynamicPatterns).toEqual(['/tags/*rest/'])
+	})
+
+	test('keeps a parameter before a wildcard as a :param', () => {
+		// Arrange
+		const manifestApi = manifest([route`/docs/${token('version', Number)}/${wildcard('path')}/`({ resolve: noContent })])
+
+		// Act
+		const resolved = resolveAdapterRoutes(manifestApi, undefined)
+
+		// Assert
+		expect(resolved.dynamicPatterns).toEqual(['/docs/:version/*path/'])
+	})
+
+	test('treats a manual route with a wildcard as dynamic', () => {
+		// Act
+		const resolved = resolveAdapterRoutes(undefined, ['/tags/*rest/'])
+
+		// Assert
+		expect(resolved).toEqual({ staticPaths: [], dynamicPatterns: ['/tags/*rest/'] })
 	})
 })

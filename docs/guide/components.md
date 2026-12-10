@@ -68,6 +68,17 @@ onMount({ append, element }) {
 
 The props object is typed against the DOM interface for the tag, so `tabIndex`, `htmlFor`, and friends are auto-completed, and a key the element doesn't have is a type error. Only writable properties are props. For the two read-only ones you'd reach for, rooted has its own: `classes` instead of `classList` (see [Class names](#class-names)), and `dataSet` instead of `dataset`.
 
+ARIA goes in `aria`, not in `ariaLabel`-style properties, or `aria-label` style properties. The keys drop the `aria` prefix, and the ones that point at other elements take either an id or the element itself:
+
+```ts
+element('button', {
+  aria: {
+    label: 'Close',
+    controls: dialog, // or 'dialog-id'
+  },
+})
+```
+
 `data-*` attributes go in `dataSet`, keyed the way the DOM's `dataset` names them. They're copied onto it key by key:
 
 ```ts
@@ -81,8 +92,6 @@ element('li', {
 ```
 
 Props are DOM properties, not HTML attributes, and in forms that matters. `checked: true` or `value: 'x'` sets the current state, so `form.reset()` clears it again. To set what a reset goes back to, use `defaultChecked`, `defaultValue` or, on an `option`, `defaultSelected`.
-
-For the difference between `element` and writing your own custom element from scratch, see [advanced/elements](../advanced/elements.md).
 
 ### Conditional children
 

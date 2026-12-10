@@ -45,6 +45,8 @@ async resolve({ create, tokens }) {
 
 Built-ins: `String`, `Number`, `Boolean`, `Date`. Pass any of them as the second argument to `token()`.
 
+Token values are percent-encoded when `href.for` builds a path and decoded before a token reads them, so `tokens.name` is `'José'` and not `'Jos%C3%A9'`. A `Date` is written as `2026-12-09` when it's midnight UTC and as a full `toISOString()` timestamp otherwise. That's UTC on purpose: a `Date` made from `'2026-12-09'` is midnight UTC, and the same date has to come back whatever time zone the visitor is in.
+
 ### Constant values
 
 Pass an array instead of a constructor to only match the listed values. The matched value keeps its literal type.
@@ -300,6 +302,20 @@ navigate({
 })
 ```
 
+`navigate.state()` reads it back. Read it in a `popstate` listener, which fires for `navigate` as well as for back and forward, so one listener opens the dialog and closes it again when the user presses Back:
+
+```ts
+onMount({ on }) {
+  on('window', 'popstate', () => {
+    const open = navigate.state<{ modal?: string }>()?.modal === 'confirm'
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
+  })
+}
+```
+
+The router keeps its saved scroll positions on the same history entry, under an `@rooted/router` key. `navigate.state()` leaves that key out, `history.state` doesn't. It gives back `undefined` when the entry holds nothing of yours, and the type parameter isn't checked at runtime, so validate anything that has to be a certain shape.
+
 Calling `navigate` adds a history entry. `navigate.replace` overwrites the current one instead, and takes the same arguments:
 
 ```ts
@@ -370,3 +386,9 @@ export const ArticleShell = component({
 `gate()` gives you an element, so build it inside `onMount`, where `create` is in scope, and append it like any other.
 
 The gate calls its render function when the route matches and removes the rendered content when it stops matching. If the route stays matched but the tokens change (different article id), the content is re-rendered with the new tokens.
+
+### Gates and child routes
+
+The router renders one route at a time and swaps all of it when a different route wins. So a shell doesn't survive going from `/articles/42/` to a child route like `/articles/42/comments/`, even if both routes resolve to the same shell with a gate inside: the router builds the shell again for the new URL, and anything only the old one held (form input, scroll inside it, open details) goes with it.
+
+A gate keeps the content around it when it's that content's own route that stays matched, like the article shell above, or when it sits outside the router altogether, in the app shell next to it. State that has to outlive a route change belongs in a [store](./state.md), not in the shell.

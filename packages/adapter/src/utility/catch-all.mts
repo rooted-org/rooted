@@ -1,7 +1,8 @@
 import { withTrailingSlash } from './route-matcher.mts'
+import { isParameterSegment } from './route-pattern.mts'
 
 /**
- * The part of each dynamic pattern before its first `:param`, for hosts that can only put a wildcard at the end of a rule.
+ * The part of each dynamic pattern before its first `:param` or `*wildcard`, for hosts that can only put a wildcard at the end of a rule.
  *
  * Patterns that share one collapse into it, and a pattern that starts with a `:param` gives `/`,
  * which covers everything, so it's then the only one returned.
@@ -21,7 +22,7 @@ export function catchAllPrefixes(dynamicPatterns: string[]): string[] {
 
 function catchAllPrefix(pattern: string): string[] {
 	const segments = pattern.split('/')
-	const firstParameter = segments.findIndex(segment => segment.startsWith(':'))
+	const firstParameter = segments.findIndex(segment => isParameterSegment(segment))
 	if (firstParameter === -1) return []
 	return [`${segments.slice(0, firstParameter).join('/')}/`]
 }

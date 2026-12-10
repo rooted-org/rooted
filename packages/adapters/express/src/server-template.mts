@@ -23,7 +23,7 @@ app.use((req, res, next) => {
 // Serves all pre-rendered HTML files and static assets automatically
 app.use(base, express.static(__dirname))
 
-// Parameterized routes: Express uses the same :param syntax as the rooted router
+// Parameterized routes: Express 5 reads :param and *wildcard the same way the route table writes them
 for (const route of dynamicRoutes) {
   app.get(prefix + route, (_req, res) =>
     res.status(200).type('html').send(fallbackHtml)

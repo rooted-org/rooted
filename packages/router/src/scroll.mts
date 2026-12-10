@@ -3,7 +3,7 @@ import { environment } from '@rooted/util'
 import { savedNavigationState, saveToNavigationEntry, startTraverseSaving } from './scroll.navigation.mts'
 
 /** Namespace for the router's own state on a history entry, keyed by router id inside it. */
-const ROUTER_KEY = '@rooted/router'
+export const ROUTER_KEY = '@rooted/router'
 
 /**
  * Where something is scrolled to, both axes, in the usual x then y order.

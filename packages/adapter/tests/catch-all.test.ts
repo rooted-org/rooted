@@ -36,6 +36,14 @@ describe('catchAllPrefixes()', () => {
 		expect(prefixes).toEqual(['/'])
 	})
 
+	test('cuts a pattern at a wildcard too', () => {
+		// Act
+		const prefixes = catchAllPrefixes(['/tags/*rest/'])
+
+		// Assert
+		expect(prefixes).toEqual(['/tags/'])
+	})
+
 	test('ignores a pattern without a parameter', () => {
 		// Act
 		const prefixes = catchAllPrefixes(['/about/'])

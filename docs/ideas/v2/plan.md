@@ -65,6 +65,7 @@ Related: [#151](https://github.com/Marvin-Brouwer/rooted/issues/151) (request-ti
 
 - [#254](https://github.com/Marvin-Brouwer/rooted/issues/254): let routes with a typed token declare their own static paths, so they get pre-rendered and listed in the sitemap.
 - [#300](https://github.com/Marvin-Brouwer/rooted/issues/300): one `llms.txt` per locale, with an index, when an app has more than one locale.
+- [#572](https://github.com/rooted-org/rooted/issues/572): hand a `popstate` listener the history entry's own state, typed, instead of calling `navigate.state()` inside it.
 
 ### 6. Tooling that waits for the new syntax
 

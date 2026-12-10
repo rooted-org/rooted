@@ -1,0 +1,28 @@
+.wrapper {
+	container-type: inline-size;
+}
+
+.board {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: var(--gap);
+	margin-top: var(--gap);
+}
+
+@container (width < 600px) {
+	.board {
+		grid-template-columns: 1fr;
+	}
+}
+
+.column {
+	background: var(--surface);
+	border-radius: 8px;
+	padding: 8px;
+	min-height: 200px;
+}
+
+.list {
+	display: grid;
+	gap: 8px;
+}

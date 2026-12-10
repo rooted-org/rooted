@@ -1,6 +1,7 @@
 import { tupleResult } from '@rooted/util'
 
 import * as href from './href.mts'
+import { decodeTokenSegment } from './route.segment.mts'
 import { isParameterToken, isWildcardParameter, type RouteParameter, type TokenMatchResult } from './route.tokens.mts'
 
 import type { Path, Url } from './href.mts'
@@ -66,11 +67,14 @@ export function routeMatcher<T extends RouteParameter[]>(routeParts: Array<strin
 			}
 
 			const nextPart = path.pathOnly.slice(offset)
-			const slashIndex = isWildcardParameter(part) ? nextPart.lastIndexOf('/') : nextPart.indexOf('/')
+			const isWildcard = isWildcardParameter(part)
+			const slashIndex = isWildcard ? nextPart.lastIndexOf('/') : nextPart.indexOf('/')
 			const segment = nextPart.slice(0, slashIndex)
 			if (segment === '') return tupleResult.error('Empty path segment')
+			const decoded = decodeTokenSegment(segment, isWildcard)
+			if (decoded === undefined) return tupleResult.error('Malformed percent-encoding in path segment')
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const matchResult = part.match(segment) as TokenMatchResult<any>
+			const matchResult = part.match(decoded) as TokenMatchResult<any>
 			if (tupleResult.isError(matchResult)) return matchResult
 
 			// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment

@@ -39,7 +39,7 @@ export default defineConfig({
 	themeConfig: {
 		nav: [
 			{ text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
-			{ text: 'Advanced', link: '/advanced/elements', activeMatch: '/advanced/' },
+			{ text: 'Advanced', link: '/advanced/events', activeMatch: '/advanced/' },
 			{ text: 'Contributing', link: '/contributing/overview', activeMatch: '/contributing/' },
 		],
 
@@ -66,7 +66,6 @@ export default defineConfig({
 			{
 				text: 'Advanced',
 				items: [
-					{ text: 'Elements', link: '/advanced/elements' },
 					{ text: 'Events', link: '/advanced/events' },
 					{ text: 'Observers', link: '/advanced/observers' },
 					{ text: 'Internals', link: '/advanced/internals' },
