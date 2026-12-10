@@ -1,0 +1,65 @@
+// @vitest-environment node
+import { EventEmitter } from 'node:events'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+
+import { generateRouteManifest } from '../plugins/manifest.mts'
+
+import type { ResolvedConfig, ViteDevServer } from 'vite'
+
+let root: string
+
+beforeEach(async () => {
+	root = await mkdtemp(path.join(tmpdir(), 'rooted-manifest-'))
+})
+
+afterEach(async () => {
+	await rm(root, { recursive: true, force: true })
+})
+
+describe('generateRouteManifest()', () => {
+	test('picks up a route file added while the dev server runs', async () => {
+		// Arrange
+		// The manifest only collects the exports, so a plain object stands in for a route and keeps the files import-free.
+		await writeRouteFile('first/_routes.mts', 'export const FirstRoute = { pattern: \'/first/\' }')
+		const plugin = generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' })
+		const server = fakeServer()
+		await start(plugin, server)
+		const added = await writeRouteFile('second/_routes.mts', 'export const SecondRoute = { pattern: \'/second/\' }')
+
+		// Act
+		server.watcher.emit('add', added)
+		await vi.waitFor(() => expect(server.hot.send).toHaveBeenCalled())
+
+		// Assert
+		expect(plugin.api?.routes).toEqual([{ pattern: '/first/' }, { pattern: '/second/' }])
+	})
+})
+
+async function writeRouteFile(relativePath: string, source: string) {
+	const filePath = path.join(root, 'src', relativePath)
+	await mkdir(path.dirname(filePath), { recursive: true })
+	await writeFile(filePath, source, 'utf8')
+	return filePath
+}
+
+function fakeServer() {
+	return {
+		watcher: new EventEmitter(),
+		moduleGraph: { getModuleById: () => undefined },
+		hot: { send: vi.fn() },
+	}
+}
+
+async function start(plugin: ReturnType<typeof generateRouteManifest>, server: ReturnType<typeof fakeServer>) {
+	const configResolved = plugin.configResolved as (config: ResolvedConfig) => void
+	const buildStart = plugin.buildStart as () => Promise<void>
+	const configureServer = plugin.configureServer as (server: ViteDevServer) => void
+
+	configResolved({ root } as ResolvedConfig)
+	await buildStart()
+	configureServer(server as unknown as ViteDevServer)
+}

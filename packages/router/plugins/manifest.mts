@@ -185,7 +185,9 @@ export function generateRouteManifest(options: Options): Plugin<RouteManifestApi
 		// Route files are ordinary app modules that may evaluate DOM at import
 		// time, so the evaluation gets a temporary DOM; everything after it runs
 		// in plain Node again.
-		const jiti = createJiti(config.root)
+		// Without moduleCache: false, jiti hands back the first evaluation of the manifest on every later run,
+		// so a route file added during dev never reaches `api.routes` (#548).
+		const jiti = createJiti(config.root, { moduleCache: false })
 		const jitiModule = await withDomGlobals<Record<string, unknown>>(
 			() => jiti.import(rootPath),
 		)
