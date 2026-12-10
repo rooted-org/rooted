@@ -43,7 +43,7 @@ async resolve({ create, tokens }) {
 
 `token('id', Number)` parses the segment as a number. The token type flows through to `tokens.id` (which is typed `number`).
 
-Built-ins: `String`, `Number`, `Boolean`, `BigInt`, `Date`. Pass any of them as the second argument to `token()`.
+Built-ins: `String`, `Number`, `Boolean`, `Date`. Pass any of them as the second argument to `token()`.
 
 ### Constant values
 
