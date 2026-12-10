@@ -10,7 +10,7 @@ export function injectMetaTags(
 ): string {
 	if (seo?.title) {
 		const fullTitle = titleSuffix ? `${seo.title}${titleSuffix}` : seo.title
-		html = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(fullTitle)}</title>`)
+		html = html.replace(/<title>[^<]*<\/title>/i, () => `<title>${escapeHtml(fullTitle)}</title>`)
 	}
 
 	if (seo?.description) {
@@ -64,7 +64,7 @@ export function injectHeadLinks(
 		const hreflang = link.hreflang ? ` hreflang="${escapeAttribute(link.hreflang)}"` : ''
 		const tag = `<link rel="${escapeAttribute(link.rel)}"${hreflang} href="${escapeAttribute(link.href)}" />`
 		const existing = linkPattern(link.rel, link.hreflang)
-		if (existing.test(html)) html = html.replace(existing, tag)
+		if (existing.test(html)) html = html.replace(existing, () => tag)
 		else tags.push(`\t${tag}`)
 	}
 
@@ -93,7 +93,8 @@ export function injectRootJsonLd(
 	if (webManifest.description) schema['description'] = webManifest.description
 	if (deploymentUrl) schema['url'] = deploymentUrl
 
-	const jsonLd = JSON.stringify(schema, undefined, '\t\t')
+	// `<` is escaped so a `</script>` in a name or description can't end the script element early.
+	const jsonLd = JSON.stringify(schema, undefined, '\t\t').replaceAll('<', String.raw`\u003c`)
 	return insertBeforeHead(html, `\t<script type="application/ld+json">\n\t${jsonLd}\n\t</script>`)
 }
 
@@ -103,7 +104,7 @@ function replaceOrInsertMeta(html: string, attribute: string, value: string, con
 }
 
 function replaceOrInsert(html: string, pattern: RegExp, tag: string): string {
-	if (pattern.test(html)) return html.replace(pattern, tag)
+	if (pattern.test(html)) return html.replace(pattern, () => tag)
 	return insertBeforeHead(html, `\t${tag}`)
 }
 
@@ -112,7 +113,8 @@ function hasMeta(html: string, attribute: string, value: string): boolean {
 }
 
 function insertBeforeHead(html: string, snippet: string): string {
-	return html.replace('</head>', `${snippet}\n</head>`)
+	// A replacer function, so a `$&` or `$'` in a title or description goes in as text instead of a substitution pattern.
+	return html.replace('</head>', () => `${snippet}\n</head>`)
 }
 
 function escapeHtml(text: string): string {

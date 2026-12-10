@@ -175,7 +175,7 @@ function injectOgLocales(html: string, variant: LocalizedVariant): string {
 		tags.push(`\t<meta property="og:locale:alternate" content="${toOgLocale(locale)}" />`)
 	}
 
-	return html.replace('</head>', `${tags.join('\n')}\n</head>`)
+	return html.replace('</head>', () => `${tags.join('\n')}\n</head>`)
 }
 
 function findLocaleToken(routeParts: Array<string | object>): LocaleToken | undefined {

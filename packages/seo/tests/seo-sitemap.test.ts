@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 
-import { buildSitemapXml } from '../plugins/seo-sitemap.mts'
+import { buildSitemapIndexXml, buildSitemapXml } from '../plugins/seo-sitemap.mts'
 
 const aboutAlternates = [
 	{ hreflang: 'en-GB', href: 'https://example.com/en-GB/about/' },
@@ -65,5 +65,37 @@ describe('buildSitemapXml()', () => {
 
 		// Assert
 		expect(xml).toContain('href="https://example.com/about/?a=1&amp;b=&quot;2&quot;"')
+	})
+})
+
+describe('XML escaping of locations', () => {
+	test('escapes an & in a page loc', () => {
+		// Arrange
+		const entries = [{ loc: 'https://example.com/tags/salt&pepper/' }]
+
+		// Act
+		const xml = buildSitemapXml(entries)
+
+		// Assert
+		expect(xml).toContain('<loc>https://example.com/tags/salt&amp;pepper/</loc>')
+	})
+
+	test('escapes an & in an image loc', () => {
+		// Arrange
+		const entries = [{ loc: 'https://example.com/books/', images: [{ loc: 'https://cdn.example.com/cover.png?w=1200&h=630' }] }]
+
+		// Act
+		const xml = buildSitemapXml(entries)
+
+		// Assert
+		expect(xml).toContain('<image:loc>https://cdn.example.com/cover.png?w=1200&amp;h=630</image:loc>')
+	})
+
+	test('escapes an & in a sitemap index loc', () => {
+		// Act
+		const xml = buildSitemapIndexXml([{ loc: 'https://example.com/sitemap.xml?part=1&of=2', lastmod: '2026-12-10' }])
+
+		// Assert
+		expect(xml).toContain('<loc>https://example.com/sitemap.xml?part=1&amp;of=2</loc>')
 	})
 })
