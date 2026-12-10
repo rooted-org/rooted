@@ -102,6 +102,8 @@ plugins: [
 
 Paths **without** `:param` segments are treated as static and get a pre-rendered `index.html`. Paths **with** `:param` segments are treated as dynamic and get registered as parameterized routes in the host config.
 
+A `:param` matches one segment. A route with a [`wildcard()`](./routing.md#wildcard) reaches the adapter as `*key` (`/tags/*rest/`), which matches one or more, and each adapter writes it the way its host spells that: `/tags/*` in `_redirects`, `/tags/**` for Firebase, `/tags/:rest+` for Vercel. Write it the same way in `routes` if you list routes by hand.
+
 When both `generateRouteManifest` and `routes` are present, the lists are merged (deduplicated). The manifest routes always include SEO metadata; manually listed routes get plain HTML with no per-route meta.
 
 If neither source provides any routes, the adapter throws at build time with a message telling you what to do.
@@ -285,7 +287,7 @@ See [advanced/server-middleware](../advanced/server-middleware.md) for what this
 `@rooted/adapter` also exports the pieces those plugins are built from, so a custom adapter doesn't have to re-derive them:
 
 - `resolveAdapterRoutes` merges the route manifest with the adapter's manual `routes` option into the two lists everything else works from.
-- `createRouteMatcher` turns those lists into a predicate with the same `:param` semantics as the generated server's router. `looksLikeFile` and `withTrailingSlash` come with it.
+- `createRouteMatcher` turns those lists into a predicate with the same `:param` and `*wildcard` semantics as the generated server's router. `looksLikeFile` and `withTrailingSlash` come with it, and `isParameterSegment`, `isWildcardSegment` and `matchPatternSegments` for reading the patterns yourself.
 - `requestTarget` gives you the in-base pathname of a request, or nothing when it isn't yours to answer: a write, something outside `base`, or one of Vite's own URLs. `wantsHtml` and `stripBase` are there too.
 - `buildServerPreamble` and `buildMiddlewareBlock` emit the opening of a generated `server.mjs`, so a new server adapter only writes the part its framework does differently.
 
