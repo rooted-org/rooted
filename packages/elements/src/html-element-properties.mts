@@ -3,14 +3,14 @@ import { ElementOnHandlers } from '@rooted/events'
 import { type Aria } from './aria.mts'
 import { ElementChildren } from './children.mts'
 import { CssClasses } from './classes.mts'
-import { FunctionKeys, InlineStyle, NonWritableKeys, OnHandlerKeys } from './element-type-utilities.mts'
+import { FunctionKeys, InlineStyle, KnownKeys, NonWritableKeys, OnHandlerKeys } from './element-type-utilities.mts'
 
 type SanitizedHtmlProperties<TElement extends HTMLElement> = Omit<
-	TElement,
-	| NonWritableKeys<TElement>
-	| FunctionKeys<TElement>
+	KnownKeys<TElement>,
+	| NonWritableKeys<KnownKeys<TElement>>
+	| FunctionKeys<KnownKeys<TElement>>
 	| Exclude<keyof ARIAMixin, 'role'>
-	| OnHandlerKeys<TElement>
+	| OnHandlerKeys<KnownKeys<TElement>>
 	| 'children' | 'className' | 'classList' | 'style'
 >
 

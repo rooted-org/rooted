@@ -3,7 +3,7 @@ import { ElementOnHandlers } from '@rooted/events'
 import { type Aria } from './aria.mts'
 import { ElementChildren } from './children.mts'
 import { CssClasses } from './classes.mts'
-import { FunctionKeys, InlineStyle, NonWritableKeys, OnHandlerKeys } from './element-type-utilities.mts'
+import { FunctionKeys, InlineStyle, KnownKeys, NonWritableKeys, OnHandlerKeys } from './element-type-utilities.mts'
 
 /**
  * Tag names accepted by `element(...)` for SVG. Use `'svg'` for the root element and `'svg:<name>'` for the rest.
@@ -18,11 +18,11 @@ export type SvgTagElement<T extends SvgTagName>
 	: never
 
 type SanitizedSvgProperties<TElement extends SVGElement> = Omit<
-	TElement,
-	| NonWritableKeys<TElement>
-	| FunctionKeys<TElement>
+	KnownKeys<TElement>,
+	| NonWritableKeys<KnownKeys<TElement>>
+	| FunctionKeys<KnownKeys<TElement>>
 	| Exclude<keyof ARIAMixin, 'role'>
-	| OnHandlerKeys<TElement>
+	| OnHandlerKeys<KnownKeys<TElement>>
 	| 'children' | 'className' | 'classList' | 'style'
 >
 

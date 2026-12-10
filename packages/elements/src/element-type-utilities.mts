@@ -5,6 +5,11 @@ export type NonWritableKeys<T> = {
 export type FunctionKeys<T> = {
 	[P in keyof T]: NonNullable<T[P]> extends (...arguments_: never[]) => unknown ? P : never
 }[keyof T]
+/**
+ * Drops index signatures and keeps the named members.
+ * `HTMLFormElement` has `[name: string]: any` for its named controls, and `Omit` over a type like that loses every named property.
+ */
+export type KnownKeys<T> = { [K in keyof T as string extends K ? never : number extends K ? never : K]: T[K] }
 export type OnHandlerKeys<T> = { [P in keyof T]: P extends `on${string}` ? P : never }[keyof T]
 
 /**
