@@ -1,0 +1,24 @@
+/*
+ * `// ^?` answers in ```ts twoslash blocks render as a line under the code (queryRendering: 'line').
+ * That puts the answer's own <pre> inside the page's code block, where VitePress's code block padding
+ * would apply to it too. Hover popups are rendered outside the page and don't need this.
+ */
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-code pre,
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-code pre code {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+/* The upstream spacing leaves a blank line under each answer. */
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-container {
+  margin-bottom: 0.5em;
+}
+
+/*
+ * The queried token also opens its usual floating popup, pinned open, right under the answer line.
+ * The line already says the same thing, and only the popup's arrow peeks out from behind it.
+ */
+.v-popper__popper.v-popper--theme-twoslash-query {
+  display: none;
+}

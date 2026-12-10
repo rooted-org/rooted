@@ -39,6 +39,10 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      # Type checks the ```ts twoslash examples in the docs against the current sources
+      - name: Docs
+        run: pnpm docs:build
+
       - name: Lint
         run: pnpm lint:nofix
 

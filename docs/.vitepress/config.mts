@@ -1,3 +1,4 @@
+import { transformerTwoslash } from '@shikijs/vitepress-twoslash'
 import { defineConfig } from 'vitepress'
 
 import { sourceLinks } from './source-links.mts'
@@ -13,6 +14,22 @@ export default defineConfig({
 	// Links to source files and repo-root markdown go to GitHub, see source-links.mts
 	markdown: {
 		config: sourceLinks(excluded),
+		// Blocks fenced as ```ts twoslash are type checked at build time and get editor-style hovers.
+		// They read the packages' sources through the `source` export condition, so the docs need no package build first.
+		codeTransformers: [
+			transformerTwoslash({
+				// Shows `// ^?` answers as a line under the code, instead of a popup that covers what comes after it
+				queryRendering: 'line',
+				twoslashOptions: {
+					compilerOptions: {
+						customConditions: ['source'],
+						allowImportingTsExtensions: true,
+						noEmit: true,
+					},
+				},
+			}),
+		],
+		languages: ['js', 'ts'],
 	},
 	// `head` paths don't get `base` added, so it's spelled out here.
 	head: [
