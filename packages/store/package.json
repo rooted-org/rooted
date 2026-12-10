@@ -33,6 +33,7 @@
 	},
 	"exports": {
 		".": {
+			"source": "./src/_module/store.mts",
 			"import": "./dist/store.mjs",
 			"types": "./dist/store.d.mts"
 		}

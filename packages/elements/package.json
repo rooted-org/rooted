@@ -32,10 +32,12 @@
 	},
 	"exports": {
 		".": {
+			"source": "./src/_module/elements.mts",
 			"import": "./dist/elements.mjs",
 			"types": "./dist/elements.d.mjs"
 		},
 		"./events": {
+			"source": "./src/_module/events.mts",
 			"import": "./dist/events.mjs",
 			"types": "./dist/events.d.mjs"
 		}

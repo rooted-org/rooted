@@ -32,6 +32,7 @@
 	},
 	"exports": {
 		".": {
+			"source": "./src/_module/application.mts",
 			"import": "./dist/application.mjs",
 			"types": "./dist/application.d.mjs"
 		},

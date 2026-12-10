@@ -32,6 +32,7 @@
 	},
 	"exports": {
 		".": {
+			"source": "./src/_module/events.mts",
 			"import": "./dist/events.mjs",
 			"types": "./dist/events.d.mjs"
 		}

@@ -33,6 +33,7 @@
 	},
 	"exports": {
 		"./web": {
+			"source": "./src/_module/web.mts",
 			"import": "./dist/web.mjs",
 			"types": "./dist/web.d.mts"
 		}
