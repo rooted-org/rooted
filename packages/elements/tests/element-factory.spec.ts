@@ -124,14 +124,59 @@ describe('prop types', () => {
 })
 
 describe('aria option', () => {
-	test('sets ariaLabel via the aria prop', () => {
+	test('writes aria-label, so it ends up in the markup', () => {
 		const button = element('button', { aria: { label: 'Close dialog' } })
-		expect(button.ariaLabel).toBe('Close dialog')
+		expect(button.outerHTML).toBe('<button aria-label="Close dialog"></button>')
+	})
+
+	test('lowercases a multi-word name the way ARIA attributes are spelled', () => {
+		const button = element('button', { aria: { hasPopup: 'menu', expanded: 'false' } })
+		expect(button.getAttribute('aria-haspopup')).toBe('menu')
+		expect(button.getAttribute('aria-expanded')).toBe('false')
+	})
+
+	test('leaves an attribute off for null', () => {
+		const button = element('button', { aria: { label: null } })
+		expect(button.hasAttribute('aria-label')).toBe(false)
 	})
 
 	test('sets role attribute', () => {
 		const div = element('div', { role: 'button' })
 		expect(div.getAttribute('role')).toBe('button')
+	})
+})
+
+// happy-dom, which prerendering runs in, doesn't reflect these props to attributes, so element() writes the attributes itself.
+describe('props that have to reach prerendered markup', () => {
+	test('input hints', () => {
+		const input = element('input', { inputMode: 'numeric', enterKeyHint: 'done', spellcheck: false, autocapitalize: 'off' })
+		expect(input.outerHTML).toBe('<input inputmode="numeric" enterkeyhint="done" spellcheck="false" autocapitalize="off">')
+	})
+
+	test('translate is written as yes or no', () => {
+		const name = element('span', { translate: false })
+		expect(name.getAttribute('translate')).toBe('no')
+	})
+
+	test('accessKey and draggable', () => {
+		const div = element('div', { accessKey: 's', draggable: true })
+		expect(div.outerHTML).toBe('<div accesskey="s" draggable="true"></div>')
+	})
+
+	test('defaultSelected is the selected attribute', () => {
+		const option = element('option', { defaultSelected: true })
+		expect(option.outerHTML).toBe('<option selected=""></option>')
+	})
+
+	test('boolean attributes are there when true and left off when false', () => {
+		const video = element('video', { playsInline: true })
+		const frame = element('iframe', { allowFullscreen: false })
+		expect([video.outerHTML, frame.outerHTML]).toEqual(['<video playsinline=""></video>', '<iframe></iframe>'])
+	})
+
+	test('fetchPriority', () => {
+		const image = element('img', { fetchPriority: 'high' })
+		expect(image.getAttribute('fetchpriority')).toBe('high')
 	})
 })
 
