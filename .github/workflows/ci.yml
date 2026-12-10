@@ -39,8 +39,7 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      # Type checks the ```ts twoslash examples in the docs. Needs the build above: packages without a
-      # `source` export condition, like @rooted/components, resolve to their dist.
+      # Type checks the ```ts twoslash examples in the docs against the current sources
       - name: Docs
         run: pnpm docs:build
 
