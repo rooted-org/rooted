@@ -31,3 +31,23 @@
 .vp-doc .twoslash .twoslash-query-line .twoslash-popup-docs-tags {
   display: none;
 }
+
+/*
+ * A long answer would widen the code block and hide its end behind a horizontal scrollbar. Instead it
+ * wraps inside its box: `contain: inline-size` keeps the answer line from widening the block, and the
+ * flex layout lets the box shrink to the space left after the spaces that line it up under the caret.
+ */
+.vp-doc .twoslash .twoslash-query-line {
+  display: flex;
+  contain: inline-size;
+}
+
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-container {
+  min-width: 0;
+}
+
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-code,
+.vp-doc .twoslash .twoslash-query-line .twoslash-popup-code pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
