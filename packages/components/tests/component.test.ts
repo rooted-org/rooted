@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest'
 
-// Mock dev-helper to avoid DOM dependency (validateComponentName uses document.createElement)
+// Mock dev-helper so the dev-only source-location capture and duplicate-name warnings stay out of these tests
 vi.mock('../src/dev-helper.mts', () => ({ devHelper: {} }))
 
 import { component, type ComponentConstructor, definedAt, isComponent } from '../src/component.mts'
