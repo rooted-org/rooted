@@ -149,7 +149,7 @@ export type PageEntry = Omit<SitemapEntry, 'loc'> & {
  *
  * One seam, two consumers with different needs: `sitemap.xml` skips anything flagged `excludeFromSitemap`,
  * `llms.txt` lists them anyway, because a page can be worth telling a model about without being worth indexing.
- * `llms.txt` does skip pages marked `noIndex`.
+ * Both skip pages marked `noIndex`.
  */
 export type PageProvider = () => Promise<PageEntry[]>
 

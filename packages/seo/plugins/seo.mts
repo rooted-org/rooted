@@ -135,7 +135,8 @@ export function seoPlugin(
 				entries.set(loc, { loc, lastmod: homeLastModified, ...sitemapAlternates('/') })
 			}
 			for (const { path: staticPath, excludeFromSitemap, ...entry } of await getPages()) {
-				if (excludeFromSitemap) continue
+				// A sitemap lists what search engines should index, so a noindex page in it contradicts itself
+				if (excludeFromSitemap || routeSeo(staticPath)?.noIndex) continue
 				const loc = toLocation(staticPath)
 				if (entries.has(loc)) continue
 				entries.set(loc, { loc, ...entry, ...sitemapAlternates(staticPath) })
