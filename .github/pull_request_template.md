@@ -1,16 +1,16 @@
-<!-- 
-	Please provide a short summary: what changed and why. 
-	Three sentences is plenty.
-  What the diff already shows doesn't belong here. 
+<!--
+	Short summary: what changed and why. Three sentences is plenty.
+	What the diff already shows doesn't belong here.
 
-	Please make sure you've read, and understood, these:
-	- Contribution guide: ../CONTRIBUTING.md
+	+-------------------------------------------------------------+
+	|  NOTE: only work on an issue that's assigned to you.        |
+	|  Not assigned yet? Ask on the issue first and wait.         |
+	|  Assigned issues, and issues with an open PR, are taken.    |
+	+-------------------------------------------------------------+
+
+	Read these before opening a PR:
+	- Contribution guide: ../CONTRIBUTING.md (see "Picking up an issue")
 	- PR guide: ../docs/contributing/pull-requests.md
-
-	> [!NOTE]
-	> Get the issue assigned to you before you start work on it.
-	> An assigned issue is taken, and so is one with an open PR.
-	> See: ../CONTRIBUTING.md#picking-up-an-issue
 -->
 
 <!-- Pull request for ... -->
