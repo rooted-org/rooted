@@ -2,7 +2,7 @@
 
 Deployment adapter for Vercel static hosting. Part of the [`@rooted/*`](https://github.com/rooted-org/rooted#rooted) framework.
 
-Writes `vercel.json` to the Vite project root with rewrite rules for dynamic routes and a catch-all pointing at the SPA shell.
+Writes `vercel.json` to the Vite project root with rewrite rules for dynamic routes, pointing at the SPA shell (`404.html`). There is no catch-all rewrite on purpose: Vercel serves `404.html` with a real `404` for any path that matches nothing, and a catch-all would answer `200` for everything.
 
 > [!IMPORTANT]
 > This package is in beta. Breaking changes can still happen between beta releases, so pin the exact version and read the release notes before you update.

@@ -67,7 +67,7 @@ type Options = {
  * The aggregator can be spread directly into {@link router}:
  *
  * ```ts
- * import * as appRoutes from './_routes.g.mts'
+ * import { appRoutes } from './_routes.g.mts'
  * const Router = router({ home, notFound, ...appRoutes })
  * ```
  *
@@ -88,7 +88,7 @@ type Options = {
  *   plugins: [
  *     generateRouteManifest({
  *       glob: './src/**\/_routes.mts',
- *       root: './src/_routes.g.mts',
+ *       routeManifestPath: './src/_routes.g.mts',
  *     }),
  *   ],
  * })
