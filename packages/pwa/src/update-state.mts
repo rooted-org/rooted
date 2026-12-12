@@ -65,15 +65,19 @@ async function watchForUpdate(handler: UpdateReadyHandler, listening: AbortContr
 		return
 	}
 
-	registration.addEventListener('updatefound', () => {
-		const { installing } = registration
-		if (!installing) return
-
+	function watchInstall(installing: ServiceWorker) {
 		installing.addEventListener('statechange', () => {
 			// Without a controller this is a first install, not an update:
 			// there is no older version on screen for it to replace.
 			if (installing.state === 'installed' && navigator.serviceWorker.controller) fire()
 		}, { signal: listening.signal })
+	}
+
+	// Found before we started listening, so its updatefound has been and gone
+	if (registration.installing) watchInstall(registration.installing)
+
+	registration.addEventListener('updatefound', () => {
+		if (registration.installing) watchInstall(registration.installing)
 	}, { signal: listening.signal })
 }
 
