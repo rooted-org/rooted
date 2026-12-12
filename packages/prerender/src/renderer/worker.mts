@@ -5,6 +5,7 @@ import { Event as HappyEvent, Window } from 'happy-dom'
 import { withDomGlobals } from '@rooted/dom-globals'
 
 import { deferLoadEvents } from './load-events.mts'
+import { outputFetch } from './output-fetch.mts'
 import { serveOutput } from './output-hooks.mts'
 import { installStubs } from './stubs.mts'
 
@@ -26,8 +27,11 @@ export type RenderJob = {
 	timeout: number
 }
 
-/** What a worker hands back. */
-export type RenderResult = { html: string } | { error: string }
+/**
+ * What a worker hands back. `pendingFetches` are the URLs the page was still waiting for when it was written,
+ * so the page is missing whatever they would have brought.
+ */
+export type RenderResult = { html: string, pendingFetches: string[] } | { error: string }
 
 // Captured at import, before any window is installed on globalThis
 const nodeSetTimeout = globalThis.setTimeout.bind(globalThis)
@@ -42,7 +46,7 @@ let sent = false
 // the app's own timers still run while happy-dom closes, and one of them throwing then mustn't cost a rendered page.
 process.on('uncaughtException', error => send({ error: String(error) }))
 
-await renderPage(job, html => send({ html }))
+await renderPage(job, send)
 	.catch((error: unknown) => send({ error: String(error) }))
 
 // The renderer only takes the first result
@@ -52,7 +56,7 @@ function send(result: RenderResult): void {
 	parentPort?.postMessage(result)
 }
 
-async function renderPage({ html, url, root, outputDirectory, bundleUrl, quietPeriod, timeout }: RenderJob, rendered: (html: string) => void): Promise<void> {
+async function renderPage({ html, url, root, outputDirectory, bundleUrl, quietPeriod, timeout }: RenderJob, rendered: (result: RenderResult) => void): Promise<void> {
 	const happyWindow = new Window({
 		url,
 		settings: {
@@ -66,8 +70,10 @@ async function renderPage({ html, url, root, outputDirectory, bundleUrl, quietPe
 	})
 	deferLoadEvents(happyWindow)
 
-	const pendingIO: Array<() => void> = []
-	installStubs(happyWindow as unknown as Record<string, unknown>, pendingIO)
+	installStubs(happyWindow as unknown as Record<string, unknown>)
+	// Files from the build output are answered, everything else waits until the page is written
+	const fetcher = outputFetch(happyWindow as unknown as Parameters<typeof outputFetch>[0], root, outputDirectory)
+	Object.assign(happyWindow, { fetch: fetcher.fetch })
 
 	// The real shell, so the app mounts where it would in a browser
 	happyWindow.document.write(html)
@@ -79,21 +85,23 @@ async function renderPage({ html, url, root, outputDirectory, bundleUrl, quietPe
 		try {
 			// The bundle reads DOM globals on import, so they must be in place first.
 			await import(bundleUrl)
-			await settle(happyWindow.document, quietPeriod, timeout)
+			await settle(happyWindow.document, fetcher.reading, quietPeriod, timeout)
 
 			// Sent before shutting down, see `send`
-			rendered(serialize(happyWindow.document, new URL(root).origin))
+			rendered({ html: serialize(happyWindow.document, new URL(root).origin), pendingFetches: fetcher.pending().map(pending => withoutOrigin(pending, root)) })
 		}
 		finally {
-			await shutDown(happyWindow, pendingIO)
+			// Rejects what's still waiting with an AbortError
+			fetcher.abort()
+			await shutDown(happyWindow)
 		}
 	}, { window: happyWindow, fetch: true })
 }
 
 // Route components load lazily, so the page isn't done when the bundle finishes evaluating,
 // and nothing tells us when it is. So this waits until the document goes `quietPeriod` without a change,
-// or `timeout` runs out, whichever comes first.
-async function settle(document: Window['document'], quietPeriod: number, timeout: number): Promise<void> {
+// or `timeout` runs out, whichever comes first. Reading a file for a `fetch` counts as a change, it's work the page is waiting on.
+async function settle(document: Window['document'], reading: () => boolean, quietPeriod: number, timeout: number): Promise<void> {
 	const started = Date.now()
 	let lastChange = started
 	let previous = ''
@@ -101,7 +109,7 @@ async function settle(document: Window['document'], quietPeriod: number, timeout
 	while (Date.now() - started < timeout) {
 		await tick(Math.min(10, quietPeriod))
 		const current = document.documentElement.outerHTML
-		if (current !== previous) {
+		if (current !== previous || reading()) {
 			previous = current
 			lastChange = Date.now()
 		}
@@ -122,11 +130,13 @@ function serialize(document: Window['document'], origin: string): string {
 	return doctype + document.documentElement.outerHTML
 }
 
-async function shutDown(happyWindow: Window, pendingIO: Array<() => void>): Promise<void> {
-	// Reject all pending fetch stubs with AbortError
-	for (const cancel of pendingIO) cancel()
-	pendingIO.length = 0
+// The made-up origin means nothing to whoever reads the warning, the path does
+function withoutOrigin(url: string, root: string): string {
+	const { origin } = new URL(root)
+	return url.startsWith(`${origin}/`) ? url.slice(origin.length) : url
+}
 
+async function shutDown(happyWindow: Window): Promise<void> {
 	// pagehide(persisted=false) triggers the framework's AbortController chain,
 	// which aborts component signals and clears all setInterval/setTimeout in components
 	happyWindow.dispatchEvent(new HappyEvent('pagehide'))

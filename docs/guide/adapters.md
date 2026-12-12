@@ -20,6 +20,16 @@ Each adapter handles two things: writing a catch-all fallback so the browser-sid
 - `routes.json`, a small JSON file the generated server reads at startup.
 - `server.mjs`, a ready-to-run Node server. Start it with `node dist/server.mjs`.
 
+### What runs during the pre-render
+
+Each page is pre-rendered by booting the built app in [happy-dom](https://github.com/capricorn86/happy-dom) at that page's URL and writing the document once it stops changing. Your routes and components run as they would in a browser, with a few differences:
+
+- There's no network. A `fetch` for a file in the build output, like your own `public/beans.json`, is answered from disk, under the base path like on the site. Every other request (another origin, a `POST`, a file that isn't there) never answers, and the page is written without what it would have brought. The build warns about each page that was still waiting, and the page fills in once the app runs in the browser.
+- Browser storage is empty, so a page built from `localStorage` is written as a first-time visitor would see it.
+- `IntersectionObserver`, `ResizeObserver` and `matchMedia` are there but never report anything.
+
+The page counts as done once the document goes 30ms without a change, and it's written after 2 seconds whatever it looks like. A page that loads in steps with pauses in between can raise both with `rootedManifest({ prerender: { quietPeriod, timeout } })`.
+
 ## Picking an adapter
 
 | Host | Package |

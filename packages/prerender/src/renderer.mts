@@ -88,13 +88,28 @@ export async function renderer<T>(options: RendererOptions, use: (render: Render
 		const url = new URL(staticPath.slice(1), root).href
 		const job = { html: options.html, url, root: root.href, outputDirectory: options.outputDirectory, bundleUrl, quietPeriod, timeout }
 		const result = await limit(() => runWorker(job))
-		if ('html' in result) return result.html
+		if ('html' in result) {
+			warnAboutPendingFetches(options.logger, staticPath, result.pendingFetches)
+			return result.html
+		}
 
 		options.logger.warn(`[prerender] Rendering ${staticPath} failed: ${result.error}. Keeping the plain shell for it.`)
 		return undefined
 	}
 
 	return use(render)
+}
+
+// A page written while it still waits for data is missing that data, and nothing else would say so
+function warnAboutPendingFetches(logger: RendererOptions['logger'], staticPath: string, pendingFetches: string[]): void {
+	if (!pendingFetches.length) return
+
+	const urls = pendingFetches.map(url => `  ${url}`).join('\n')
+	logger.warn(
+		`[prerender] ${staticPath} was written while it was still waiting for:\n${urls}\n`
+		+ 'The pre-render only answers fetches for files in the build output, so whatever these would have shown is missing from that page. '
+		+ 'It renders in the browser once the app runs.',
+	)
 }
 
 function findBundle(options: RendererOptions, root: URL): string | undefined {

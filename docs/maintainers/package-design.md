@@ -148,7 +148,9 @@ The whole document rather than just the body, because the app writes to `<head>`
 Every page gets its own worker thread. That's the only way to get a fresh module graph in Node: an ES module is evaluated once per thread, so an app booted once and navigated from route to route carries everything over, stylesheets, stores and components included. It also means the fake DOM never touches the build's own `globalThis`.
 The cost is a full boot per page. Pages render side by side, as many as the machine has cores.
 
-Nothing tells the renderer when a page is done, since route components load lazily. So it waits until the document has gone 30ms without a change, 2 seconds at most per page. An app changes both with `rootedManifest({ prerender: { quietPeriod, timeout } })`, which reaches the adapter through the `prerenderSettings` plugin, the same way `@rooted/seo` is found.
+There's no network in the worker. `fetch` is answered from the build output when it asks for a file under the app's base (`renderer/output-fetch.mts`), so a route that loads its own `public/*.json` renders with its data. Anything else stays pending until the page is written, then rejects with an `AbortError`. A page written with a request still pending gets a build warning naming the URLs, because it's missing whatever they would have shown (#584).
+
+Nothing tells the renderer when a page is done, since route components load lazily. So it waits until the document has gone 30ms without a change, 2 seconds at most per page. Reading a file for a `fetch` counts as a change. An app changes both with `rootedManifest({ prerender: { quietPeriod, timeout } })`, which reaches the adapter through the `prerenderSettings` plugin, the same way `@rooted/seo` is found.
 
 happy-dom can do this on its own: its `Browser` loads each page's scripts itself, in a fresh window. It can't run a Vite bundle yet, though. Its module compiler doesn't rewrite `import.meta` after a `?`, and Vite's preload helper does exactly that. Once that's fixed, the worker can go, and so can `@rooted/dom-globals` for the pre-render.
 

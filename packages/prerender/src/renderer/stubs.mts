@@ -3,12 +3,9 @@ const nodeSetTimeout = globalThis.setTimeout.bind(globalThis)
 
 /**
  * Puts no-op versions of the browser APIs happy-dom lacks or that would keep the build waiting onto `window`.
- * Every `fetch` call stays pending until its entry in `pendingIO` is called, which rejects it with an `AbortError`.
+ * `fetch` isn't one of them, see `outputFetch`.
  */
-export function installStubs(window: Record<string, unknown>, pendingIO: Array<() => void>): void {
-	window['fetch'] = () => new Promise((_resolve: unknown, reject: (error: unknown) => void) => {
-		pendingIO.push(() => reject(new DOMException('The operation was aborted', 'AbortError')))
-	})
+export function installStubs(window: Record<string, unknown>): void {
 	window['matchMedia'] = (query: string) => ({
 		matches: false, media: query, onchange: undefined,
 		addListener: () => {}, removeListener: () => {},
