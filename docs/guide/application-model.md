@@ -163,4 +163,14 @@ This is a convention, not a requirement. The runtime does not look at folder nam
 - A layout system. Use components and gates.
 - A data layer. Use `fetch` or whatever data tool you prefer. Pass results to components through the mount context's `options`.
 
+For a data file of your own, put it in `public/` and fetch it through `href.path`, which puts the base path in front, the same as it does for links. A plain `fetch('/beans.json')` misses the file once the app is served from a subfolder:
+
+```ts
+import { href } from '@rooted/router'
+
+const response = await fetch(href.path('/beans.json').href)
+```
+
+Files in the build output are also answered during the [pre-render](./adapters.md#what-runs-during-the-pre-render), so a route that loads one this way is written with its data in it.
+
 The framework's job stops at the component model, the router, the store, and the SEO tooling. Everything above that is yours.
