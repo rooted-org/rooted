@@ -8,6 +8,13 @@
 	- PR guide: ../docs/contributing/pull-requests.md
 -->
 
+<!--
+	> [!NOTE]
+	> Get the issue assigned to you before you start work on it.
+	> An assigned issue is taken, and so is one with an open PR.
+	> See: ../CONTRIBUTING.md#picking-up-an-issue
+-->
+
 <!-- Pull request for ... -->
 
 ## Definition Of Done
