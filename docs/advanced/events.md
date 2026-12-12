@@ -46,7 +46,7 @@ element('input', {
 })
 ```
 
-Handlers can be `async`. The return value is awaited internally but the event listener does not block.
+Handlers can be `async`. The listener doesn't wait for the promise, and nothing catches it: if it rejects, that's an unhandled rejection, which the `'global'` channel below does see.
 
 ## Page events
 
