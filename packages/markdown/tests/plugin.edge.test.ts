@@ -85,4 +85,22 @@ describe('rootedMarkdown(), files that are easy to get wrong', () => {
 		// Assert
 		expect(module.html).toBe('<textarea>\n  keep\n</textarea>')
 	})
+
+	test('a file that opens with a --- rule keeps its first section in the html', async () => {
+		// Act
+		const module = await load('---\n\nSome intro\n\n---\n\nBody\n')
+
+		// Assert
+		expect(module.frontmatter).toEqual({})
+		expect(module.html).toBe(renderedInOneGo('---\n\nSome intro\n\n---\n\nBody\n'))
+	})
+
+	test('a frontmatter block that is a yaml list is kept as markdown, so frontmatter is always an object', async () => {
+		// Act
+		const module = await load('---\n- a\n- b\n---\nBody\n')
+
+		// Assert
+		expect(module.frontmatter).toEqual({})
+		expect(module.html).toContain('<li>a</li>')
+	})
 })
