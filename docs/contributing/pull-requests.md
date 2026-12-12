@@ -34,6 +34,7 @@ Keep the title under 80 characters. The body is for detail.
 
 The [PR template](../../.github/pull_request_template.md) is auto-applied to new PRs. The shape:
 
+- A note, in an HTML comment so it doesn't show up in the PR, reminding you to have the issue assigned to you first (see [Picking up an issue](../../CONTRIBUTING.md#picking-up-an-issue)).
 - A short summary. Three sentences is plenty for most PRs.
 - The [Definition Of Done](#definition-of-done) checklist (below).
 
