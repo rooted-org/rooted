@@ -271,6 +271,12 @@ The options type flows through. If you forget a required field, TypeScript compl
 
 Options are passed in once, at mount time. They do not update. If you need a value to change, use a [store](./state.md).
 
+## Moving and remounting
+
+Moving a component, by appending its host somewhere else while it's on the page, doesn't mount it again. Its content, listeners and `signal` stay as they are, so reordering a list of components by re-appending them is fine.
+
+Taking it out of the page and putting it back later is a new mount. The `signal` aborted when it left, so `onMount` runs again, on an emptied host, with a fresh `signal`. Keep state you want to survive that in a store or in the options, not in the DOM.
+
 ## Listeners and the signal
 
 Pass `on` as a property of an `element()` call to attach a listener. The listener is removed automatically when the component unmounts.

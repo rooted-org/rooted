@@ -74,19 +74,20 @@ export abstract class RootedElement extends HTMLElement {
 	}
 
 	/**
-	 * Called once after the element is connected to the document. Build child nodes, attach listeners, start timers here.
+	 * Called after the element is connected to the document. Build child nodes, attach listeners, start timers here.
+	 * Moving the element (appending it somewhere else while it's connected) doesn't call it again.
+	 * Taking it out of the document and putting it back later does, after {@link onUnmount} has run.
 	 *
 	 * The first connect runs it right away, inside the `append` (or whatever call) that connected the element.
 	 * So mount order is parent first, then each child as the parent appends it.
 	 * Pre-rendering always mounts right away too.
 	 *
-	 * After that it's deferred via `queueMicrotask`, and only fires when the element is truly connected,
-	 * not when it's being re-parented.
+	 * After that it's deferred via `queueMicrotask`, and only fires when the element is truly connected after a real unmount, not when it's being re-parented.
 	 */
 	protected abstract onMount(): void
 
 	/**
-	 * Called once after the element is disconnected. Override to clean up anything started in {@link onMount}. Defaults to a no-op.
+	 * Called after the element is disconnected. Override to clean up anything started in {@link onMount}. Defaults to a no-op.
 	 *
 	 * Deferred via `queueMicrotask` and only fires when the element is truly disconnected, not when it's being re-parented.
 	 */
@@ -95,30 +96,33 @@ export abstract class RootedElement extends HTMLElement {
 	}
 
 	#hasMounted = false
+	#mounted = false
 
 	connectedCallback() {
 		// The first mount can't be a re-parent, and pre-rendering has no re-parents to wait for:
 		// mount now, so whoever appended this sees its content straight away.
 		if (!this.#hasMounted || environment.is('preRenderer')) {
-			this.#mount()
+			if (!this.#mounted) this.#mount()
 			return
 		}
 		queueMicrotask(() => {
-			// Skip re-parenting
-			if (!this.isConnected) return
+			// Skip re-parenting: a move disconnects and reconnects in one go, and the disconnect never unmounted
+			if (!this.isConnected || this.#mounted) return
 			this.#mount()
 		})
 	}
 
 	#mount() {
 		this.#hasMounted = true
+		this.#mounted = true
 		this.onMount()
 	}
 
 	disconnectedCallback() {
 		queueMicrotask(() => {
 			// Skip re-parenting
-			if (this.isConnected) return
+			if (this.isConnected || !this.#mounted) return
+			this.#mounted = false
 			this.onUnmount()
 		})
 	}

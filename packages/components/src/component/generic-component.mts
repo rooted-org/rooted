@@ -78,8 +78,9 @@ export class GenericComponent extends RootedElement {
 		applyContentStyleFallback(this)
 		applyScope(this, component.styles)
 
-		// Re-create to cover remounting
-		this.abortController?.abort('remounted')
+		// Mounting again after an unmount starts from an empty host: what the last mount built
+		// is still here, but its listeners went with the old signal
+		if (this.abortController) this.replaceChildren()
 		this.abortController = new AbortController()
 		pageAbortSignal.addEventListener('abort', reason => this.abortController.abort(reason), {
 			// Un register on unmount if the page is still alive

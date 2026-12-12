@@ -131,4 +131,18 @@ describe('the mount context', () => {
 		// Assert
 		expect(context.signal.aborted).toBe(true)
 	})
+
+	test('the signal survives moving the host somewhere else', async () => {
+		// Arrange
+		const { host, context } = mount()
+		const elsewhere = document.createElement('section')
+		document.body.append(elsewhere)
+
+		// Act
+		elsewhere.append(host)
+		await settle()
+
+		// Assert
+		expect(context.signal.aborted).toBe(false)
+	})
 })
