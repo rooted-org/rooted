@@ -19,6 +19,25 @@ const imageCacheEntry: RuntimeCaching = {
 }
 
 /**
+ * What the worker precaches. vite-plugin-pwa's default only takes scripts, stylesheets and HTML,
+ * which leaves out the app's own data files, icons and fonts, so a page that needs one breaks offline.
+ * Host config files and `routes.json` are build output too, but they're for the host,
+ * and a host that doesn't serve them would fail the worker's install. `robots.txt`, `llms.txt` and the sitemaps are for crawlers, so they stay out as well.
+ */
+export const precacheGlobPatterns = [
+	'**/*.{js,css,html,wasm,webmanifest}',
+	'**/*.{json,svg,png,jpg,jpeg,gif,webp,avif,ico}',
+	'**/*.{woff,woff2,ttf,otf}',
+]
+export const precacheGlobIgnores = [
+	// Workbox's own default, which setting globIgnores replaces
+	'**/node_modules/**/*',
+	'routes.json',
+	// Like Azure's staticwebapp.config.json
+	'**/*.config.json',
+]
+
+/**
  * The web manifest, minus the icons: those depend on the Vite root, which nobody knows yet at this point,
  * so `pwaAssetsPlugin` fills them in from its `config` hook.
  */
@@ -63,6 +82,8 @@ export function pwaPresetOptions(
 		workbox: {
 			sourcemap: !minify,
 			navigateFallbackDenylist: [/\.\w+$/],
+			globPatterns: precacheGlobPatterns,
+			globIgnores: precacheGlobIgnores,
 			runtimeCaching: [imageCacheEntry, ...(runtimeCaching ?? [])],
 			// Workbox puts these at the very top of the worker, ahead of its own listeners.
 			...(workerScripts && { importScripts: workerScripts }),

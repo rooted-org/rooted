@@ -114,7 +114,7 @@ export default rootedManifest({
 
 rooted puts a `CacheFirst` rule for images in front of yours, so a rule of your own matching image URLs won't get a look in. Workbox routing is first match wins.
 
-Everything the build emits is precached, so your own assets need no rule.
+The precache takes what the build emits that a page can use: scripts, stylesheets, HTML, JSON, images, fonts, wasm and the web manifest, `public/` included. So a route that fetches its own `public/data.json` still works offline, without a rule. What's left out is meant for the host or for crawlers: `routes.json`, host config files like `staticwebapp.config.json`, `robots.txt`, `llms.txt`, the sitemaps and source maps. Files over workbox's 2 MB limit are skipped too, without a warning. The flip side: every image in `public/` is downloaded when the worker installs, so an app with a big image folder makes that first install heavier. Anything the precache leaves out that a page needs offline goes in `runtimeCaching`.
 
 Once the worker is installed, it answers every navigation with a page from the precache. With an [adapter](./adapters.md) in the config that's the adapter's fallback file (`404.html` unless the adapter calls it something else), the plain app shell, and the router renders the page from there. It isn't `index.html`, because the adapter pre-renders the home page into that, and you'd see the home page until the app had started. Without an adapter it's workbox's default, `index.html`, which is still the plain shell then.
 
