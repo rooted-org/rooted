@@ -86,12 +86,15 @@ on('global', 'unhandled-error', (event) => {
 
 ### What gets filtered
 
-Rooted does not surface every unhandled error. The `'unhandled-error'` listener filters out two classes of noise:
+Rooted does not surface every unhandled error. The `'unhandled-error'` listener filters out noise:
 
 - **Cross-origin script errors.** `'Script error.'` with `lineno === 0` and `colno === 0` is the browser's signal for an opaque cross-origin failure. There's nothing useful to log.
-- **Browser extension errors.** Errors whose stack frame originates from `chrome-extension://`, `moz-extension://`, `safari-extension://`, or `about:srcdoc` are extensions running in the page, not your app.
+- **Browser extension errors.** Errors whose first stack frame is in `chrome-extension://`, `moz-extension://`, `safari-extension://`, or `about:srcdoc` are extensions running in the page, not your app.
+- **Other origins.** Errors whose first stack frame is a script on another origin, like a library from a CDN or an analytics snippet.
 
-The filter checks the error's stack frame against the page origin. If you need the unfiltered events, listen on `window` directly:
+The stack is read in the formats Chrome, Firefox and Safari write. A rejection with nothing to check, like `Promise.reject('timeout')` or a rejected plain object, is kept: it came from code on the page, and that's usually yours.
+
+If you need the unfiltered events, listen on `window` directly:
 
 ```ts
 on('window', 'error', () => { /* every error, including extensions */ })

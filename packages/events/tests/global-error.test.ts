@@ -113,12 +113,105 @@ describe('isApplicationErrorError — PromiseRejectionEvent', () => {
 		expect(isApplicationErrorError(fakeRejection(error))).toBe(false)
 	})
 
-	test('returns false when reason has no stack (cannot verify origin)', () => {
-		expect(isApplicationErrorError(fakeRejection('a plain string rejection'))).toBe(false)
+	test('keeps a rejection whose reason is a plain string, there is nothing that says it is foreign', () => {
+		// Act
+		const result = isApplicationErrorError(fakeRejection('a plain string rejection'))
+
+		// Assert
+		expect(result).toBe(true)
 	})
 
-	test('returns false when reason is absent', () => {
-		expect(isApplicationErrorError(fakeRejection(undefined))).toBe(false)
+	test('keeps a rejection without a reason', () => {
+		// Act
+		const result = isApplicationErrorError(fakeRejection(undefined))
+
+		// Assert
+		expect(result).toBe(true)
+	})
+
+	test('keeps a rejection whose reason is an object without a stack', () => {
+		// Act
+		const result = isApplicationErrorError(fakeRejection({ status: 500, message: 'Server error' }))
+
+		// Assert
+		expect(result).toBe(true)
+	})
+
+	test('reads the stack format Firefox writes', () => {
+		// Arrange
+		vi.stubGlobal('location', { origin: 'https://app.test' })
+		const error = new Error('async boom')
+		error.stack = 'doWork@https://app.test/src/worker.js:22:5\nasync*run@https://app.test/src/main.js:3:1\n'
+
+		// Act
+		const result = isApplicationErrorError(fakeRejection(error))
+
+		// Assert
+		expect(result).toBe(true)
+	})
+
+	test('reads the stack format Safari writes for an anonymous function', () => {
+		// Arrange
+		vi.stubGlobal('location', { origin: 'https://app.test' })
+		const error = new Error('async boom')
+		error.stack = '@https://app.test/src/worker.js:22:5'
+
+		// Act
+		const result = isApplicationErrorError(fakeRejection(error))
+
+		// Assert
+		expect(result).toBe(true)
+	})
+
+	test('still drops an extension in the Firefox stack format', () => {
+		// Arrange
+		vi.stubGlobal('location', { origin: 'https://app.test' })
+		const error = new Error('ext error')
+		error.stack = 'inject@moz-extension://abc/inject.js:1:1\n'
+
+		// Act
+		const result = isApplicationErrorError(fakeRejection(error))
+
+		// Assert
+		expect(result).toBe(false)
+	})
+
+	test('reads an async frame in the stack format Chrome writes', () => {
+		// Arrange
+		vi.stubGlobal('location', { origin: 'https://app.test' })
+		const error = new Error('async boom')
+		error.stack = 'Error: async boom\n    at async doWork (https://app.test/src/worker.js:22:5)'
+
+		// Act
+		const result = isApplicationErrorError(fakeRejection(error))
+
+		// Assert
+		expect(result).toBe(true)
+	})
+
+	test('keeps the whole URL when it has an @ in it, like vite\'s /@fs/ paths', () => {
+		// Arrange
+		const error = new Error('dev')
+		error.stack = 'load@http://localhost:5173/@fs/app/src/main.mts:4:2'
+
+		// Act
+		const event = UnhandledErrorEvent.forRejection(fakeRejection(error))
+
+		// Assert
+		expect(event.filename).toBe('http://localhost:5173/@fs/app/src/main.mts')
+	})
+
+	test('a server on another port with the same start is another origin', () => {
+		// Arrange
+		vi.stubGlobal('location', { origin: 'http://localhost:3000' })
+		const error = new Error('other server')
+		error.stack = 'Error: other server\n    at fn (http://localhost:30000/lib.js:1:1)'
+
+		// Act
+		const result = isApplicationErrorError(fakeRejection(error))
+
+		// Assert
+		expect(result).toBe(false)
 	})
 })
 
