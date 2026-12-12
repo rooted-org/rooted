@@ -115,7 +115,8 @@ export type RouterOptions = {
  * it's then passed to `reportError`, so it reaches `window`'s `error` event like any uncaught exception.
  * A failing route competes on specificity like any other, so a broader fallback route doesn't hide it.
  *
- * Route results are cached by pathname so `resolve` is only called once per unique path visited.
+ * Nothing is cached: `resolve` runs on every navigation that changes the path.
+ * One that only changes the query string, hash or history state keeps the rendered route.
  *
  * @example
  * ```ts
