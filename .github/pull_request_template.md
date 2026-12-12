@@ -8,6 +8,9 @@
 	- PR guide: ../docs/contributing/pull-requests.md
 -->
 
+> [!NOTE]
+> Get the issue assigned to you before you start work on it. An assigned issue is taken, and so is one with an open PR. See [Picking up an issue](https://github.com/rooted-org/rooted/blob/main/CONTRIBUTING.md#picking-up-an-issue).
+
 <!-- Pull request for ... -->
 
 ## Definition Of Done
