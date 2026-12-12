@@ -7,6 +7,7 @@ import { withDomGlobals } from '@rooted/dom-globals'
 import { deferLoadEvents } from './load-events.mts'
 import { outputFetch } from './output-fetch.mts'
 import { serveOutput } from './output-hooks.mts'
+import { serialize } from './serialize.mts'
 import { installStubs } from './stubs.mts'
 
 /** What the renderer hands a worker: one page to boot and serialize. */
@@ -115,19 +116,6 @@ async function settle(document: Window['document'], reading: () => boolean, quie
 		}
 		else if (Date.now() - lastChange >= quietPeriod) return
 	}
-}
-
-// The origin is made up, so a URL on it would point at the visitor's own machine.
-// Vite's preload helper writes its links that way, and so does anything else built from `import.meta.url`.
-function serialize(document: Window['document'], origin: string): string {
-	for (const attribute of ['href', 'src']) {
-		for (const element of document.querySelectorAll(`[${attribute}^="${origin}/"]`)) {
-			element.setAttribute(attribute, element.getAttribute(attribute)?.slice(origin.length) ?? '')
-		}
-	}
-
-	const doctype = document.doctype ? `<!DOCTYPE ${document.doctype.name}>\n` : ''
-	return doctype + document.documentElement.outerHTML
 }
 
 // The made-up origin means nothing to whoever reads the warning, the path does

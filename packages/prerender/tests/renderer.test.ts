@@ -263,6 +263,23 @@ describe('renderer()', () => {
 		expect(html).toContain('<div id="app"><img src="/app/assets/logo.png"></div>')
 	})
 
+	test.each([
+		['an image\'s srcset', "const image = document.createElement('img'); image.srcset = `${asset} 1x, ${asset} 2x`; document.querySelector('#app').append(image)", '<img srcset="/a.png 1x, /a.png 2x">'],
+		['a meta tag\'s content', "const meta = document.createElement('meta'); meta.setAttribute('property', 'og:image'); meta.content = asset; document.head.append(meta)", '<meta property="og:image" content="/a.png">'],
+		['a url() in an inline style', "const box = document.createElement('div'); box.style.backgroundImage = `url(${asset})`; document.querySelector('#app').append(box)", 'url(&quot;/a.png&quot;)'],
+		['a form\'s action', "const form = document.createElement('form'); form.action = asset; document.querySelector('#app').append(form)", '<form action="/a.png">'],
+	])('makes the URL in %s root-relative too', async (_name, code, expected) => {
+		// Arrange
+		const options = await buildOutput(`const asset = new URL('./a.png', import.meta.url).href\n${code}\n`)
+
+		// Act
+		const html = await renderer(options, render => render('/'))
+
+		// Assert
+		expect(html).toContain(expected)
+		expect(html).not.toContain('http://localhost')
+	})
+
 	test('leaves URLs on other origins alone', async () => {
 		// Arrange
 		const options = await buildOutput(
