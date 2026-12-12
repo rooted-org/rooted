@@ -54,6 +54,17 @@ describe('catchAllPrefixes()', () => {
 })
 
 describe('createCatchAllMatcher()', () => {
+	test('matches the percent-encoded path a browser sends for a prefix outside ASCII', () => {
+		// Arrange
+		const matches = createCatchAllMatcher({ staticPaths: [], dynamicPatterns: ['/über/:slug/'] })
+
+		// Act
+		const matched = matches('/%C3%BCber/x/')
+
+		// Assert
+		expect(matched).toBe(true)
+	})
+
 	test('matches a dynamic route', () => {
 		// Arrange
 		const matches = createCatchAllMatcher({ staticPaths: [], dynamicPatterns: ['/recipe/:id/'] })

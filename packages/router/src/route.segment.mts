@@ -24,6 +24,20 @@ export function decodeTokenSegment(segment: string, isWildcard: boolean): string
 	}
 }
 
+// What a browser percent-encodes in a URL's path: controls, space, " # < > ? ` { } and everything past ASCII.
+// Anything else, a % included, is written as it is.
+// eslint-disable-next-line no-control-regex -- controls are exactly what a browser encodes
+const pathEncodeSet = /[\u0000-\u0020"#<>?`{}\u007F]|[^\u0000-\u007F]/gu
+
+/**
+ * Writes the constant text of a route pattern the way it shows up in `location.pathname`,
+ * so `/café/` in a pattern is compared with `/caf%C3%A9/` in the URL.
+ * Unlike {@link encodeTokenValue} it leaves `/`, `+`, `:` and friends alone, the same as a browser does in a path.
+ */
+export function encodePathText(text: string): string {
+	return text.replaceAll(pathEncodeSet, character => encodeURIComponent(character))
+}
+
 function dateSegment(date: Date): string {
 	const iso = date.toISOString()
 	return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso

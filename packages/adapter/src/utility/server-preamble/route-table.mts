@@ -17,7 +17,14 @@ const prefix = base.replace(/\\/$/, '')
 // that really are routes redirect, so files, and anything the app does not know
 // about, are left alone.
 const slashed = (value) => value.endsWith('/') ? value : value + '/'
-const knownStatic = new Set(['/', ...staticRoutes.map(slashed)])
+// Requests arrive percent-encoded, the route table is written as typed: compare decoded segments.
+// Per segment, so an encoded slash can't pass for a real one, and joined on a character no path has.
+const decodeSegments = (pathname) => {
+  try { return pathname.split('/').map(segment => decodeURIComponent(segment)) }
+  catch { return undefined }
+}
+const segmentsKey = (segments) => segments.join('\\u0000')
+const knownStatic = new Set(['/', ...staticRoutes.map(slashed)].map(path => segmentsKey(path.split('/'))))
 const knownDynamic = dynamicRoutes.map(route => slashed(route).split('/'))
 // A :param takes one non-empty segment, a *wildcard one or more.
 const segmentMatches = (segment, part) =>
@@ -34,8 +41,9 @@ const matchesPattern = (pattern, parts) => {
     && parts.slice(wildcardIndex, tailStart).every(part => part !== '')
 }
 const isRoute = (pathname) => {
-  if (knownStatic.has(pathname)) return true
-  const parts = pathname.split('/')
+  const parts = decodeSegments(pathname)
+  if (!parts) return false
+  if (knownStatic.has(segmentsKey(parts))) return true
   return knownDynamic.some(pattern => matchesPattern(pattern, parts))
 }
 

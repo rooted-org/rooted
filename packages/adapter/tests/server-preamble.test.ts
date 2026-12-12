@@ -23,6 +23,7 @@ const routeSets = {
 	overlapping: { staticPaths: ['/recipe/new/'], dynamicPatterns: ['/recipe/:id/'] },
 	wildcard: { staticPaths: [], dynamicPatterns: ['/tags/*rest/'] },
 	wildcardAfterParameter: { staticPaths: [], dynamicPatterns: ['/docs/:version/*path/'] },
+	notAscii: { staticPaths: ['/café/', '/a/b/'], dynamicPatterns: ['/über/:slug/'] },
 } satisfies Record<string, Routes>
 
 type RouteSetName = keyof typeof routeSets
@@ -57,6 +58,12 @@ const routeCases: Array<[RouteSetName, string, boolean]> = [
 	['wildcard', '/other/sf/', false],
 	['wildcardAfterParameter', '/docs/2/guide/routing/', true],
 	['wildcardAfterParameter', '/docs/2/', false],
+	// Browsers send the path percent-encoded, the manifest has it as typed
+	['notAscii', '/caf%C3%A9/', true],
+	['notAscii', '/café/', true],
+	['notAscii', '/%C3%BCber/x/', true],
+	['notAscii', '/a%2Fb/', false],
+	['notAscii', '/caf%E9/', false],
 ]
 
 /** [route set, base, url, expected Location or undefined] */

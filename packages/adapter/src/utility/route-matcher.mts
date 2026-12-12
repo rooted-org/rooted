@@ -1,3 +1,4 @@
+import { decodeSegments, segmentsKey } from './decode-pathname.mts'
 import { matchPatternSegments } from './route-pattern.mts'
 
 /** Adds the trailing slash that every route path is written with. */
@@ -12,7 +13,8 @@ export function looksLikeFile(pathname: string): boolean {
 
 /**
  * Tells app routes apart from everything else, with the same semantics as the router in the generated `server.mjs`:
- * a `:param` matches exactly one non-empty segment, a `*wildcard` one or more, and the rest of the path is compared as written.
+ * a `:param` matches exactly one non-empty segment, a `*wildcard` one or more, and the rest of the path is compared as written,
+ * after undoing the request's percent-encoding, so a `/café/` route matches the `/caf%C3%A9/` a browser asks for.
  *
  * Keep it that way. The point of this matcher is that `vite dev` and the built server agree on what counts as a route,
  * so a broken link fails in both.
@@ -28,12 +30,13 @@ export function looksLikeFile(pathname: string): boolean {
 export function createRouteMatcher(
 	routes: { staticPaths: string[], dynamicPatterns: string[] },
 ): (pathname: string) => boolean {
-	const staticPaths = new Set(['/', ...routes.staticPaths.map(withTrailingSlash)])
+	const staticPaths = new Set(['/', ...routes.staticPaths.map(withTrailingSlash)].map(path => segmentsKey(path.split('/'))))
 	const dynamicPatterns = routes.dynamicPatterns.map(pattern => withTrailingSlash(pattern).split('/'))
 
 	return (pathname: string) => {
-		if (staticPaths.has(pathname)) return true
-		const parts = pathname.split('/')
+		const parts = decodeSegments(pathname)
+		if (!parts) return false
+		if (staticPaths.has(segmentsKey(parts))) return true
 		return dynamicPatterns.some(pattern => matchPatternSegments(pattern, parts))
 	}
 }

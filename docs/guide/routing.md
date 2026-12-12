@@ -53,6 +53,8 @@ Built-ins: `String`, `Number`, `Boolean`, `BigInt`, `Date`. Pass any of them as 
 
 If a page should take `Infinity` as well, give it a second route with a constant token for it: `` route`/limit/${token('limit', ['Infinity'])}/` `` next to the `Number` one, both resolving to the same component.
 
+The text of a pattern itself can hold anything a URL path can, ``route`/über-uns/` `` included. It's compared with the percent-encoded path the browser has, and the adapters do the same for the requests they get.
+
 Token values are percent-encoded when `href.for` builds a path and decoded before a token reads them, so `tokens.name` is `'José'` and not `'Jos%C3%A9'`. A `Date` is written as `2026-12-09` when it's midnight UTC and as a full `toISOString()` timestamp otherwise. That's UTC on purpose: a `Date` made from `'2026-12-09'` is midnight UTC, and the same date has to come back whatever time zone the visitor is in.
 
 ### Constant values
