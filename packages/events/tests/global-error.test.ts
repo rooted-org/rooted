@@ -201,6 +201,50 @@ describe('isApplicationErrorError — PromiseRejectionEvent', () => {
 		expect(event.filename).toBe('http://localhost:5173/@fs/app/src/main.mts')
 	})
 
+	test('drops a srcdoc frame when the page has no srcdoc iframe of its own', () => {
+		// Arrange
+		document.body.replaceChildren()
+		const error = new Error('injected')
+		error.stack = 'Error: injected\n    at run (about:srcdoc:3:7)'
+
+		// Act
+		const result = isApplicationErrorError(fakeRejection(error))
+
+		// Assert
+		expect(result).toBe(false)
+	})
+
+	test('keeps a srcdoc frame when the page has a same-origin srcdoc iframe', () => {
+		// Arrange
+		const frame = Object.assign(document.createElement('iframe'), { srcdoc: '<p>widget</p>' })
+		Object.defineProperty(frame, 'contentDocument', { value: document.implementation.createHTMLDocument() })
+		document.body.replaceChildren(frame)
+		const error = new Error('widget')
+		error.stack = 'Error: widget\n    at run (about:srcdoc:3:7)'
+
+		// Act
+		const result = isApplicationErrorError(fakeRejection(error))
+
+		// Assert
+		expect(result).toBe(true)
+	})
+
+	test('drops a srcdoc frame when the only srcdoc iframe is sandboxed onto another origin', () => {
+		// Arrange
+		const frame = Object.assign(document.createElement('iframe'), { srcdoc: '<p>widget</p>' })
+		// eslint-disable-next-line unicorn/no-null -- what a browser gives for a cross-origin frame
+		Object.defineProperty(frame, 'contentDocument', { value: null })
+		document.body.replaceChildren(frame)
+		const error = new Error('widget')
+		error.stack = 'Error: widget\n    at run (about:srcdoc:3:7)'
+
+		// Act
+		const result = isApplicationErrorError(fakeRejection(error))
+
+		// Assert
+		expect(result).toBe(false)
+	})
+
 	test('a server on another port with the same start is another origin', () => {
 		// Arrange
 		vi.stubGlobal('location', { origin: 'http://localhost:3000' })

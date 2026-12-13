@@ -106,15 +106,27 @@ const extensionProtocols = [
 	'chrome-extension://',
 	'moz-extension://',
 	'safari-extension://',
-	'about:srcdoc',
 ]
+
+// A srcdoc frame shares the page's origin unless it's sandboxed, and its contentDocument is only readable then
+function hasSameOriginSrcdocFrame(): boolean {
+	return [...document.querySelectorAll('iframe[srcdoc]')].some((frame) => {
+		try {
+			return (frame as HTMLIFrameElement).contentDocument !== null
+		}
+		catch {
+			return false
+		}
+	})
+}
 
 /**
  * Returns `true` when the error came from the app rather than from something else running on the page.
  * Filters out:
  *
  * - Cross-origin script errors (`'Script error.'`, or `lineno` and `colno` both 0). Browsers strip the details, so there's nothing useful to report.
- * - Errors whose first stack frame is in a browser extension (`chrome-extension://`, `moz-extension://`, `safari-extension://`, `about:srcdoc`).
+ * - Errors whose first stack frame is in a browser extension (`chrome-extension://`, `moz-extension://`, `safari-extension://`).
+ * - Errors whose first stack frame is in an `about:srcdoc` frame, unless the page has a srcdoc iframe on its own origin. Extensions inject those too, so without one of yours it's taken as theirs.
  * - Errors whose first stack frame is a script on another origin, like a CDN-hosted library or an analytics snippet.
  *
  * A rejection with nothing to check, because its reason isn't an `Error` or has no stack (`Promise.reject('timeout')`, `reject()`),
@@ -142,6 +154,7 @@ export function isApplicationErrorError(event: ErrorEvent | PromiseRejectionEven
 
 	if (!filename) return !(event instanceof ErrorEvent)
 	if (extensionProtocols.some(protocol => filename.includes(protocol))) return false
+	if (filename.startsWith('about:srcdoc')) return hasSameOriginSrcdocFrame()
 
 	return filename.startsWith(`${globalThis.location.origin}/`)
 }
