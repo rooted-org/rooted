@@ -12,7 +12,7 @@ import { readCommits } from './commits/git-log.mts'
 
 function rangeSinceLastTag(): string {
 	try {
-		const lastTag = execSync('git describe --tags --abbrev=0', { encoding: 'utf8' }).trim()
+		const lastTag = execSync('git describe --tags --abbrev=0', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
 		return `${lastTag}..HEAD`
 	}
 	catch {
