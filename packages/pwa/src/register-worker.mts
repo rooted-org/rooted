@@ -63,7 +63,6 @@ export async function registerWorker(options: RegisterWorkerOptions = {}): Promi
 		})
 	}
 
-	// An aborted signal never fires `abort` again, so the interval would never be cleared
 	if (checkInterval !== false && !signal?.aborted) {
 		const polling = setInterval(checkForUpdate, checkInterval)
 		signal?.addEventListener('abort', () => clearInterval(polling), { once: true })
