@@ -39,6 +39,10 @@ export default defineConfig({
 				replacement: fileURLToPath(new URL('packages/elements/src/_module/elements.mts', import.meta.url)),
 			},
 			{
+				find: '@rooted/components/css-loader',
+				replacement: fileURLToPath(new URL('packages/components/plugins/_module/css-loader.mts', import.meta.url)),
+			},
+			{
 				find: '@rooted/components/elements',
 				replacement: fileURLToPath(new URL('packages/components/src/_module/elements.mts', import.meta.url)),
 			},

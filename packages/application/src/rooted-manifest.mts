@@ -16,12 +16,15 @@ import { buildWebManifest, pwaPreset } from '../plugins/pwa-preset.mts'
 import { pwaRegisterPlugin } from '../plugins/pwa-register.mts'
 import { seoDefaultsPlugin } from '../plugins/seo-defaults.mts'
 
+import { isRootedModule } from './rooted-vendor.mts'
+
 import type { BuildEnvironmentOptions, ConfigEnv, UserConfig } from 'vite'
 
 function codeSplittingGroups(applicationGroups: CodeSplittingGroups): CodeSplittingGroups {
 	return [
 		// Group all @rooted/* packages into a single vendor chunk
-		{ name: 'vendor/@rooted', test: id => id.startsWith('@rooted') },
+		// Module ids are absolute paths, so it goes by where a module lives, not by its import specifier
+		{ name: 'vendor/@rooted', test: isRootedModule(process.cwd()) },
 		// Custom groups should be hit before the _shared in case they're grouped and in the folder
 		...applicationGroups,
 		// Chunk shared if not imported correctly
@@ -57,6 +60,10 @@ export type DetectorOptions = {
 export type RootedApplicationManifest = {
 	resolve?: UserConfig['resolve']
 	plugins?: UserConfig['plugins']
+	/**
+	 * Passed to rolldown's `output.codeSplitting`. Your `groups` come after rooted's `vendor/@rooted` group,
+	 * which gathers every `@rooted/*` package from `node_modules` into one chunk, and before the `_shared/` folder groups.
+	 */
 	codeSplitting?: CodeSplittingOptions
 	detectors?: DetectorOptions
 	treeshaking?: TreeshakeOptions
@@ -208,9 +215,8 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 					},
 					output: {
 						codeSplitting: {
-							groups: [
-								...codeSplittingGroups(manifest.codeSplitting?.groups ?? []),
-							],
+							...manifest.codeSplitting,
+							groups: codeSplittingGroups(manifest.codeSplitting?.groups ?? []),
 						},
 						...(mangle && {
 							entryFileNames: '[hash].js',
