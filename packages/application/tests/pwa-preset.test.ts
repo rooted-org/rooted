@@ -22,6 +22,7 @@ function options(manifest: Partial<RootedApplicationManifest> = {}) {
 		minify: false,
 		runtimeCaching: undefined,
 		workerScripts: manifest.workerScripts,
+		precache: manifest.precache,
 	})
 }
 
@@ -56,6 +57,7 @@ describe('pwaPresetOptions()', () => {
 			minify: false,
 			runtimeCaching: [apiCache],
 			workerScripts: undefined,
+			precache: undefined,
 		})
 
 		// Assert
@@ -115,13 +117,13 @@ describe('precache', () => {
 	})
 
 	// What workbox would glob from the build output with the preset's patterns
-	async function precached(files: string[]) {
+	async function precached(files: string[], precache?: RootedApplicationManifest['precache']) {
 		outputDirectory = await mkdtemp(path.join(tmpdir(), 'rooted-precache-'))
 		for (const file of files) {
 			await mkdir(path.dirname(path.join(outputDirectory, file)), { recursive: true })
 			await writeFile(path.join(outputDirectory, file), '')
 		}
-		const { workbox } = options()
+		const { workbox } = options({ precache })
 		return (await glob(workbox?.globPatterns ?? [], { cwd: outputDirectory, ignore: workbox?.globIgnores })).toSorted()
 	}
 
@@ -165,5 +167,16 @@ describe('precache', () => {
 
 		// Assert
 		expect(files).toEqual(['index.html'])
+	})
+
+	test('adds the app\'s own include and exclude globs to the defaults', async () => {
+		// Act
+		const files = await precached(['index.html', 'sounds/ding.mp3', 'photos/big.jpg', 'beans.json'], {
+			include: ['**/*.mp3'],
+			exclude: ['photos/**'],
+		})
+
+		// Assert
+		expect(files).toEqual(['beans.json', 'index.html', 'sounds/ding.mp3'])
 	})
 })

@@ -29,6 +29,10 @@ export const precacheGlobPatterns = [
 	'**/*.{json,svg,png,jpg,jpeg,gif,webp,avif,ico}',
 	'**/*.{woff,woff2,ttf,otf}',
 ]
+/**
+ * What the worker leaves out, even when `precacheGlobPatterns` matches it.
+ * An app's own `precache.exclude` is added to these.
+ */
 export const precacheGlobIgnores = [
 	// Workbox's own default, which setting globIgnores replaces
 	'**/node_modules/**/*',
@@ -57,13 +61,14 @@ export type PwaOptions = {
 	minify: boolean
 	runtimeCaching: RuntimeCaching[] | undefined
 	workerScripts: string[] | undefined
+	precache: RootedApplicationManifest['precache']
 }
 /**
  * The options handed to vite-plugin-pwa.
  * Split out from {@link pwaPreset} so the settings that decide how an update reaches the page can be asserted without booting Vite.
  */
 export function pwaPresetOptions(
-	{ manifest, webManifest, skipPwaGenerator, minify, runtimeCaching, workerScripts }: PwaOptions,
+	{ manifest, webManifest, skipPwaGenerator, minify, runtimeCaching, workerScripts, precache }: PwaOptions,
 ): Partial<VitePWAOptions> {
 	return {
 		// Utility for speeding up build times
@@ -82,8 +87,8 @@ export function pwaPresetOptions(
 		workbox: {
 			sourcemap: !minify,
 			navigateFallbackDenylist: [/\.\w+$/],
-			globPatterns: precacheGlobPatterns,
-			globIgnores: precacheGlobIgnores,
+			globPatterns: [...precacheGlobPatterns, ...(precache?.include ?? [])],
+			globIgnores: [...precacheGlobIgnores, ...(precache?.exclude ?? [])],
 			runtimeCaching: [imageCacheEntry, ...(runtimeCaching ?? [])],
 			// Workbox puts these at the very top of the worker, ahead of its own listeners.
 			...(workerScripts && { importScripts: workerScripts }),
