@@ -34,7 +34,7 @@ export async function renderMarkdownModule(
 ): Promise<MarkdownModule> {
 	// marked normalises line endings before lexing, so token offsets only line up with normalised source
 	const markdown = source.replaceAll(/\r\n?/g, '\n')
-	const { data, content } = matter(markdown)
+	const { data, content } = readFrontmatter(markdown)
 	const bodyStart = markdown.length - content.length
 
 	const tokens = marked.lexer(content)
@@ -57,6 +57,17 @@ export async function renderMarkdownModule(
 		code: output.toString(),
 		map: output.generateMap({ source: id, includeContent: true, hires: 'boundary' }),
 	}
+}
+
+/**
+ * Splits off the frontmatter, but only when the block between the fences is a YAML mapping.
+ * A file can open with a `---` thematic break, and the prose up to the next one is valid YAML too (a string),
+ * which would otherwise disappear into `frontmatter` and out of the page.
+ */
+function readFrontmatter(markdown: string): { data: Record<string, unknown>, content: string } {
+	const { data, content } = matter(markdown)
+	const isMapping = typeof data === 'object' && data !== null && !Array.isArray(data)
+	return isMapping ? { data, content } : { data: {}, content: markdown }
 }
 
 /** A piece of the markdown body and the HTML that replaces it. */

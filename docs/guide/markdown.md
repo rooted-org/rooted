@@ -58,6 +58,8 @@ html        // '<h1>About us</h1><p>We make <strong>things</strong>.'
 const { title } = frontmatter as { title: string }
 ```
 
+Values come through as JSON, so a YAML date like `published: 2024-01-02` arrives as the string `'2024-01-02T00:00:00.000Z'`, not a `Date`. A block that isn't a YAML mapping (a list, or plain prose under a file that opens with a `---` rule) isn't frontmatter: it stays in the page, and `frontmatter` is `{}`.
+
 There's no per-file frontmatter typing yet. If you have a lot of structured frontmatter, a small wrapper that validates and casts once is worth the trouble.
 
 ### Options
