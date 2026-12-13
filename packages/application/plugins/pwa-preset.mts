@@ -19,6 +19,30 @@ const imageCacheEntry: RuntimeCaching = {
 }
 
 /**
+ * What the worker precaches. vite-plugin-pwa's default only takes scripts, stylesheets and HTML,
+ * which leaves out the app's own data files, icons and fonts, so a page that needs one breaks offline.
+ * Host config files and `routes.json` are build output too, but they're for the host,
+ * and a host that doesn't serve them would fail the worker's install. `robots.txt`, `llms.txt` and the sitemaps are for crawlers, so they stay out as well.
+ */
+export const precacheGlobPatterns = [
+	'**/*.{js,css,html,wasm,webmanifest}',
+	'**/*.{json,svg,png,jpg,jpeg,gif,webp,avif,ico}',
+	'**/*.{woff,woff2,ttf,otf}',
+]
+/**
+ * What the worker leaves out, even when `precacheGlobPatterns` matches it.
+ * An app's own `precache.exclude` is added to these.
+ */
+export const precacheGlobIgnores = [
+	// Workbox's own default, which setting globIgnores replaces
+	'**/node_modules/**/*',
+	// The route table the server adapters read at startup, not something a page loads
+	'routes.json',
+	// Like Azure's staticwebapp.config.json
+	'**/*.config.json',
+]
+
+/**
  * The web manifest, minus the icons: those depend on the Vite root, which nobody knows yet at this point,
  * so `pwaAssetsPlugin` fills them in from its `config` hook.
  */
@@ -38,13 +62,14 @@ export type PwaOptions = {
 	minify: boolean
 	runtimeCaching: RuntimeCaching[] | undefined
 	workerScripts: string[] | undefined
+	precache: RootedApplicationManifest['precache']
 }
 /**
  * The options handed to vite-plugin-pwa.
  * Split out from {@link pwaPreset} so the settings that decide how an update reaches the page can be asserted without booting Vite.
  */
 export function pwaPresetOptions(
-	{ manifest, webManifest, skipPwaGenerator, minify, runtimeCaching, workerScripts }: PwaOptions,
+	{ manifest, webManifest, skipPwaGenerator, minify, runtimeCaching, workerScripts, precache }: PwaOptions,
 ): Partial<VitePWAOptions> {
 	return {
 		// Utility for speeding up build times
@@ -63,6 +88,8 @@ export function pwaPresetOptions(
 		workbox: {
 			sourcemap: !minify,
 			navigateFallbackDenylist: [/\.\w+$/],
+			globPatterns: [...precacheGlobPatterns, ...(precache?.include ?? [])],
+			globIgnores: [...precacheGlobIgnores, ...(precache?.exclude ?? [])],
 			runtimeCaching: [imageCacheEntry, ...(runtimeCaching ?? [])],
 			// Workbox puts these at the very top of the worker, ahead of its own listeners.
 			...(workerScripts && { importScripts: workerScripts }),

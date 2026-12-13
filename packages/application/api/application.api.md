@@ -50,6 +50,10 @@ export type RootedApplicationManifest = {
     seo?: SeoOptions;
     prerender?: SettleOptions;
     runtimeCaching?: RuntimeCaching[];
+    precache?: {
+        include?: string[];
+        exclude?: string[];
+    };
     workerScripts?: string[];
 };
 

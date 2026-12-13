@@ -90,6 +90,29 @@ export type RootedApplicationManifest = {
 	prerender?: SettleOptions
 	runtimeCaching?: RuntimeCaching[]
 	/**
+	 * Extra files for the service worker to precache, or to leave out, on top of rooted's own list.
+	 * Both are globs relative to the build output, the way workbox reads them.
+	 *
+	 * By default the worker precaches scripts, stylesheets, HTML, JSON, images, fonts, wasm and the web manifest.
+	 * It leaves out `routes.json` and host config files (`*.config.json`), and anything not on that list,
+	 * like `robots.txt`, `llms.txt`, the sitemaps and source maps.
+	 * `exclude` wins over `include` and over the defaults, so it's also how you drop something rooted would precache.
+	 *
+	 * @example
+	 * ```ts
+	 * export default rootedManifest({
+	 *   precache: {
+	 *     include: ['**\/*.mp3'],           // short sounds the app plays offline
+	 *     exclude: ['photos/**'],           // too big to download on install
+	 *   },
+	 * })
+	 * ```
+	 */
+	precache?: {
+		include?: string[]
+		exclude?: string[]
+	}
+	/**
 	 * Scripts to load at the top of the generated service worker, before workbox sets itself up.
 	 * Each one is a URL relative to the worker, so a file in `public/` is just its file name.
 	 *
@@ -213,7 +236,7 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 				cssLoader({
 					minify,
 				}),
-				pwaPreset({ manifest, webManifest, skipPwaGenerator, minify, runtimeCaching: manifest.runtimeCaching, workerScripts: manifest.workerScripts }),
+				pwaPreset({ manifest, webManifest, skipPwaGenerator, minify, runtimeCaching: manifest.runtimeCaching, workerScripts: manifest.workerScripts, precache: manifest.precache }),
 				pwaRegisterPlugin({ skip: skipPwaGenerator }),
 				pwaAssetsPlugin({ webManifest, icon: manifest.icon, skip: skipPwaGenerator, deploymentUrl: manifest.webManifest.url }),
 				pwaAssetsServePlugin({ icon: manifest.icon }),
