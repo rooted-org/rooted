@@ -36,6 +36,7 @@ export const precacheGlobPatterns = [
 export const precacheGlobIgnores = [
 	// Workbox's own default, which setting globIgnores replaces
 	'**/node_modules/**/*',
+	// The route table the server adapters read at startup, not something a page loads
 	'routes.json',
 	// Like Azure's staticwebapp.config.json
 	'**/*.config.json',
