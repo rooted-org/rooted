@@ -13,6 +13,7 @@ Thank you for your interest in contributing! This document covers everything you
   - [Naming](#naming)
 - [Testing](#testing)
 - [Commit messages](#commit-messages)
+- [Picking up an issue](#picking-up-an-issue)
 - [Submitting a pull request](#submitting-a-pull-request)
 - [Reporting bugs](#reporting-bugs)
 
@@ -108,12 +109,14 @@ pnpm build
 
 ### Linting
 
-The project uses ESLint with `@typescript-eslint`, `eslint-plugin-import`, and `eslint-plugin-unicorn`.
+The project uses [oxlint](https://oxc.rs/docs/guide/usage/linter), not ESLint. The config lives in `.repo/config/oxlint/`, including a few custom rules. After oxlint, the same script checks every package's `package.json` (publish registry, and that everything `exports` points at is in `files`).
 
 ```sh
 pnpm lint         # lint and auto-fix
-pnpm lint:nofix   # lint without auto-fix (CI mode)
+pnpm lint:nofix   # lint without auto-fix (what CI runs)
 ```
+
+Always run these from the repository root. Calling `oxlint` directly skips the config and the ignore file, so you'll get errors from files that are meant to be skipped.
 
 All linting must pass before a PR is merged.
 
@@ -243,6 +246,20 @@ docs: add elements guide for RootedElement
 ```
 
 Keep the summary under 72 characters. Use the body to explain **why**, not **what** (the diff already shows what changed).
+
+
+## Picking up an issue
+
+Before you start on an issue, check that nobody else already has:
+
+- **Is it assigned?** An assigned issue is taken, whoever it's assigned to. Maintainers assign issues to themselves for work they've planned, so an assignee doesn't mean someone forgot to unassign.
+- **Is there an open PR for it?** Look at the issue's "Development" sidebar and the timeline for linked pull requests, and [search the open PRs](https://github.com/rooted-org/rooted/pulls?q=is%3Apr+is%3Aopen) for the issue number. Not every PR links its issue properly, so do both.
+
+If it's free, comment on the issue that you'd like to take it, and wait until it's assigned to you before you start. That's a short wait compared to writing a PR that duplicates someone else's.
+
+If an assigned issue has gone quiet for a while, ask on the issue instead of starting in parallel.
+
+Small fixes like a typo don't need an issue first. Anything bigger does, so there's something to assign.
 
 
 ## Submitting a pull request
