@@ -252,7 +252,7 @@ Keep the summary under 72 characters. Use the body to explain **why**, not **wha
 Pull requests are squash merged, and the PR title becomes the header of that one commit. So the title has to cover everything its commits do, or the release and the release notes lose it. CI checks two things:
 
 - If any commit is breaking (`feat!:` or a `BREAKING CHANGE:` footer), the title needs a `!` too. A `BREAKING CHANGE:` footer in the PR description doesn't count, use the `!`.
-- The title's type has to rank at least as high as every commit's: `feat`, then `fix` and `perf`, then `docs`, then the rest (`chore`, `test`, `ci`, `revert`). A `docs` PR with a `feat` commit in it is a `feat` PR.
+- The title's type has to rank at least as high as every commit's: `feat`, then `fix` and `perf`, then the rest (`docs`, `chore`, `test`, `ci`, `revert`), which release nothing and rank the same. A `docs` PR with a `feat` commit in it is a `feat` PR, a `chore` PR with a `docs` commit is fine.
 
 A title that ranks higher than its commits is fine. Merge commits and commits that aren't conventional (`fixup!`) are skipped.
 

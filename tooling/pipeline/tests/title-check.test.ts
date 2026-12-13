@@ -81,12 +81,28 @@ describe('checkTitle', () => {
 		expect(result[0]).toContain('use `feat`')
 	})
 
-	test('fails a chore title over a docs commit', () => {
+	test('passes a chore title over a docs commit', () => {
 		// Act
 		const result = checkTitle('chore: move files', [commit('docs: update links')])
 
 		// Assert
-		expect(result[0]).toContain('use `docs`')
+		expect(result).toEqual([])
+	})
+
+	test('passes a docs title over a chore commit', () => {
+		// Act
+		const result = checkTitle('docs: router guide', [commit('chore: rename a file')])
+
+		// Assert
+		expect(result).toEqual([])
+	})
+
+	test('fails a docs title over a fix commit', () => {
+		// Act
+		const result = checkTitle('docs: router guide', [commit('fix(router): broken link')])
+
+		// Assert
+		expect(result[0]).toContain('use `fix`')
 	})
 
 	test('treats perf the same as fix', () => {
@@ -97,9 +113,9 @@ describe('checkTitle', () => {
 		expect(result).toEqual([])
 	})
 
-	test('treats chore, test, ci and revert as the same level', () => {
+	test('treats docs, chore, test, ci and revert as the same level', () => {
 		// Act
-		const result = checkTitle('ci: pipeline', [commit('chore: a'), commit('test: b'), commit('revert: c')])
+		const result = checkTitle('ci: pipeline', [commit('docs: a'), commit('chore: b'), commit('test: c'), commit('revert: d')])
 
 		// Assert
 		expect(result).toEqual([])

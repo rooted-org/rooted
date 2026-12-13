@@ -1,6 +1,6 @@
 /**
  * Fails when a PR title says less than its commits do: a missing `!` when a commit is breaking,
- * or a type that ranks below one of the commits (a `docs` title over a `feat` commit).
+ * or a type that ranks below one of the commits (a `fix` or `docs` title over a `feat` commit).
  * See `checkTitle` for the rules.
  *
  * Reads the title from `PR_TITLE` and the commit range from `BASE_SHA` and `HEAD_SHA`.

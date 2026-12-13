@@ -11,7 +11,6 @@ function header(commit: Commit): string {
 
 const suggestedType: Record<TypeLevel, string> = {
 	none: 'chore',
-	docs: 'docs',
 	fix: 'fix',
 	feat: 'feat',
 }
@@ -23,7 +22,7 @@ const suggestedType: Record<TypeLevel, string> = {
  * Two rules, checked separately:
  *
  * - If any commit is breaking, the title needs a `!`.
- * - The title's type has to rank at least as high as every commit's type (`feat` over `fix`/`perf` over `docs` over the rest).
+ * - The title's type has to rank at least as high as every commit's type: `feat`, then `fix`/`perf`, then the rest.
  *
  * A title that ranks higher than its commits is fine, that's the author's call.
  * Only the title is read, so a `BREAKING CHANGE:` footer in the PR description doesn't count as the `!`.

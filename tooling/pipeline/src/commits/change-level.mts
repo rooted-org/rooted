@@ -2,10 +2,10 @@
  * The commit types ranked by how much they matter to a release, least first.
  *
  * The order follows `.releaserc.json`: `feat` is a minor, `fix` and `perf` are a patch.
- * `docs` doesn't release anything, but it does get its own section in the release notes,
- * so it outranks `chore`, `test`, `ci` and `revert`, which show up nowhere and all count as `none`.
+ * Everything else (`docs`, `chore`, `test`, `ci`, `revert`) releases nothing and counts as `none`,
+ * so a `chore` title over a `docs` commit is fine, and so is the other way round.
  */
-export const typeLevels = ['none', 'docs', 'fix', 'feat'] as const
+export const typeLevels = ['none', 'fix', 'feat'] as const
 export type TypeLevel = typeof typeLevels[number]
 
 /**
@@ -23,7 +23,6 @@ const breakingFooterPattern = /^BREAKING[ -]CHANGE: /m
 function typeLevel(type: string): TypeLevel {
 	if (type === 'feat') return 'feat'
 	if (type === 'fix' || type === 'perf') return 'fix'
-	if (type === 'docs') return 'docs'
 	return 'none'
 }
 
@@ -35,7 +34,7 @@ function typeLevel(type: string): TypeLevel {
  *
  * @example
  * changeLevel('feat(router)!: drop hash routing') // { type: 'feat', breaking: true }
- * changeLevel('docs: typo') // { type: 'docs', breaking: false }
+ * changeLevel('docs: typo') // { type: 'none', breaking: false }
  */
 export function changeLevel(message: string): ChangeLevel {
 	const [header = '', ...body] = message.trim().split('\n')
