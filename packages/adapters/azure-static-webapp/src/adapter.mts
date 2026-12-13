@@ -67,7 +67,7 @@ export type AzureStaticWebappAdapterOptions = {
  *
  * export default rootedManifest({
  *   plugins: [
- *     generateRouteManifest({ glob: './src/**\/_routes.mts', root: './src/_routes.g.mts' }),
+ *     generateRouteManifest({ glob: './src/**\/_routes.mts', routeManifestPath: './src/_routes.g.mts' }),
  *     // Recipe pages should be indexed; a 200 on /recipe/42/extra/ is the price.
  *     azureStaticWebappAdapter({ dynamicRoutes: 'catch-all' }),
  *   ],

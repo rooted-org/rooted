@@ -108,6 +108,33 @@ create(Markdown, {
 })
 ```
 
+### Links
+
+A link in your markdown becomes a plain `<a>`, not a [`Link`](./routing.md#link). The router doesn't see a click on it, so following it loads the whole page again instead of navigating inside the app. And the `href` is used as written: `[log](/log/)` points at the host's `/log/`, which is outside the app when it's served from a base path like `/my-repo/`.
+
+A relative link (`[log](../log/)`) does stay inside the base, it only resolves against the page it's on. `Markdown` takes no listeners, so for in-app navigation put it in an element of your own, catch the clicks there and hand them to `navigate`:
+
+```ts
+import { navigate } from '@rooted/router'
+
+element('div', {
+  on: {
+    click(event) {
+      const link = (event.target as Element).closest('a')
+      if (!link || link.origin !== location.origin || link.target) return
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      navigate(link.href)
+    },
+  },
+  children: create(Markdown, {
+    source: about
+  }),
+})
+```
+
+This only changes how the link is followed, not where it goes. A link that has to stay under a base path still has to be relative, or spell the base out.
+
 ### About trust
 
 The component assigns the HTML directly. It does not sanitise it, and nothing else in rooted does either.

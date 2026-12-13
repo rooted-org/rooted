@@ -64,7 +64,7 @@ The router evaluates every registered route in parallel on every navigation. The
 
 If any matched route is shorter than a suppressed-at-length signal, the router treats the URL as unmatched and renders `notFound`. This is why returning `undefined` from `resolve` is safe to use as a "not found" branch on a dynamic route: it does not leak into a parent route's match.
 
-The selected route's element is cached by pathname, so visiting the same URL twice in a row does not call `resolve` twice.
+Nothing is cached between navigations. The router only skips the whole thing when the path didn't change, so a query string, hash or state-only navigation keeps the rendered route and calls no `resolve`.
 
 ## Where to look in the source
 

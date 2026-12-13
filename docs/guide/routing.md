@@ -188,7 +188,7 @@ On every navigation the router evaluates every registered route in parallel. The
 
 A `resolve` that returns `undefined` blocks shorter parent routes from catching the URL on the way down (suppression). This is what makes the "return undefined for 404" pattern safe.
 
-Resolved routes are cached by pathname, so the resolver runs at most once per unique URL.
+Nothing is cached. `resolve` runs again every time the path changes, including when Back returns to a page you've seen. A navigation that only changes the query string, the hash or the history state leaves the rendered route alone and doesn't call `resolve`. If a resolver does something expensive, like a `fetch`, keep the result yourself, in a [store](./state.md) or a module-level `Map`.
 
 ### Router options
 

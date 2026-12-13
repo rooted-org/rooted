@@ -61,7 +61,11 @@ Handlers get `{ entries, observer }`, or no arguments at all if you don't need e
 import { intersectionObserver } from '@rooted/observers'
 
 onMount({ signal, element, append }) {
-  const sentinel = append(element('div', { className: 'sentinel' }))
+  const sentinel = append(
+    element('div', {
+      classes: 'sentinel'
+    })
+  )
 
   intersectionObserver({
     targets: sentinel,

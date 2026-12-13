@@ -37,7 +37,7 @@ export type GitHubPagesAdapterOptions = {
  *
  * export default rootedManifest({
  *   plugins: [
- *     generateRouteManifest({ glob: './src/**\/_routes.mts', root: './src/_routes.g.mts' }),
+ *     generateRouteManifest({ glob: './src/**\/_routes.mts', routeManifestPath: './src/_routes.g.mts' }),
  *     githubPagesAdapter(),
  *   ],
  *   webManifest: {
