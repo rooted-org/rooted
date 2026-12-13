@@ -9,7 +9,9 @@ export const BookNotes = component<{ id: number }>({
 		append(element('textarea', {
 			rows: 8,
 			cols: 60,
-			aria: { label: 'Notes' },
+			aria: {
+				label: 'Notes',
+			},
 			value: localStorage.get<string>(key),
 			on: {
 				input: event => localStorage.set(key, event.currentTarget.value),

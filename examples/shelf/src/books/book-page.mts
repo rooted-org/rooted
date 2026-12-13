@@ -65,7 +65,9 @@ export const BookPage = component<{ id: number }>({
 						type: 'date',
 						name: 'day',
 						required: true,
-						aria: { label: 'Day' },
+						aria: {
+							label: 'Day',
+						},
 						value: today(),
 					}),
 					element('input', {
@@ -73,7 +75,9 @@ export const BookPage = component<{ id: number }>({
 						name: 'pages',
 						min: '1',
 						required: true,
-						aria: { label: 'Pages' },
+						aria: {
+							label: 'Pages',
+						},
 					}),
 					element('button', {
 						textContent: 'Log pages',
