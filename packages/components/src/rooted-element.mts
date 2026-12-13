@@ -8,7 +8,7 @@ export type RootedElementConstructor = CustomElementConstructor & {
 	tagName: string
 }
 
-const validTagName = /^[a-z][a-z0-9\\-]*$/
+const validTagName = /^[a-z][a-z0-9-]*$/
 
 /**
  * The custom-element base the component runtime is built on. `GenericComponent`, the host every {@link Component} gets, extends it.

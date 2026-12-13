@@ -119,3 +119,21 @@ describe('RootedElement, while pre-rendering', () => {
 		expect(element.mounts).toBe(2)
 	})
 })
+
+describe('RootedElement.validateTagName', () => {
+	test('accepts a lowercase name with a hyphen', () => {
+		// Act
+		const validate = () => RootedElement.validateTagName('my-element-2')
+
+		// Assert
+		expect(validate).not.toThrow()
+	})
+
+	test('rejects a backslash in the name', () => {
+		// Act
+		const validate = () => RootedElement.validateTagName('my\\-element')
+
+		// Assert
+		expect(validate).toThrow('Invalid tagName')
+	})
+})

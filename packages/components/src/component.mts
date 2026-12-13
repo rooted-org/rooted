@@ -60,7 +60,11 @@ type BaseComponentContext = & {
 		(...nodes: (Node | string | GenericComponent)[]): Node[]
 	}
 
-	/** {@inheritdoc HTMLElement['removeChild']} */
+	/**
+	 * {@inheritdoc HTMLElement['removeChild']}
+	 *
+	 * A string removes the first text child with exactly that content, and throws a `NotFoundError` when there isn't one.
+	 */
 	remove: {
 		<T extends Node | string | GenericComponent>(node: T): T
 		<T extends Node | string | GenericComponent>(...nodes: T[]): T[]
@@ -120,10 +124,10 @@ export type Component<TOptions extends object = never> = ComponentConstructor<TO
  */
 export type ComponentConstructor<TOptions extends object = never> = {
 	/**
-	 * The component's tag suffix.
+	 * The component's name. In dev mode it's shown in the host's `r-component` attribute and in warnings.
 	 *
-	 * Must be HTML-valid (`[a-z][a-z0-9\-]*`) and unique across the application.
-	 * Duplicate names cause duplicate style injection and a dev-mode warning.
+	 * Any string works, `@rooted/apply-update-button` for example. Keep it unique across the application:
+	 * duplicate names cause duplicate style injection and a dev-mode warning.
 	 */
 	name: string
 	/**
