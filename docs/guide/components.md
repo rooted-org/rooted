@@ -91,7 +91,27 @@ element('li', {
 })
 ```
 
-Props are DOM properties, not HTML attributes, and in forms that matters. `checked: true` or `value: 'x'` sets the current state, so `form.reset()` clears it again. To set what a reset goes back to, use `defaultChecked`, `defaultValue` or, on an `option`, `defaultSelected`.
+Props are DOM properties, except in forms and media. There, `value` (on `input` and `textarea`), `checked`, `selected` (on `option`) and `muted` mean what the HTML attribute of the same name means: the starting state, which `form.reset()` goes back to and which ends up in prerendered HTML. To change the current state later, set it on the element, like `input.checked = true`.
+
+A `select` takes no `value`, because HTML doesn't have one either. Mark the option that starts selected:
+
+```ts
+function unitOption(value: string, label: string) {
+  return element('option', {
+    value,
+    textContent: label,
+    selected: value === preferredUnit,
+  })
+}
+
+element('select', {
+  name: 'unit',
+  children: [
+    unitOption('g', 'grams'),
+    unitOption('oz', 'ounces'),
+  ],
+})
+```
 
 ### Conditional children
 

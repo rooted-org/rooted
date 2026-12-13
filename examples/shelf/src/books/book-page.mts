@@ -61,9 +61,27 @@ export const BookPage = component<{ id: number }>({
 					},
 				},
 				children: [
-					element('input', { type: 'date', name: 'day', required: true, aria: { label: 'Day' }, defaultValue: new Date().toISOString().slice(0, 10) }),
-					element('input', { type: 'number', name: 'pages', min: '1', required: true, aria: { label: 'Pages' } }),
-					element('button', { textContent: 'Log pages' }),
+					element('input', {
+						type: 'date',
+						name: 'day',
+						required: true,
+						aria: {
+							label: 'Day',
+						},
+						value: today(),
+					}),
+					element('input', {
+						type: 'number',
+						name: 'pages',
+						min: '1',
+						required: true,
+						aria: {
+							label: 'Pages',
+						},
+					}),
+					element('button', {
+						textContent: 'Log pages',
+					}),
 				],
 			}),
 			element('nav', {
@@ -78,3 +96,8 @@ export const BookPage = component<{ id: number }>({
 		)
 	},
 })
+
+/** Today's date the way a date input writes it, `yyyy-mm-dd`. */
+function today(): string {
+	return new Date().toISOString().slice(0, 10)
+}
