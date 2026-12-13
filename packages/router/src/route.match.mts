@@ -1,7 +1,7 @@
 import { tupleResult } from '@rooted/util'
 
 import * as href from './href.mts'
-import { decodeTokenSegment } from './route.segment.mts'
+import { decodeTokenSegment, encodePathText } from './route.segment.mts'
 import { isParameterToken, isWildcardParameter, type RouteParameter, type TokenMatchResult } from './route.tokens.mts'
 
 import type { Path, Url } from './href.mts'
@@ -43,7 +43,10 @@ export type MatchRouteOptions = {
 }
 
 /** @internal */
-export function routeMatcher<T extends RouteParameter[]>(routeParts: Array<string | RouteParameter>) {
+export function routeMatcher<T extends RouteParameter[]>(patternParts: Array<string | RouteParameter>) {
+	// The pattern's own text is written as typed, the path it's matched against is percent-encoded
+	const routeParts = patternParts.map(part => typeof part === 'string' ? encodePathText(part) : part)
+
 	async function matchUrlPath(path: Path, checkInclusive: boolean) {
 		let offset = 0
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any

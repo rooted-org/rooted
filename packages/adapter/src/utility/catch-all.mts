@@ -1,3 +1,4 @@
+import { decodeSegments, segmentsKey } from './decode-pathname.mts'
 import { withTrailingSlash } from './route-matcher.mts'
 import { isParameterSegment } from './route-pattern.mts'
 
@@ -46,11 +47,16 @@ function catchAllPrefix(pattern: string): string[] {
 export function createCatchAllMatcher(
 	routes: { staticPaths: string[], dynamicPatterns: string[] },
 ): (pathname: string) => boolean {
-	const staticPaths = new Set(['/', ...routes.staticPaths.map(withTrailingSlash)])
-	const prefixes = catchAllPrefixes(routes.dynamicPatterns)
+	const staticPaths = new Set(['/', ...routes.staticPaths.map(withTrailingSlash)].map(path => segmentsKey(path.split('/'))))
+	// '/recipe/' as ['', 'recipe']: what a path has to start with, segment by segment
+	const prefixes = catchAllPrefixes(routes.dynamicPatterns).map(prefix => prefix.split('/').slice(0, -1))
 
 	return (pathname: string) => {
-		if (staticPaths.has(pathname)) return true
-		return prefixes.some(prefix => pathname.startsWith(prefix) && pathname.length > prefix.length)
+		const parts = decodeSegments(pathname)
+		if (!parts) return false
+		if (staticPaths.has(segmentsKey(parts))) return true
+		return prefixes.some(prefix =>
+			prefix.every((segment, index) => parts[index] === segment)
+			&& parts.slice(prefix.length).join('/') !== '')
 	}
 }

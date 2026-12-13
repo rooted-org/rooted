@@ -97,3 +97,60 @@ describe('MatchRouteOptions — checkInclusive', () => {
 		expect(match.length).toBe('/a/'.length)
 	})
 })
+
+describe('RouteMatch — text outside ASCII in the pattern itself', () => {
+	test('matches the percent-encoded path a browser has in location', async () => {
+		// Arrange
+		const page = route`/café/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await page.match({ target: new URL('http://localhost/café/') })
+
+		// Assert
+		expect(match.success).toBe(true)
+	})
+
+	test('matches when the target string is written as typed', async () => {
+		// Arrange
+		const page = route`/über-uns/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await page.match({ target: '/über-uns/' })
+
+		// Assert
+		expect(match.success).toBe(true)
+	})
+
+	test('matches a space in the pattern', async () => {
+		// Arrange
+		const page = route`/my page/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await page.match({ target: new URL('http://localhost/my page/') })
+
+		// Assert
+		expect(match.success).toBe(true)
+	})
+
+	test('leaves characters a browser doesn\'t encode in a path alone', async () => {
+		// Arrange
+		const page = route`/a+b:c/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await page.match({ target: new URL('http://localhost/a+b:c/') })
+
+		// Assert
+		expect(match.success).toBe(true)
+	})
+
+	test('a token after non-ASCII text still reads its own segment', async () => {
+		// Arrange
+		const page = route`/café/${token('id', Number)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Act
+		const match = await page.match({ target: new URL('http://localhost/café/7/') })
+
+		// Assert
+		expect(match.success && match.tokens.id).toBe(7)
+	})
+})
