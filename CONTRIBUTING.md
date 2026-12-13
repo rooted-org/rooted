@@ -151,7 +151,7 @@ If you find an abbreviation in the codebase that you believe should become an ad
 
 ## Testing
 
-Tests live in `packages/*/tests/` and use [vitest](https://vitest.dev/).
+Tests live in `packages/*/tests/` (and `tooling/*/tests/`) and use [vitest](https://vitest.dev/).
 
 ```sh
 pnpm test          # run once
@@ -160,7 +160,7 @@ pnpm test:watch    # re-run on change
 
 ### Writing tests
 
-- Co-locate test files with the package they test (`packages/<pkg>/tests/`).
+- Co-locate test files with the package they test (`packages/<pkg>/tests/`, or `tooling/<name>/tests/` for the repo's own tooling).
 - `.test.ts` is a unit test. `.spec.ts` is a functional test, one that describes behaviour rather than checking a unit in isolation. Both run.
 - Test the public API surface — avoid testing private internals.
 - Each meaningful behaviour should have its own `test()` block with a descriptive name.
@@ -246,6 +246,15 @@ docs: add elements guide for RootedElement
 ```
 
 Keep the summary under 72 characters. Use the body to explain **why**, not **what** (the diff already shows what changed).
+
+### The PR title
+
+Pull requests are squash merged, and the PR title becomes the header of that one commit. So the title has to cover everything its commits do, or the release and the release notes lose it. CI checks two things:
+
+- If any commit is breaking (`feat!:` or a `BREAKING CHANGE:` footer), the title needs a `!` too. A `BREAKING CHANGE:` footer in the PR description doesn't count, use the `!`.
+- The title's type has to rank at least as high as every commit's: `feat`, then `fix` and `perf`, then `docs`, then the rest (`chore`, `test`, `ci`, `revert`). A `docs` PR with a `feat` commit in it is a `feat` PR.
+
+A title that ranks higher than its commits is fine. Merge commits and commits that aren't conventional (`fixup!`) are skipped.
 
 
 ## Picking up an issue

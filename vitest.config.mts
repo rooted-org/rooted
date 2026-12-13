@@ -82,9 +82,9 @@ export default defineConfig({
 	},
 	test: {
 		globals: true,
-		// The brace covers packages/<name> and the adapter packages one level
-		// deeper. A bare ** would reach into every nested node_modules.
-		include: ['packages/{*,adapters/*}/tests/**/*.{test,spec}.ts'],
+		// The brace covers packages/<name>, the adapter packages one level deeper, and tooling/<name>.
+		// A bare ** would reach into every nested node_modules.
+		include: ['{packages/{*,adapters/*},tooling/*}/tests/**/*.{test,spec}.ts'],
 		// Individual files opt out with a `// @vitest-environment node` docblock.
 		environment: 'happy-dom',
 		coverage: {
