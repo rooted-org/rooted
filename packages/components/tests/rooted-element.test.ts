@@ -102,6 +102,41 @@ describe('RootedElement, in the browser', () => {
 		// Assert
 		expect(element.mounts).toBe(1)
 	})
+
+	test('doesn\'t mount again when it\'s moved', async () => {
+		// Arrange
+		const element = document.createElement(CountingElement.tagName) as CountingElement
+		const elsewhere = document.createElement('section')
+		document.body.append(element, elsewhere)
+
+		// Act
+		elsewhere.append(element)
+		await settle()
+
+		// Assert
+		expect(element.mounts).toBe(1)
+	})
+
+	test('a component that\'s put back starts from an empty host', async () => {
+		// Arrange
+		const Probe = component({
+			name: 'remount-probe',
+			onMount({ append }) {
+				append('content')
+			},
+		})
+		const host = create(Probe)
+		document.body.append(host)
+		host.remove()
+		await settle()
+
+		// Act
+		document.body.append(host)
+		await settle()
+
+		// Assert
+		expect(host.textContent).toBe('content')
+	})
 })
 
 describe('RootedElement, while pre-rendering', () => {
@@ -117,6 +152,19 @@ describe('RootedElement, while pre-rendering', () => {
 
 		// Assert
 		expect(element.mounts).toBe(2)
+	})
+
+	test('doesn\'t mount again when it\'s moved', () => {
+		// Arrange
+		const element = document.createElement(CountingElement.tagName) as CountingElement
+		const elsewhere = document.createElement('section')
+		document.body.append(element, elsewhere)
+
+		// Act
+		elsewhere.append(element)
+
+		// Assert
+		expect(element.mounts).toBe(1)
 	})
 })
 

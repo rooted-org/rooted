@@ -135,7 +135,9 @@ export type ComponentConstructor<TOptions extends object = never> = {
 	 */
 	styles?: import('./component/css-artifacts.mts').CssModule
 	/**
-	 * Build the component's DOM. Called once when the component mounts.
+	 * Build the component's DOM. Called when the component mounts.
+	 * Moving the host somewhere else doesn't call it again. Taking it out of the document and putting it back later does,
+	 * on an emptied host and with a fresh `signal`, because the old one aborted on unmount.
 	 * Receives a {@link ComponentContext}. May be `async`.
 	 */
 	onMount(context: ComponentContext<TOptions>): void | Promise<void>
