@@ -38,8 +38,9 @@ type InputInitialState = {
 	/**
 	 * The `value` attribute: what the field starts with and what `form.reset()` goes back to.
 	 * Read or change what's in the field now through `input.value`.
+	 * `null` and `undefined` leave the attribute off, so `value: draft?.title` needs no fallback.
 	 */
-	value?: string
+	value?: string | null
 	/**
 	 * The `checked` attribute: whether the box starts checked, and what `form.reset()` goes back to.
 	 * Read or change whether it's checked now through `input.checked`.
@@ -50,8 +51,9 @@ type TextAreaInitialState = {
 	/**
 	 * The text between the tags: what the field starts with and what `form.reset()` goes back to.
 	 * Read or change what's in the field now through `textarea.value`.
+	 * `null` and `undefined` leave it empty.
 	 */
-	value?: string
+	value?: string | null
 }
 type OptionInitialState = {
 	/**

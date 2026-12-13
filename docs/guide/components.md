@@ -96,11 +96,19 @@ Props are DOM properties, except in forms and media. There, `value` (on `input` 
 A `select` takes no `value`, because HTML doesn't have one either. Mark the option that starts selected:
 
 ```ts
+function unitOption(value: string, label: string) {
+  return element('option', {
+    value,
+    textContent: label,
+    selected: value === preferredUnit,
+  })
+}
+
 element('select', {
   name: 'unit',
   children: [
-    element('option', { value: 'g', textContent: 'grams' }),
-    element('option', { value: 'oz', textContent: 'ounces', selected: true }),
+    unitOption('g', 'grams'),
+    unitOption('oz', 'ounces'),
   ],
 })
 ```

@@ -221,6 +221,11 @@ describe('form and media state', () => {
 		expect(input.value).toBe('Dune')
 	})
 
+	test('a null or undefined value leaves the attribute off', () => {
+		const inputs = [element('input', { value: null }), element('input', { value: undefined })]
+		expect(inputs.map(input => input.outerHTML)).toEqual(['<input>', '<input>'])
+	})
+
 	test('checked is the checked attribute', () => {
 		const input = element('input', { type: 'checkbox', checked: true })
 		expect([input.outerHTML, input.checked]).toEqual(['<input type="checkbox" checked="">', true])
