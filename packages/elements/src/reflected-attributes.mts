@@ -17,8 +17,6 @@ const reflectedAttributes: Record<string, (value: unknown) => [name: string, val
 	// Boolean attributes: there or not.
 	allowFullscreen: value => ['allowfullscreen', value ? '' : undefined],
 	playsInline: value => ['playsinline', value ? '' : undefined],
-	// The `selected` attribute is what `defaultSelected` reflects.
-	defaultSelected: value => ['selected', value ? '' : undefined],
 }
 
 /** Writes `key` as its attribute when it's one of the props happy-dom doesn't reflect. Returns `false` for any other key. */

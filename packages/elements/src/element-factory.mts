@@ -5,6 +5,7 @@ import { ElementChildren } from './children.mts'
 import { CssClasses } from './classes.mts'
 import { buildDataSet, type DataAttributes } from './data-set.mts'
 import { HtmlElementProperties } from './html-element-properties.mts'
+import { setInitialState } from './initial-state.mts'
 import { setReflectedAttribute } from './reflected-attributes.mts'
 import { SvgElementProperties, SvgTagElement, SvgTagName } from './svg-element-properties.mts'
 
@@ -77,6 +78,11 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 	 *   `readOnly` not `readonly`). On HTML, any other key is a type error.
 	 *   On SVG, anything that isn't a writable DOM property falls back to
 	 *   `setAttribute`.
+	 * - `value`, `checked`, `selected` and `muted` on form controls and media
+	 *   are the markup defaults, like the HTML attributes. `form.reset()` goes
+	 *   back to them. Change the current state later through the element, like
+	 *   `input.checked = true`. A `select` takes no `value`, mark the option
+	 *   `selected` instead.
 	 *
 	 * @example
 	 * ```ts
@@ -147,6 +153,7 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 
 		for (const [key, value] of Object.entries(assignableProperties)) {
 			if (value === undefined || value === null) continue
+			if (setInitialState(newElement, key, value)) continue
 			if (setReflectedAttribute(newElement, key, value)) continue
 			if (isWritableDomProperty(newElement, key)) {
 				;(newElement as unknown as Record<string, unknown>)[key] = value

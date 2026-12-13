@@ -10,7 +10,7 @@ export const BookNotes = component<{ id: number }>({
 			rows: 8,
 			cols: 60,
 			aria: { label: 'Notes' },
-			defaultValue: localStorage.get<string>(key) ?? '',
+			value: localStorage.get<string>(key) ?? '',
 			on: {
 				input: event => localStorage.set(key, event.currentTarget.value),
 			},

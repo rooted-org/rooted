@@ -23,7 +23,7 @@ export const AddBookDialog = component({
 			return element('label', {
 				children: [
 					`${label} `,
-					element('input', { name, required, defaultValue: draft?.[name] ?? '' }),
+					element('input', { name, required, value: draft?.[name] ?? '' }),
 				],
 			})
 		}

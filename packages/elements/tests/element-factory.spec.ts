@@ -115,6 +115,27 @@ describe('prop types', () => {
 		expect([typo, attribute, dataset, classList]).toHaveLength(4)
 	})
 
+	test('form state props are only spelled the way the HTML attribute is', () => {
+		// @ts-expect-error value is the default, there's no second spelling (#552)
+		const inputDefault = () => element('input', { defaultValue: 'x' })
+		// @ts-expect-error checked is the default, there's no second spelling
+		const checkedDefault = () => element('input', { defaultChecked: true })
+		// @ts-expect-error selected is the default, there's no second spelling
+		const optionDefault = () => element('option', { defaultSelected: true })
+		// @ts-expect-error a select has no value attribute, mark the option selected
+		const selectValue = () => element('select', { value: 'a' })
+		// @ts-expect-error nor a selected index
+		const selectIndex = () => element('select', { selectedIndex: 0 })
+		// @ts-expect-error muted is the default, there's no second spelling
+		const mutedDefault = () => element('video', { defaultMuted: true })
+		expect([inputDefault, checkedDefault, optionDefault, selectValue, selectIndex, mutedDefault]).toHaveLength(6)
+	})
+
+	test('value stays an ordinary prop where it already writes the attribute', () => {
+		const typed = () => [element('progress', { value: 0.5 }), element('button', { value: 'save' }), element('li', { value: 3 })]
+		expect(typed).toBeTypeOf('function')
+	})
+
 	test('a form keeps its own properties typed', () => {
 		const typed = () => element('form', { method: 'dialog', noValidate: true })
 		// @ts-expect-error method is a string
@@ -163,11 +184,6 @@ describe('props that have to reach prerendered markup', () => {
 		expect(div.outerHTML).toBe('<div accesskey="s" draggable="true"></div>')
 	})
 
-	test('defaultSelected is the selected attribute', () => {
-		const option = element('option', { defaultSelected: true })
-		expect(option.outerHTML).toBe('<option selected=""></option>')
-	})
-
 	test('boolean attributes are there when true and left off when false', () => {
 		const video = element('video', { playsInline: true })
 		const frame = element('iframe', { allowFullscreen: false })
@@ -177,6 +193,85 @@ describe('props that have to reach prerendered markup', () => {
 	test('fetchPriority', () => {
 		const image = element('img', { fetchPriority: 'high' })
 		expect(image.getAttribute('fetchpriority')).toBe('high')
+	})
+})
+
+// These set the markup default, like the HTML attribute does (#552), so form.reset() goes back to them and prerendering keeps them.
+describe('form and media state', () => {
+	test('value on an input is the value attribute', () => {
+		const input = element('input', { name: 'title', value: 'Dune' })
+		expect(input.outerHTML).toBe('<input name="title" value="Dune">')
+	})
+
+	test('value on an input is also what the field holds', () => {
+		const input = element('input', { value: 'Dune' })
+		expect(input.value).toBe('Dune')
+	})
+
+	test('a reset goes back to the value', () => {
+		// Arrange
+		const input = element('input', { value: 'Dune' })
+		const form = element('form', { children: input })
+		input.value = 'Emma'
+
+		// Act
+		form.reset()
+
+		// Assert
+		expect(input.value).toBe('Dune')
+	})
+
+	test('checked is the checked attribute', () => {
+		const input = element('input', { type: 'checkbox', checked: true })
+		expect([input.outerHTML, input.checked]).toEqual(['<input type="checkbox" checked="">', true])
+	})
+
+	test('a reset goes back to checked', () => {
+		// Arrange
+		const input = element('input', { type: 'checkbox', checked: true })
+		const form = element('form', { children: input })
+		input.checked = false
+
+		// Act
+		form.reset()
+
+		// Assert
+		expect(input.checked).toBe(true)
+	})
+
+	test('checked false leaves the attribute off', () => {
+		const input = element('input', { type: 'checkbox', checked: false })
+		expect(input.outerHTML).toBe('<input type="checkbox">')
+	})
+
+	test('value on a textarea is its text', () => {
+		const textarea = element('textarea', { value: 'Notes' })
+		expect([textarea.outerHTML, textarea.value]).toEqual(['<textarea>Notes</textarea>', 'Notes'])
+	})
+
+	test('selected on an option is the selected attribute', () => {
+		const option = element('option', { value: 'oz', selected: true })
+		expect(option.outerHTML).toBe('<option value="oz" selected=""></option>')
+	})
+
+	test('a select starts on the option marked selected', () => {
+		const select = element('select', {
+			children: [
+				element('option', { value: 'g' }),
+				element('option', { value: 'oz', selected: true }),
+			],
+		})
+		expect(select.value).toBe('oz')
+	})
+
+	test('muted on media is the muted attribute', () => {
+		const video = element('video', { muted: true })
+		expect(video.outerHTML).toBe('<video muted=""></video>')
+	})
+
+	test('value on other elements is set as it was', () => {
+		const progress = element('progress', { value: 0.5 })
+		expect(progress.outerHTML).toBe('<progress value="0.5"></progress>')
 	})
 })
 
