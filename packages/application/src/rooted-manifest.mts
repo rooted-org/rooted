@@ -16,13 +16,15 @@ import { buildWebManifest, pwaPreset } from '../plugins/pwa-preset.mts'
 import { pwaRegisterPlugin } from '../plugins/pwa-register.mts'
 import { seoDefaultsPlugin } from '../plugins/seo-defaults.mts'
 
+import { isRootedModule } from './rooted-vendor.mts'
+
 import type { BuildEnvironmentOptions, ConfigEnv, UserConfig } from 'vite'
 
 function codeSplittingGroups(applicationGroups: CodeSplittingGroups): CodeSplittingGroups {
 	return [
 		// Group all @rooted/* packages into a single vendor chunk
-		// Module ids are absolute paths, so it's the @rooted folder under node_modules (pnpm's .pnpm store included)
-		{ name: 'vendor/@rooted', test: /[\\/]node_modules[\\/]@rooted[\\/]/ },
+		// Module ids are absolute paths, so it goes by where a module lives, not by its import specifier
+		{ name: 'vendor/@rooted', test: isRootedModule(process.cwd()) },
 		// Custom groups should be hit before the _shared in case they're grouped and in the folder
 		...applicationGroups,
 		// Chunk shared if not imported correctly
