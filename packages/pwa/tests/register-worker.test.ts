@@ -80,6 +80,19 @@ describe('registerWorker()', () => {
 		expect(registration.update).toHaveBeenCalledTimes(1)
 	})
 
+	test('starts no polling with a signal that has already aborted', async () => {
+		// Arrange
+		stubServiceWorker()
+		const aborted = new AbortController()
+		aborted.abort()
+
+		// Act
+		await registerWorker({ signal: aborted.signal })
+
+		// Assert
+		expect(vi.getTimerCount()).toBe(0)
+	})
+
 	test('leaves polling off when checkInterval is false', async () => {
 		// Arrange
 		const { registration } = stubServiceWorker()

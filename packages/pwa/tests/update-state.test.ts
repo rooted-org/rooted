@@ -61,6 +61,24 @@ describe('onUpdateReady()', () => {
 		expect(handler).not.toHaveBeenCalled()
 	})
 
+	test('fires for a version that was already installing when it started listening', async () => {
+		// Arrange: the browser found the update during page load, before the component mounted
+		const { registration } = stubServiceWorker()
+		const worker = createWorker()
+		registration.installing = worker
+		registration.dispatchEvent(new Event('updatefound'))
+		const handler = vi.fn()
+		onUpdateReady(handler)
+		await settle()
+
+		// Act
+		worker.state = 'installed'
+		worker.dispatchEvent(new Event('statechange'))
+
+		// Assert
+		expect(handler).toHaveBeenCalledTimes(1)
+	})
+
 	test('stops listening when the signal aborts, so a component can hand it its own', async () => {
 		// Arrange
 		const { registration } = stubServiceWorker()

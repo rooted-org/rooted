@@ -63,7 +63,7 @@ export async function registerWorker(options: RegisterWorkerOptions = {}): Promi
 		})
 	}
 
-	if (checkInterval !== false) {
+	if (checkInterval !== false && !signal?.aborted) {
 		const polling = setInterval(checkForUpdate, checkInterval)
 		signal?.addEventListener('abort', () => clearInterval(polling), { once: true })
 	}
