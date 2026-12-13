@@ -44,6 +44,19 @@ describe('getSitemapUrl()', () => {
 		expect(url).toBeUndefined()
 	})
 
+	test('is undefined when every page is marked noIndex', async () => {
+		// Arrange -- a noindex page in the sitemap gets flagged by search engines
+		const seo = api(deploymentUrl)
+		seo.addPageProvider(async () => [{ path: '/brew/' }])
+		seo.addRouteSeoProvider(staticPath => staticPath === '/brew/' ? { noIndex: true } : undefined)
+
+		// Act
+		const url = await seo.getSitemapUrl()
+
+		// Assert
+		expect(url).toBeUndefined()
+	})
+
 	test('is undefined when every page is left out of the sitemap', async () => {
 		// Arrange
 		const seo = api(deploymentUrl)
