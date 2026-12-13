@@ -44,6 +44,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: pnpm/action-setup@v6
         with:
@@ -57,8 +59,19 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The title goes through env, never straight into the script: it's text anyone opening a PR controls.
       - name: Lint PR title
-        run: echo "${{ github.event.pull_request.title }}" | pnpm exec commitlint --config ./.repo/config/conventions/commitlint.config.mjs --verbose
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint --config ./.repo/config/conventions/commitlint.config.mjs --verbose
+
+      # The squash merge uses the title as the commit header, so it has to cover the commits it replaces.
+      - name: Check PR title against its commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: pnpm exec rooted-pipeline title-level
 
   bump-level:
     name: Bump level

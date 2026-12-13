@@ -7,41 +7,29 @@
 
 import { execSync } from 'node:child_process'
 
-function getCommitsSinceLastTag(): string[] {
+import { changeLevel } from './commits/change-level.mts'
+import { readCommits } from './commits/git-log.mts'
+
+function rangeSinceLastTag(): string {
 	try {
-		const lastTag = execSync('git describe --tags --abbrev=0', { encoding: 'utf8' }).trim()
-		return execSync(`git log ${lastTag}..HEAD --format=%s`, { encoding: 'utf8' })
-			.split('\n')
-			.map(line => line.trim())
-			.filter(Boolean)
+		const lastTag = execSync('git describe --tags --abbrev=0', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+		return `${lastTag}..HEAD`
 	}
 	catch {
 		// No tags yet, treat all commits as candidates.
-		return execSync('git log --format=%s', { encoding: 'utf8' })
-			.split('\n')
-			.map(line => line.trim())
-			.filter(Boolean)
+		return 'HEAD'
 	}
 }
 
-function bumpLevel(commits: string[]): 'major' | 'minor' | 'patch' | 'none' {
-	let level: 'major' | 'minor' | 'patch' | 'none' = 'none'
+function bumpLevel(messages: string[]): 'major' | 'minor' | 'patch' | 'none' {
+	const levels = messages.map(changeLevel)
 
-	for (const message of commits) {
-		if (/BREAKING CHANGE/i.test(message) || /^[a-z]+(\(.+\))?!:/.test(message)) {
-			return 'major'
-		}
-		if (/^feat(\(.+\))?:/.test(message)) {
-			level = 'minor'
-		}
-		else if (/^(fix|perf|docs)(\(.+\))?:/.test(message) && level === 'none') {
-			level = 'patch'
-		}
-	}
-
-	return level
+	if (levels.some(level => level.breaking)) return 'major'
+	if (levels.some(level => level.type === 'feat')) return 'minor'
+	if (levels.some(level => level.type === 'fix')) return 'patch'
+	return 'none'
 }
 
-const commits = getCommitsSinceLastTag()
-const level = bumpLevel(commits)
+const commits = readCommits(rangeSinceLastTag())
+const level = bumpLevel(commits.map(commit => commit.message))
 process.stdout.write(level + '\n')
