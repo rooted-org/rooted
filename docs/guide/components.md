@@ -325,7 +325,7 @@ onMount: async ({ append, element, signal }) => {
 Two things to know:
 
 - The host element is in the DOM immediately. If your `onMount` is slow, there is a brief moment with an empty host. Render a placeholder first if that matters.
-- Throwing inside an async `onMount` is caught as an unhandled rejection. In development, the error is also rendered into the DOM. Wrap calls in `try/catch` if you need to handle the error yourself.
+- An error thrown in `onMount`, sync or async, is caught and logged with `console.error` as `[component] Mounting <name> failed`. In development it's also rendered into the host. It is not rethrown, so it never reaches `on('global', 'unhandled-error', ...)` or the browser's `unhandledrejection`. If you report errors somewhere, wrap the body in `try/catch` and report from the `catch`.
 
 ## Dev mode help
 
