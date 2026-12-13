@@ -348,4 +348,70 @@ describe('renderer()', () => {
 		expect(result).toBeUndefined()
 		expect(use).not.toHaveBeenCalled()
 	})
+
+	test('answers a fetch for a file in the build output, so the page renders with its data', async () => {
+		// Arrange -- #584: a route that loads its own public/beans.json was written as an empty page
+		const options = await buildOutput(
+			"const beans = await fetch('/beans.json').then(response => response.json())\n"
+			+ "document.querySelector('#app').textContent = beans.map(bean => bean.name).join(', ')\n",
+		)
+		await writeFile(path.join(options.outputDirectory, 'beans.json'), '[{"name":"Kenya"},{"name":"Brazil"}]')
+
+		// Act
+		const html = await renderer(options, render => render('/beans/'))
+
+		// Assert
+		expect(html).toContain('<div id="app">Kenya, Brazil</div>')
+		expect(options.logger.warn).not.toHaveBeenCalled()
+	})
+
+	test('answers a relative fetch under a base path from the build output', async () => {
+		// Arrange
+		const options = await buildOutput(
+			"const text = await fetch('notes.txt').then(response => response.text())\n"
+			+ "document.querySelector('#app').textContent = text\n",
+			defaultBody,
+			'',
+			'/brew/',
+		)
+		await writeFile(path.join(options.outputDirectory, 'notes.txt'), 'from disk')
+
+		// Act
+		const html = await renderer(options, render => render('/'))
+
+		// Assert
+		expect(html).toContain('<div id="app">from disk</div>')
+	})
+
+	test('warns about a page written while a fetch it made was still waiting', async () => {
+		// Arrange
+		const options = await buildOutput(
+			"fetch('https://api.example.com/beans').then(() => { document.querySelector('#app').textContent = 'loaded' })\n"
+			+ "fetch('/missing.json')\n",
+		)
+
+		// Act
+		const html = await renderer(options, render => render('/beans/'))
+
+		// Assert
+		expect(html).toContain('<div id="app"></div>')
+		expect(options.logger.warn).toHaveBeenCalledWith(expect.stringMatching(
+			/\/beans\/ was written while it was still waiting for:\n {2}https:\/\/api\.example\.com\/beans\n {2}\/missing\.json\n/,
+		))
+	})
+
+	test('doesn\'t answer a fetch that would write, even for a file in the build output', async () => {
+		// Arrange
+		const options = await buildOutput(
+			"fetch('/beans.json', { method: 'POST' }).then(() => { document.querySelector('#app').textContent = 'posted' })\n",
+		)
+		await writeFile(path.join(options.outputDirectory, 'beans.json'), '[]')
+
+		// Act
+		const html = await renderer(options, render => render('/'))
+
+		// Assert
+		expect(html).toContain('<div id="app"></div>')
+		expect(options.logger.warn).toHaveBeenCalledWith(expect.stringContaining('/beans.json'))
+	})
 })
