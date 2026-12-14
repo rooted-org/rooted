@@ -5,7 +5,7 @@ import { ElementChildren } from './children.mts'
 import { CssClasses } from './classes.mts'
 import { type DataAttributes } from './data-set.mts'
 import { FunctionKeys, InlineStyle, KnownKeys, NonWritableKeys, OnHandlerKeys } from './element-type-utilities.mts'
-import { type InitialStateKeys, type InitialStateProperties } from './initial-state.mts'
+import { type InitialStateKeys, type InitialStateProperties, type TextAreaTextKeys } from './initial-state.mts'
 
 type SanitizedHtmlProperties<TElement extends HTMLElement> = Omit<
 	KnownKeys<TElement>,
@@ -14,6 +14,7 @@ type SanitizedHtmlProperties<TElement extends HTMLElement> = Omit<
 	| Exclude<keyof ARIAMixin, 'role'>
 	| OnHandlerKeys<KnownKeys<TElement>>
 	| InitialStateKeys<TElement>
+	| TextAreaTextKeys<TElement>
 	| 'children' | 'className' | 'classList' | 'style'
 >
 
@@ -22,7 +23,7 @@ type HtmlElementPropertiesMapped<TElement extends HTMLElement>
 	& InitialStateProperties<TElement>
 	& {
 		// A textarea's text is its `value`
-		children?: TElement extends HTMLTextAreaElement ? never : ElementChildren
+		children?: [TElement] extends [HTMLTextAreaElement] ? never : ElementChildren
 		classes?: CssClasses
 		style?: InlineStyle
 		aria?: Aria

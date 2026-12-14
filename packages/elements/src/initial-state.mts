@@ -85,12 +85,18 @@ type MediaInitialState = {
  */
 export type InitialStateKeys<TElement extends HTMLElement>
 	= TElement extends HTMLInputElement ? 'value' | 'checked' | 'defaultValue' | 'defaultChecked' | 'valueAsNumber' | 'valueAsDate'
-		// A textarea's starting text is its `value`, so there's no second way to write it
-		: TElement extends HTMLTextAreaElement ? 'value' | 'defaultValue' | 'textContent' | 'innerText' | 'innerHTML'
+		: TElement extends HTMLTextAreaElement ? 'value' | 'defaultValue'
 			: TElement extends HTMLOptionElement ? 'selected' | 'defaultSelected'
 				: TElement extends HTMLSelectElement ? 'value' | 'selectedIndex'
 					: TElement extends HTMLMediaElement ? 'muted' | 'defaultMuted'
 						: never
+
+/**
+ * The text props a `textarea` doesn't take, because its starting text is its `value` and there's no second way to write it.
+ * Not distributed: `element(tag, ...)` with a union of tags (like `tag ?? 'div'`) keeps `innerHTML` for the others.
+ */
+export type TextAreaTextKeys<TElement extends HTMLElement>
+	= [TElement] extends [HTMLTextAreaElement] ? 'textContent' | 'innerText' | 'innerHTML' : never
 
 /** The props `element()` writes as their markup default, for the element type `TElement`. */
 export type InitialStateProperties<TElement extends HTMLElement>

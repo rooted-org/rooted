@@ -153,6 +153,12 @@ describe('prop types', () => {
 		expect([asNumber, asDate, textareaChildren, textareaText]).toHaveLength(4)
 	})
 
+	test('a tag that could be any element still takes innerHTML, only a textarea on its own doesn\'t', () => {
+		const tag = 'article' as keyof HTMLElementTagNameMap
+		const article = element(tag, { innerHTML: '<p>text</p>' })
+		expect(article.innerHTML).toBe('<p>text</p>')
+	})
+
 	test('value stays an ordinary prop where it already writes the attribute', () => {
 		const typed = () => [element('progress', { value: 0.5 }), element('button', { value: 'save' }), element('li', { value: 3 })]
 		expect(typed).toBeTypeOf('function')
