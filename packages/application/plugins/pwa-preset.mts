@@ -2,6 +2,8 @@ import { VitePWA, type ManifestOptions, type VitePWAOptions } from 'vite-plugin-
 
 import { findAppShell } from '@rooted/adapter'
 
+import { fitPrecache, tooLargeWarning } from './pwa-precache.mts'
+
 type RuntimeCaching = NonNullable<NonNullable<VitePWAOptions['workbox']>['runtimeCaching']>[number]
 
 import type { RootedApplicationManifest } from '../src/rooted-manifest.mts'
@@ -71,6 +73,8 @@ export type PwaOptions = {
 export function pwaPresetOptions(
 	{ manifest, webManifest, skipPwaGenerator, minify, runtimeCaching, workerScripts, precache }: PwaOptions,
 ): Partial<VitePWAOptions> {
+	let warn = (message: string) => console.warn(message)
+
 	return {
 		// Utility for speeding up build times
 		disable: skipPwaGenerator,
@@ -99,8 +103,15 @@ export function pwaPresetOptions(
 			// The adapter pre-renders the home page into `index.html`, workbox's default navigation fallback.
 			// Serving that for every navigation would show the home page until the app boots, so use the adapter's plain shell instead.
 			configureOptions(viteConfig, options) {
+				warn = message => viteConfig.logger.warn(message)
 				const appShell = findAppShell(viteConfig.plugins)
 				if (appShell) options.workbox = { ...options.workbox, navigateFallback: appShell }
+			},
+			// The build output exists by now, so the globs can be fitted to it
+			async beforeBuildServiceWorker(options) {
+				const { tooLarge } = await fitPrecache(options.workbox, precacheGlobPatterns)
+				const warning = tooLargeWarning(tooLarge)
+				if (warning) warn(warning)
 			},
 		},
 	}
