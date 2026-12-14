@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 
-import { defineConfig } from 'vitest/config'
+import { playwright } from '@vitest/browser-playwright'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 export default defineConfig({
 	resolve: {
@@ -86,11 +87,37 @@ export default defineConfig({
 	},
 	test: {
 		globals: true,
-		// The brace covers packages/<name>, the adapter packages one level deeper, and tooling/<name>.
-		// A bare ** would reach into every nested node_modules.
-		include: ['{packages/{*,adapters/*},tooling/*}/tests/**/*.{test,spec}.ts'],
-		// Individual files opt out with a `// @vitest-environment node` docblock.
-		environment: 'happy-dom',
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: 'node',
+					// The brace covers packages/<name>, the adapter packages one level deeper, and tooling/<name>.
+					// A bare ** would reach into every nested node_modules.
+					include: ['{packages/{*,adapters/*},tooling/*}/tests/**/*.{test,spec}.ts'],
+					exclude: [...configDefaults.exclude, '**/*.browser.{test,spec}.ts'],
+					// Individual files opt out with a `// @vitest-environment node` docblock.
+					environment: 'happy-dom',
+				},
+			},
+			{
+				extends: true,
+				test: {
+					// happy-dom is more forgiving than a browser (it mutes a video from the attribute alone, takes any dataset key),
+					// so what has to hold in a real browser is checked in one, in `*.browser.spec.ts` files.
+					name: 'browser',
+					include: ['packages/{*,adapters/*}/tests/**/*.browser.{test,spec}.ts'],
+					browser: {
+						enabled: true,
+						headless: true,
+						// CI keeps no artifacts, and the assertion says what went wrong
+						screenshotFailures: false,
+						provider: playwright(),
+						instances: [{ browser: 'chromium' }],
+					},
+				},
+			},
+		],
 		coverage: {
 			provider: 'v8',
 			include: ['packages/{*,adapters/*}/src/**/*.{ts,mts}'],
