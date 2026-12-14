@@ -60,7 +60,7 @@
 		"gray-matter": "^4.0.3",
 		"html-minifier-terser": "^7.2.0",
 		"magic-string": "^1.4.5",
-		"marked": "^18.4.0"
+		"marked": "^18.4.1"
 	},
 	"peerDependencies": {
 		"@rooted/components": "workspace:^",
