@@ -343,6 +343,16 @@ navigate.replace(href.for(HomeRoute, {
 }))
 ```
 
+To change one query parameter on the current page, like a filter, start from `href.current()`. It's the current path without the app's base path, so `pathOnly` compares straight against your routes, and `navigate` and `Link` put the base back when you pass it on:
+
+```ts
+const target = href.current()
+target.query.set('muscle', 'legs')
+navigate.replace(target)
+```
+
+A plain string is the exception. `navigate(href.current().href)` passes the path without the base, and under a base path that leaves the app.
+
 ### `restoreScrollPosition`
 
 A push saves the scroll position onto the entry it leaves, and the router scrolls back to it when you return. It only does that for navigations it considers a route change, so a back that changes nothing but the query string or the hash leaves the page where it is. Call `restoreScrollPosition` when you want that one back:
