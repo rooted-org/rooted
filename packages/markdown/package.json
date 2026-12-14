@@ -71,7 +71,7 @@
 		"@rooted/components": "workspace:^",
 		"@rooted/development": "workspace:*",
 		"@types/html-minifier-terser": "^7.0.2",
-		"@types/node": "^26.6.11",
+		"@types/node": "^26.6.12",
 		"vite": "^8.4.1"
 	}
 }
