@@ -6,6 +6,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 10
+    # A release has to be a week old before it's proposed. Minor and patch bumps are auto-approved and
+    # main publishes right after merging, so this is the window for a hijacked release to be caught and pulled.
+    cooldown:
+      default-days: 7
     ignore:
       # Hold at TypeScript 6.x. 7.0 is the native port and ships no public compiler
       # API, so anything reading it (our inheritdoc tsdown plugin,
@@ -15,6 +19,10 @@ updates:
       # See docs/adr/2026-07-26.typescript-7-hold.md.
       - dependency-name: "typescript"
         versions: ["7.0.x"]
+      # Each twoslash plugin major follows a shiki major, and vitepress 1 is on shiki 2. Stay on 2.5.0
+      # (see the override in pnpm-workspace.yaml) until the docs move to vitepress 2.
+      - dependency-name: "@shikijs/vitepress-twoslash"
+        update-types: ["version-update:semver-major"]
     groups:
       eslint:
         patterns:
@@ -38,3 +46,6 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # Same reason as npm: every github-actions bump is auto-approved
+    cooldown:
+      default-days: 7
