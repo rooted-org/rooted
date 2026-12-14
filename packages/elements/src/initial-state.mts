@@ -17,11 +17,18 @@ const initialState: Record<string, Record<string, (element: Element, value: unkn
 		selected: (element, value) => element.toggleAttribute('selected', !!value),
 	},
 	audio: {
-		muted: (element, value) => element.toggleAttribute('muted', !!value),
+		muted: setMuted,
 	},
 	video: {
-		muted: (element, value) => element.toggleAttribute('muted', !!value),
+		muted: setMuted,
 	},
+}
+
+// The muted attribute is only read when the parser creates the element, so on one made in script it mutes nothing.
+// The property does, and the attribute keeps it in prerendered HTML.
+function setMuted(element: Element, value: unknown): void {
+	element.toggleAttribute('muted', !!value)
+	;(element as HTMLMediaElement).muted = !!value
 }
 
 /** Writes `key` as its markup default when it's one of the initial state props for this element. Returns `false` for any other key. */
@@ -51,7 +58,7 @@ type TextAreaInitialState = {
 	/**
 	 * The text between the tags: what the field starts with and what `form.reset()` goes back to.
 	 * Read or change what's in the field now through `textarea.value`.
-	 * `null` and `undefined` leave it empty.
+	 * `null` and `undefined` leave it empty. A `textarea` takes no `children` or `textContent`, this is where its text goes.
 	 */
 	value?: string | null
 }
@@ -65,7 +72,7 @@ type OptionInitialState = {
 }
 type MediaInitialState = {
 	/**
-	 * The `muted` attribute: whether it starts muted.
+	 * Whether it starts muted. Writes the `muted` attribute and mutes it, because a browser only reads that attribute from parsed HTML.
 	 * Read or change whether it's muted now through `media.muted`.
 	 */
 	muted?: boolean
@@ -73,16 +80,23 @@ type MediaInitialState = {
 
 /**
  * The DOM props `element()` doesn't take as they are, because they're current state with no markup.
- * Each is either replaced by one of the initial state props, or (the `default*` ones) spelled by it, so there's one name for each.
+ * Each is either replaced by one of the initial state props, or (the `default*` ones and `valueAsNumber`/`valueAsDate`) spelled by it, so there's one name for each.
  * A `select` takes none of its own: mark the option with `selected` instead, the way HTML does.
  */
 export type InitialStateKeys<TElement extends HTMLElement>
-	= TElement extends HTMLInputElement ? 'value' | 'checked' | 'defaultValue' | 'defaultChecked'
+	= TElement extends HTMLInputElement ? 'value' | 'checked' | 'defaultValue' | 'defaultChecked' | 'valueAsNumber' | 'valueAsDate'
 		: TElement extends HTMLTextAreaElement ? 'value' | 'defaultValue'
 			: TElement extends HTMLOptionElement ? 'selected' | 'defaultSelected'
 				: TElement extends HTMLSelectElement ? 'value' | 'selectedIndex'
 					: TElement extends HTMLMediaElement ? 'muted' | 'defaultMuted'
 						: never
+
+/**
+ * The text props a `textarea` doesn't take, because its starting text is its `value` and there's no second way to write it.
+ * Not distributed: `element(tag, ...)` with a union of tags (like `tag ?? 'div'`) keeps `innerHTML` for the others.
+ */
+export type TextAreaTextKeys<TElement extends HTMLElement>
+	= [TElement] extends [HTMLTextAreaElement] ? 'textContent' | 'innerText' | 'innerHTML' : never
 
 /** The props `element()` writes as their markup default, for the element type `TElement`. */
 export type InitialStateProperties<TElement extends HTMLElement>

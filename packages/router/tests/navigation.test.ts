@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { path, url } from '../src/href.mts'
+import { current, join, path, url } from '../src/href.mts'
 import { navigate } from '../src/navigation.mts'
 import { getSavedScrollOffset, registerScrollSaving, type ScrollRegistration } from '../src/scroll.mts'
 
@@ -201,3 +201,38 @@ describe('navigate.state()', () => {
 		expect(state).toBeUndefined()
 	})
 })
+
+describe('navigate() with href.current() under a base path', () => {
+	beforeEach(() => {
+		vi.stubEnv('BASE_URL', '/gym/')
+		history.replaceState(undefined, '', '/gym/exercises/')
+	})
+
+	afterEach(() => {
+		vi.unstubAllEnvs()
+	})
+
+	test('stays in the app when one query parameter changes', () => {
+		// Arrange -- #617: the base-less Path from current() was written to the address bar as it was
+		const target = current()
+		target.query.set('muscle', 'legs')
+
+		// Act
+		navigate.replace(target)
+
+		// Assert
+		expect(location.pathname + location.search).toBe('/gym/exercises/?muscle=legs')
+	})
+
+	test('keeps the base on a path joined onto href.current()', () => {
+		// Arrange
+		const target = join(current(), path('/legs/', false))
+
+		// Act
+		navigate(target)
+
+		// Assert
+		expect(location.pathname).toBe('/gym/exercises/legs/')
+	})
+})
+

@@ -59,10 +59,17 @@ export const PlantList = component<PlantListOptions>({
 	},
 })
 
+/** The middleware is mounted under the app's base path, so the URL is built like any other path in the app. */
+function tipUrl(locale: Locale) {
+	const url = href.path('/api/tip')
+	url.query.set('locale', locale)
+	return url
+}
+
 /** From the Express middleware in `src/server-middleware/`. Runs in `vite dev` and `vite preview` too. */
 async function showTip(target: HTMLElement, locale: Locale, signal: AbortSignal) {
 	try {
-		const response = await fetch(`/api/tip?locale=${locale}`, { signal })
+		const response = await fetch(tipUrl(locale).href, { signal })
 		if (!response.ok) return
 		const { tip } = await response.json() as { tip: string }
 		target.textContent = localization.text`Tip: ${tip}`

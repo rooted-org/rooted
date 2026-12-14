@@ -134,3 +134,5 @@ tsup.config.bundled_*.mjs
 
 # Varlock
 !.env.schema
+# Vitest browser mode attachments
+.vitest

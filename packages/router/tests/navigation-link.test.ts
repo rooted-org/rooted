@@ -1,8 +1,9 @@
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { ComponentContext } from '@rooted/components'
 
 import { createElementFactory } from '../../elements/src/element-factory.mts'
+import { current } from '../src/href.mts'
 import { Link, LinkOptions } from '../src/navigation-link.mts'
 
 // document.createElement's second parameter is options, not a namespace, so it can't be passed to the factory as it is
@@ -186,3 +187,23 @@ describe('Link on', () => {
 		expect(location.pathname).toBe('/about/')
 	})
 })
+
+describe('Link href under a base path', () => {
+	afterEach(() => {
+		vi.unstubAllEnvs()
+		history.replaceState(undefined, '', '/')
+	})
+
+	test('puts the base back on a Path from href.current()', () => {
+		// Arrange -- #617
+		vi.stubEnv('BASE_URL', '/gym/')
+		history.replaceState(undefined, '', '/gym/exercises/?muscle=legs')
+
+		// Act
+		const anchor = mountLink({ href: current(), children: 'This page' })
+
+		// Assert
+		expect(anchor.getAttribute('href')).toBe('/gym/exercises/?muscle=legs')
+	})
+})
+

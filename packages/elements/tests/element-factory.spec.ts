@@ -48,6 +48,16 @@ describe('element creation', () => {
 		expect(li.getAttribute('data-paid-by')).toBe('Ann')
 	})
 
+	test('writes a dashed dataSet key as the attribute, which dataset itself would throw on', () => {
+		const li = element('li', { dataSet: { 'paid-by': 'Ann' } })
+		expect(li.outerHTML).toBe('<li data-paid-by="Ann"></li>')
+	})
+
+	test('puts template children in its content', () => {
+		const template = element('template', { children: element('p', {}) })
+		expect(template.content.childNodes).toHaveLength(1)
+	})
+
 	test('copies the dataSet prop on svg elements too', () => {
 		const circle = element('svg:circle', { dataSet: { id: 1 } })
 		expect(circle.getAttribute('data-id')).toBe('1')
@@ -131,6 +141,24 @@ describe('prop types', () => {
 		expect([inputDefault, checkedDefault, optionDefault, selectValue, selectIndex, mutedDefault]).toHaveLength(6)
 	})
 
+	test('an input value and a textarea text have one name each', () => {
+		// @ts-expect-error valueAsNumber is current state only, use value (#616)
+		const asNumber = () => element('input', { valueAsNumber: 5 })
+		// @ts-expect-error valueAsDate is current state only, use value
+		const asDate = () => element('input', { valueAsDate: new Date() })
+		// @ts-expect-error a textarea's text is its value
+		const textareaChildren = () => element('textarea', { children: ['text'] })
+		// @ts-expect-error a textarea's text is its value
+		const textareaText = () => element('textarea', { textContent: 'text' })
+		expect([asNumber, asDate, textareaChildren, textareaText]).toHaveLength(4)
+	})
+
+	test('a tag that could be any element still takes innerHTML, only a textarea on its own doesn\'t', () => {
+		const tag = 'article' as keyof HTMLElementTagNameMap
+		const article = element(tag, { innerHTML: '<p>text</p>' })
+		expect(article.innerHTML).toBe('<p>text</p>')
+	})
+
 	test('value stays an ordinary prop where it already writes the attribute', () => {
 		const typed = () => [element('progress', { value: 0.5 }), element('button', { value: 'save' }), element('li', { value: 3 })]
 		expect(typed).toBeTypeOf('function')
@@ -159,6 +187,12 @@ describe('aria option', () => {
 	test('leaves an attribute off for null', () => {
 		const button = element('button', { aria: { label: null } })
 		expect(button.hasAttribute('aria-label')).toBe(false)
+	})
+
+	test('writes an element reference with an id as the id, so it reaches prerendered markup', () => {
+		const label = element('span', { id: 'name-label' })
+		const button = element('button', { aria: { labelledBy: label, controls: label } })
+		expect(button.outerHTML).toBe('<button aria-labelledby="name-label" aria-controls="name-label"></button>')
 	})
 
 	test('sets role attribute', () => {
@@ -269,9 +303,10 @@ describe('form and media state', () => {
 		expect(select.value).toBe('oz')
 	})
 
-	test('muted on media is the muted attribute', () => {
+	test('muted on media is the muted attribute and the property', () => {
 		const video = element('video', { muted: true })
 		expect(video.outerHTML).toBe('<video muted=""></video>')
+		expect(video.muted).toBe(true)
 	})
 
 	test('value on other elements is set as it was', () => {

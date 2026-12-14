@@ -1,4 +1,4 @@
-import { Path, Url } from './href.mts'
+import { hostHref, Path, Url } from './href.mts'
 import { ROUTER_KEY, saveScrollOffsets } from './scroll.mts'
 
 /**
@@ -7,7 +7,8 @@ import { ROUTER_KEY, saveScrollOffsets } from './scroll.mts'
  */
 export type NavigateCall = {
 	/**
-	 * Navigate to a path. A string is used as written, `href.path()` adds the app's base path:
+	 * Navigate to a path. A string is used as written, `href.path()` adds the app's base path,
+	 * and a Path from `href.current()` gets back the base it was read without:
 	 * ```ts
 	 * navigate(href.path('/categories/italian/'))
 	 * ```
@@ -101,8 +102,7 @@ function write(hrefOrState: string | Url | Path | URL | object, replace: boolean
 
 /** Returns the target URL, or `undefined` when the argument is history state rather than a destination. */
 function resolveHref(hrefOrState: string | Url | Path | URL | object): string | undefined {
-	if (typeof hrefOrState === 'string') return hrefOrState
-	if (hrefOrState instanceof Path || hrefOrState instanceof Url || hrefOrState instanceof URL) return hrefOrState.href
+	if (typeof hrefOrState === 'string' || hrefOrState instanceof Path || hrefOrState instanceof Url || hrefOrState instanceof URL) return hostHref(hrefOrState)
 
 	return undefined
 }

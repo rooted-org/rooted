@@ -162,6 +162,7 @@ pnpm test:watch    # re-run on change
 
 - Co-locate test files with the package they test (`packages/<pkg>/tests/`, or `tooling/<name>/tests/` for the repo's own tooling).
 - `.test.ts` is a unit test. `.spec.ts` is a functional test, one that describes behaviour rather than checking a unit in isolation. Both run.
+- Tests run in [happy-dom](https://github.com/capricorn86/happy-dom), which is more forgiving than a browser in places (it mutes a video from the attribute alone, and takes any `dataset` key). When a behaviour has to hold in a real browser, name the file `*.browser.spec.ts` (or `*.browser.test.ts`) and it runs in headless Chromium instead. The first run needs the browser: `pnpm exec playwright install chromium`.
 - Test the public API surface — avoid testing private internals.
 - Each meaningful behaviour should have its own `test()` block with a descriptive name.
 - If you add a new feature or fix a bug, add or update tests to cover it.

@@ -10,8 +10,15 @@ export function buildFastifyTemplate(hasMiddleware: boolean): string {
 		hasMiddleware,
 	})
 
+	// Registered as one plugin with the base as its prefix, so /api/ping answers at /gym/api/ping, like the dev server.
+	// Like any Fastify plugin, the hooks it adds only apply to its own routes.
+	const mountMiddleware = hasMiddleware
+		? `await app.register(registerMiddleware, { prefix })
+`
+		: ''
+
 	return `${preamble}const app = Fastify({ logger: true })
-${buildMiddlewareBlock(hasMiddleware)}
+${buildMiddlewareBlock(hasMiddleware)}${mountMiddleware}
 // Canonical slash, after your middleware so an API route it owns is never
 // redirected out from under it.
 app.addHook('onRequest', (request, reply, done) => {
@@ -20,8 +27,8 @@ app.addHook('onRequest', (request, reply, done) => {
   done()
 })
 
-// Serves all pre-rendered HTML files and static assets automatically
-await app.register(fastifyStatic, { root: __dirname, prefix: base })
+// Serves all pre-rendered HTML files and static assets automatically, but not the server's own files
+await app.register(fastifyStatic, { root: __dirname, prefix: base, allowedPath: (pathName) => !isServerFile(pathName) })
 
 // Parameterized routes: Fastify matches the pattern, SPA router handles content.
 // Fastify only takes an unnamed * at the very end, so a *wildcard is cut there,

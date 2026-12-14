@@ -199,6 +199,20 @@ describe('nodeMiddlewareServer()', () => {
 		expect(applications[0].registered).toEqual(['built'])
 	})
 
+	test('answers under the base path, the way the built server mounts it', async () => {
+		// Arrange -- #618: a route registered as /api/ping answers at /gym/api/ping
+		await writeMiddleware('01-api.mjs', '01')
+		const { options } = testOptions()
+		const server = createDevelopmentServer(createConfig('/gym/'))
+
+		// Act
+		serve(nodeMiddlewareServer(options), server)
+		const outcomes = [await request(server, '/gym/api/ping'), await request(server, '/api/ping')]
+
+		// Assert
+		expect(outcomes).toEqual(['handled', 'next'])
+	})
+
 	test('preview warns instead of throwing when there is no build yet', async () => {
 		// Arrange
 		const { options, config, createServer } = testOptions()
@@ -269,9 +283,10 @@ function testOptions() {
 	return { options, config, createServer, applications, close }
 }
 
-function createConfig(): ResolvedConfig {
+function createConfig(base = '/'): ResolvedConfig {
 	return {
 		root,
+		base,
 		environments: { client: { build: { outDir: 'dist' } } },
 		logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 	} as unknown as ResolvedConfig
