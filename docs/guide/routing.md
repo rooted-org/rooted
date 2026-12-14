@@ -264,6 +264,14 @@ create(Link, {
 
 `href.path` puts the app's base path in front, so the link still points into the app when it's served from a subfolder, like `/my-repo/` on GitHub Pages. A plain string is used as the `<a>` element's `href` attribute exactly as written: `'/about/'` is the host's `/about/`, which is outside the app whenever there's a base path. Use a string for links that aren't app routes.
 
+So there are three kinds of target, and only the string ignores the base:
+
+| Target | What ends up in the address bar under base `/gym/` |
+| --- | --- |
+| `'/about/'` | `/about/`, as written, outside the app |
+| `href.path('/about/')`, `href.for(AboutRoute)` | `/gym/about/` |
+| `href.current()` | the current page, `/gym/...`. Its own `href` and `pathOnly` leave the base off, so they compare against your routes |
+
 If `target` is set (other than `_self`), the click is not intercepted and the browser handles the link.
 
 To build a typed `href` from a route reference, use `href.for`:
