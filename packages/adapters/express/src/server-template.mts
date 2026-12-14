@@ -10,8 +10,19 @@ export function buildExpressTemplate(hasMiddleware: boolean): string {
 		hasMiddleware,
 	})
 
+	// A sub-app mounted at the base sees /api/ping for /gym/api/ping, like the dev server does
+	const mountMiddleware = hasMiddleware
+		? `const middlewareApp = express()
+middlewareApp.disable('x-powered-by')
+await registerMiddleware(middlewareApp)
+app.use(base, middlewareApp)
+`
+		: ''
+
 	return `${preamble}const app = express()
-${buildMiddlewareBlock(hasMiddleware)}
+// No x-powered-by header: there's no reason to tell every visitor which server and framework this is
+app.disable('x-powered-by')
+${buildMiddlewareBlock(hasMiddleware)}${mountMiddleware}
 // Canonical slash, after your middleware so an API route it owns is never
 // redirected out from under it.
 app.use((req, res, next) => {
@@ -20,8 +31,9 @@ app.use((req, res, next) => {
   next()
 })
 
-// Serves all pre-rendered HTML files and static assets automatically
-app.use(base, express.static(__dirname))
+// Serves all pre-rendered HTML files and static assets automatically, but not the server's own files
+const serveStatic = express.static(__dirname)
+app.use(base, (req, res, next) => isServerFile(req.path) ? next() : serveStatic(req, res, next))
 
 // Parameterized routes: Express 5 reads :param and *wildcard the same way the route table writes them
 for (const route of dynamicRoutes) {

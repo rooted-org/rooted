@@ -2,6 +2,7 @@ import path from 'node:path'
 
 import { createMiddlewareChain } from './chain.mts'
 import { loadBuilt } from './loader.mts'
+import { mountAtBase } from './mount.mts'
 
 import type { NodeMiddlewareServerOptions } from '../node-middleware.mts'
 import type { PreviewServer, ResolvedConfig } from 'vite'
@@ -22,6 +23,6 @@ export function previewMiddleware<TApplication>(
 		const chain = createMiddlewareChain(options, config, () =>
 			loadBuilt<TApplication>(path.join(outputDirectory, 'middleware'), options.name, config))
 
-		server.middlewares.use(chain.handle)
+		server.middlewares.use(mountAtBase(config.base, chain.handle))
 	}
 }

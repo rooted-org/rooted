@@ -11,6 +11,8 @@ export async function createExpressServer(
 ): Promise<NodeMiddlewareHandler> {
 	const { default: express } = await import('express')
 	const app = express()
+	// Same as the built server
+	app.disable('x-powered-by')
 
 	for (const register of middleware) await register(app)
 

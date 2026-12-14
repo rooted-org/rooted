@@ -176,13 +176,15 @@ export function createElementFactory(constructElement: ElementCreator, signal: A
 }
 
 function appendChildren(element: Element, children: ElementChildren): void {
+	// A template's children belong in its content, which is what the browser parses them into and what gets cloned
+	const parent = element.localName === 'template' ? (element as HTMLTemplateElement).content : element
 	if (Array.isArray(children)) {
 		for (const child of children) {
 			if (child === undefined || child === null) continue
-			element.append(child)
+			parent.append(child)
 		}
 	}
 	else if (children) {
-		element.append(children)
+		parent.append(children)
 	}
 }

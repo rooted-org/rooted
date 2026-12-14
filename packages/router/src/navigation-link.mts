@@ -2,7 +2,7 @@ import { component } from '@rooted/components'
 import { Aria, CssClasses, ElementChildren } from '@rooted/components/elements'
 import { ElementOnHandlers } from '@rooted/components/events'
 
-import { Path, Url } from './href.mts'
+import { hostHref, Path, Url } from './href.mts'
 import { navigate } from './navigation.mts'
 
 /**
@@ -119,7 +119,7 @@ export const Link = component<LinkOptions>({
 		append(
 			element('a', {
 				...aria,
-				href: typeof href === 'string' ? href : href.href,
+				href: hostHref(href),
 				children,
 				classes,
 				target,

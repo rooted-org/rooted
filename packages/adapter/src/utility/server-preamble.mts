@@ -1,8 +1,10 @@
 import { buildRouteTable } from './server-preamble/route-table.mts'
+import { buildServerFileCheck } from './server-preamble/server-files.mts'
 
 /**
  * The opening of a generated `server.mjs`, up to the point where the framework instance is created: the imports,
- * `routes.json`, the route table, and the canonical-slash redirect.
+ * `routes.json`, the route table, the canonical-slash redirect,
+ * and `isServerFile`, which keeps the static handler from serving `server.mjs`, `routes.json` and `middleware/`.
  *
  * It lives here because Fastify and Express only differ in how they register handlers. Everything before that is the same,
  * and if the two copies drift then the two servers start disagreeing about what a route is,
@@ -48,23 +50,37 @@ const { base, staticRoutes, dynamicRoutes, fallback } = JSON.parse(
 
 const fallbackHtml = readFileSync(path.join(__dirname, fallback), 'utf8')
 
+${buildServerFileCheck()}
 ${buildRouteTable()}`
 }
 
 /**
- * The startup loop that runs the files an adapter wrote to `dist/middleware`,
- * in lexicographic order, before any of the rooted handlers.
+ * Declares `registerMiddleware(target)`, which runs the files an adapter wrote to `dist/middleware` on `target`,
+ * in lexicographic order. The template decides where `target` lives: the middleware is mounted under the app's base path,
+ * so a route it registers as `/api/ping` answers at `/gym/api/ping` when the base is `/gym/` (#618), the same as in `vite dev`.
  *
  * Returns an empty string when there is no middleware, so it can be dropped straight into a template.
+ *
+ * @example
+ * ```ts
+ * // Express: a sub-app, mounted the way Express strips a path
+ * `${buildMiddlewareBlock(hasMiddleware)}
+ * const middlewareApp = express()
+ * await registerMiddleware(middlewareApp)
+ * app.use(base, middlewareApp)`
+ * ```
  */
 export function buildMiddlewareBlock(hasMiddleware: boolean): string {
 	if (!hasMiddleware) return ''
 	return `
-// User middleware -- applied before rooted handlers
+// User middleware -- mounted under the base path, before rooted's handlers
 const middlewareDir = path.join(__dirname, 'middleware')
-for (const file of readdirSync(middlewareDir).filter(f => f.endsWith('.mjs')).sort()) {
-  const mod = await import(path.join(middlewareDir, file))
-  if (mod.default) await mod.default(app)
+const middlewareFiles = readdirSync(middlewareDir).filter(f => f.endsWith('.mjs')).sort()
+async function registerMiddleware(target) {
+  for (const file of middlewareFiles) {
+    const mod = await import(path.join(middlewareDir, file))
+    if (mod.default) await mod.default(target)
+  }
 }
 `
 }

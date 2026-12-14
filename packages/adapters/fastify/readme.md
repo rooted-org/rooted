@@ -56,6 +56,8 @@ Files can be `.mts`, `.ts`, `.mjs`, or `.js` -- TypeScript is transpiled with ro
 
 The same files run during `vite dev` and `vite preview` too, inside Vite's own process and on Vite's own port. No second entry point and no `server.proxy` entry. Anything the framework has no route for falls through to Vite.
 
+The middleware is mounted under the app's base path, so with a base of `/gym/` the routes above answer at `/gym/api/...`, in the built server and in dev alike. Fetch them with `href.path('/api/...')`. Your Fastify hooks only cover the middleware's own routes, as with any Fastify plugin. See [Server middleware](https://github.com/rooted-org/rooted/blob/main/docs/advanced/server-middleware.md#under-a-base-path).
+
 Full details in [advanced/server-middleware](https://github.com/rooted-org/rooted/blob/main/docs/advanced/server-middleware.md).
 
 More in the [adapters guide](https://github.com/rooted-org/rooted/blob/main/docs/guide/adapters.md).

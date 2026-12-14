@@ -4,6 +4,7 @@ import { toPosixPath } from '../utility/request-url.mts'
 
 import { createMiddlewareChain } from './chain.mts'
 import { loadSources } from './loader.mts'
+import { mountAtBase } from './mount.mts'
 
 import type { NodeMiddlewareServerOptions } from '../node-middleware.mts'
 import type { ResolvedConfig, ViteDevServer } from 'vite'
@@ -35,6 +36,6 @@ export function developmentMiddleware<TApplication>(
 		// Registered directly rather than from the returned post hook, so it
 		// lands ahead of Vite's transform and static middlewares. /api has to
 		// win over the SPA fallback, the same way it does in the built server.
-		server.middlewares.use(chain.handle)
+		server.middlewares.use(mountAtBase(config.base, chain.handle))
 	}
 }

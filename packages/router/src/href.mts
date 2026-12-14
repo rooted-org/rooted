@@ -82,6 +82,24 @@ export class Url extends HrefBase {
 
 const basePath = Path.fromString(baseUrl())
 
+// The Paths href.current() made, with the app base it stripped off them, so navigate and Link can put it back.
+const strippedBases = new WeakMap<Path, string>()
+
+function markStripped(path: Path, appBase: string): Path {
+	strippedBases.set(path, appBase)
+	return path
+}
+
+/**
+ * The address to hand the browser for a navigation target.
+ * A {@link Path} from {@link current} gets its app base back, anything else is used as written.
+ */
+export function hostHref(target: string | Url | Path | URL): string {
+	if (typeof target === 'string') return target
+	const appBase = target instanceof Path ? strippedBases.get(target) : undefined
+	return appBase ? appBase.slice(0, -1) + target.href : target.href
+}
+
 /** Constructs a {@link Url} from a string. @__PURE__ */
 export function url(href: string) {
 	return Url.fromString(href)
@@ -114,9 +132,10 @@ export function join(urlOrPath: HrefBase, ...paths: Path[]): Url | Path {
 
 	start.pathname = start.pathname.replaceAll(multiSlashPattern, '/')
 
-	return urlOrPath instanceof Url
-		? Url.fromUrl(start)
-		: Path.fromUrl(start)
+	if (urlOrPath instanceof Url) return Url.fromUrl(start)
+	// Joined onto href.current(), the result is just as relative to the app base
+	const appBase = strippedBases.get(urlOrPath as Path)
+	return appBase ? markStripped(Path.fromUrl(start), appBase) : Path.fromUrl(start)
 }
 
 /** @deprecated Use href.url, or href.path to construct paths */
@@ -159,7 +178,18 @@ export function forAny(target: AnyRoute | URL | Location | Url | Path, dictionar
 	return Path.fromString(appBase.length > 1 ? appBase.slice(0, -1) + routePath : routePath)
 }
 
-/** Returns a {@link Path} for the current location, with the app base stripped. The query string and hash are kept. @__PURE__ */
+/**
+ * Returns a {@link Path} for the current location, with the app base stripped. The query string and hash are kept.
+ *
+ * Without the base, `pathOnly` compares straight against your route paths.
+ * The Path remembers the base it lost, so `navigate` and `Link` put it back, and changing one query parameter needs nothing else:
+ * ```ts
+ * const target = href.current()
+ * target.query.set('muscle', 'legs')
+ * navigate.replace(target)
+ * ```
+ * @__PURE__
+ */
 export function current() {
 	const raw = Path.fromLocation(location)
 	const appBase = baseUrl()
@@ -167,5 +197,5 @@ export function current() {
 
 	const inApp = raw.pathOnly.startsWith(appBase) || raw.pathOnly === appBase.slice(0, -1)
 	if (!inApp) return raw
-	return Path.fromString('/' + raw.pathOnly.slice(appBase.length) + raw.queryString + raw.hash)
+	return markStripped(Path.fromString('/' + raw.pathOnly.slice(appBase.length) + raw.queryString + raw.hash), appBase)
 }

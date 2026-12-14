@@ -9,10 +9,10 @@ export type { Url, Path } from './href.mts'
  * | Member | Description |
  * |--------|-------------|
  * | `href.for(route, params)` | Build a {@link Path} from a `Route` and its parameter values |
- * | `href.path(string)` | Construct a {@link Path} from a pathname string |
+ * | `href.path(string)` | Construct a {@link Path} from a pathname string, with the app's base path added |
  * | `href.url(string)` | Construct a {@link Url} from a full URL string |
  * | `href.join(base, ...paths)` | Join path segments onto a base, normalising slashes |
- * | `href.current()` | Return a {@link Path} for the current `location.pathname` |
+ * | `href.current()` | Return a {@link Path} for the current location, without the app's base path. `navigate` and `Link` put the base back |
  *
  * @__PURE__
  */
