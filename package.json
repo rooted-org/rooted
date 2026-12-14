@@ -25,7 +25,7 @@
 	"devDependencies": {
 		"@commitlint/cli": "^21.3.0",
 		"@commitlint/config-conventional": "^21.3.0",
-		"@fontsource/jetbrains-mono": "^5.3.0",
+		"@fontsource/jetbrains-mono": "^5.3.1",
 		"@rooted/branding": "workspace:*",
 		"@rooted/components": "workspace:*",
 		"@rooted/development": "workspace:*",
