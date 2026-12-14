@@ -19,6 +19,10 @@ updates:
       # See docs/adr/2026-07-26.typescript-7-hold.md.
       - dependency-name: "typescript"
         versions: ["7.0.x"]
+      # Each twoslash plugin major follows a shiki major, and vitepress 1 is on shiki 2. Stay on 2.5.0
+      # (see the override in pnpm-workspace.yaml) until the docs move to vitepress 2.
+      - dependency-name: "@shikijs/vitepress-twoslash"
+        update-types: ["version-update:semver-major"]
     groups:
       eslint:
         patterns:
