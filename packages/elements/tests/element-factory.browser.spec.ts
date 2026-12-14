@@ -70,3 +70,26 @@ describe('form and media props in a browser', () => {
 		expect(select.value).toBe('oz')
 	})
 })
+
+describe('aria element references in a browser', () => {
+	test('a referenced element with an id is written as the attribute', () => {
+		// #614: the reflection property alone serializes as aria-labelledby=""
+		const label = element('span', {
+			id: 'browser-label',
+			textContent: 'Name',
+		})
+		document.body.append(label)
+
+		const button = element('button', {
+			aria: {
+				labelledBy: label,
+			},
+		})
+		document.body.append(button)
+
+		expect(button.getAttribute('aria-labelledby')).toBe('browser-label')
+		expect(button.ariaLabelledByElements).toEqual([label])
+		button.remove()
+		label.remove()
+	})
+})

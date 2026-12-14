@@ -79,6 +79,8 @@ element('button', {
 })
 ```
 
+An element that has an `id` is written as that id, so it ends up in the markup. One without an id is linked through the browser's element reference instead, which works once the app runs but isn't in a prerendered page. Give the element an `id` when that matters.
+
 `data-*` attributes go in `dataSet`, keyed the way the DOM's `dataset` names them. They're copied onto it key by key:
 
 ```ts

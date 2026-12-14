@@ -161,6 +161,12 @@ describe('aria option', () => {
 		expect(button.hasAttribute('aria-label')).toBe(false)
 	})
 
+	test('writes an element reference with an id as the id, so it reaches prerendered markup', () => {
+		const label = element('span', { id: 'name-label' })
+		const button = element('button', { aria: { labelledBy: label, controls: label } })
+		expect(button.outerHTML).toBe('<button aria-labelledby="name-label" aria-controls="name-label"></button>')
+	})
+
 	test('sets role attribute', () => {
 		const div = element('div', { role: 'button' })
 		expect(div.getAttribute('role')).toBe('button')

@@ -28,8 +28,10 @@ type AriaIdReferenceProperties = {
  * Shape of the `aria` prop on `element(...)`. Accepts every ARIA attribute defined on `ARIAMixin`,
  * with the `aria` prefix stripped (so `aria-label` becomes `label`, `aria-describedby` becomes `describedBy`).
  *
- * For ID-reference attributes (`aria-labelledby`, `aria-controls`, etc.) the value can be a string ID or an `Element` reference.
- * Element references are set via the IDL reflection property when supported, falling back to the attribute value otherwise.
+ * For ID-reference attributes (`aria-labelledby`, `aria-controls`, etc.) the value can be a string ID or an `Element`.
+ * An element with an `id` is written as that id, so it's in the markup like a string would be.
+ * One without an id is linked through the element reflection property (`ariaLabelledByElements` and friends).
+ * That works in the browser, but it's not markup: a prerendered page doesn't have it, so give the element an `id` when it matters there.
  *
  * @example
  * ```ts
@@ -84,6 +86,11 @@ export function buildAriaProperties(aria: Aria | undefined, element: Element): v
 		}
 		if (value === null || value === undefined) {
 			element.removeAttribute(ariaIdReferenceAttributes[key as keyof AriaIdReferenceProperties])
+			continue
+		}
+		// An id survives prerendering and serializing, the reflection property doesn't: it writes the attribute as ""
+		if (value instanceof Element && value.id) {
+			element.setAttribute(ariaIdReferenceAttributes[key as keyof AriaIdReferenceProperties], value.id)
 			continue
 		}
 		if (value instanceof Element) {
