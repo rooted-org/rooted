@@ -10,8 +10,15 @@ export function buildFastifyTemplate(hasMiddleware: boolean): string {
 		hasMiddleware,
 	})
 
+	// Registered as one plugin with the base as its prefix, so /api/ping answers at /gym/api/ping, like the dev server.
+	// Like any Fastify plugin, the hooks it adds only apply to its own routes.
+	const mountMiddleware = hasMiddleware
+		? `await app.register(registerMiddleware, { prefix })
+`
+		: ''
+
 	return `${preamble}const app = Fastify({ logger: true })
-${buildMiddlewareBlock(hasMiddleware)}
+${buildMiddlewareBlock(hasMiddleware)}${mountMiddleware}
 // Canonical slash, after your middleware so an API route it owns is never
 // redirected out from under it.
 app.addHook('onRequest', (request, reply, done) => {

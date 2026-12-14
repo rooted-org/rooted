@@ -18,6 +18,23 @@ The path is relative to the Vite project root. At build time the adapter picks u
 
 Use numeric prefixes (`01-`, `02-`, ...) when you have multiple files and want a specific load order.
 
+## Under a base path
+
+The middleware is mounted under the app's base path, the same in the built server, `vite dev` and `vite preview`. With `webManifest.url: 'https://example.com/gym/'`, a route you register as `/api/ping` answers at `/gym/api/ping`, and `/api/ping` on its own is a 404. Without a base path nothing changes.
+
+So you write routes relative to the app, and the app calls them the way it fetches its own files, with `href.path()`:
+
+```ts
+const response = await fetch(href.path('/api/ping').href)
+```
+
+That also means a reverse proxy that only forwards `/gym/` to the Node server still reaches your API.
+
+How it's mounted differs per framework, and that shows in what your hooks cover:
+
+- **Express** mounts the middleware as a sub-app at the base, so `req.url` inside it is `/api/ping`, and `req.baseUrl` is `/gym`. An `app.use()` in your middleware runs for every request under the base, rooted's own files included.
+- **Fastify** registers all middleware files as one plugin with the base as its `prefix`. Like any Fastify plugin, the hooks you add (`app.addHook('onRequest', ...)`) only run for routes inside it, not for rooted's static files and pages. A plugin wrapped in `fastify-plugin` ignores the prefix, so its routes stay at the root.
+
 ## In dev and preview
 
 Nothing extra to configure: if `middlewarePath` is set, the adapter also runs your middleware while the Vite dev server is up. It boots a Fastify or Express instance inside Vite's own process and mounts it on Vite's own port, ahead of Vite's static-file and transform middlewares. So `/api/*` reaches your proxy, and anything your framework has no route for falls through to Vite and gets the usual dev handling.

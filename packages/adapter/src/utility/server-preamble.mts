@@ -52,19 +52,32 @@ ${buildRouteTable()}`
 }
 
 /**
- * The startup loop that runs the files an adapter wrote to `dist/middleware`,
- * in lexicographic order, before any of the rooted handlers.
+ * Declares `registerMiddleware(target)`, which runs the files an adapter wrote to `dist/middleware` on `target`,
+ * in lexicographic order. The template decides where `target` lives: the middleware is mounted under the app's base path,
+ * so a route it registers as `/api/ping` answers at `/gym/api/ping` when the base is `/gym/` (#618), the same as in `vite dev`.
  *
  * Returns an empty string when there is no middleware, so it can be dropped straight into a template.
+ *
+ * @example
+ * ```ts
+ * // Express: a sub-app, mounted the way Express strips a path
+ * `${buildMiddlewareBlock(hasMiddleware)}
+ * const middlewareApp = express()
+ * await registerMiddleware(middlewareApp)
+ * app.use(base, middlewareApp)`
+ * ```
  */
 export function buildMiddlewareBlock(hasMiddleware: boolean): string {
 	if (!hasMiddleware) return ''
 	return `
-// User middleware -- applied before rooted handlers
+// User middleware -- mounted under the base path, before rooted's handlers
 const middlewareDir = path.join(__dirname, 'middleware')
-for (const file of readdirSync(middlewareDir).filter(f => f.endsWith('.mjs')).sort()) {
-  const mod = await import(path.join(middlewareDir, file))
-  if (mod.default) await mod.default(app)
+const middlewareFiles = readdirSync(middlewareDir).filter(f => f.endsWith('.mjs')).sort()
+async function registerMiddleware(target) {
+  for (const file of middlewareFiles) {
+    const mod = await import(path.join(middlewareDir, file))
+    if (mod.default) await mod.default(target)
+  }
 }
 `
 }

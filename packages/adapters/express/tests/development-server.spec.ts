@@ -101,6 +101,7 @@ async function writeMiddleware(fileName: string, source: string) {
 async function listen() {
 	const config = {
 		root,
+		base: '/',
 		environments: { client: { build: { outDir: 'dist' } } },
 		logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 	} as unknown as ResolvedConfig

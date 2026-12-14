@@ -10,8 +10,16 @@ export function buildExpressTemplate(hasMiddleware: boolean): string {
 		hasMiddleware,
 	})
 
+	// A sub-app mounted at the base sees /api/ping for /gym/api/ping, like the dev server does
+	const mountMiddleware = hasMiddleware
+		? `const middlewareApp = express()
+await registerMiddleware(middlewareApp)
+app.use(base, middlewareApp)
+`
+		: ''
+
 	return `${preamble}const app = express()
-${buildMiddlewareBlock(hasMiddleware)}
+${buildMiddlewareBlock(hasMiddleware)}${mountMiddleware}
 // Canonical slash, after your middleware so an API route it owns is never
 // redirected out from under it.
 app.use((req, res, next) => {
