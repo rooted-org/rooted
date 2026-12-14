@@ -47,6 +47,22 @@ describe('createExpressServer()', () => {
 		expect(await response.json()).toEqual({ pong: true })
 	})
 
+	test('does not announce itself with x-powered-by', async () => {
+		// Arrange
+		await writeMiddleware('01-api.mjs', `
+			export default (app) => {
+				app.get('/api/ping', (_request, response) => response.json({ pong: true }))
+			}
+		`)
+		const url = await listen()
+
+		// Act
+		const response = await fetch(`${url}/api/ping`)
+
+		// Assert
+		expect(response.headers.has('x-powered-by')).toBe(false)
+	})
+
 	test('falls through to vite for anything express has no route for', async () => {
 		// Arrange
 		await writeMiddleware('01-api.mjs', `

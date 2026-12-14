@@ -13,12 +13,15 @@ export function buildExpressTemplate(hasMiddleware: boolean): string {
 	// A sub-app mounted at the base sees /api/ping for /gym/api/ping, like the dev server does
 	const mountMiddleware = hasMiddleware
 		? `const middlewareApp = express()
+middlewareApp.disable('x-powered-by')
 await registerMiddleware(middlewareApp)
 app.use(base, middlewareApp)
 `
 		: ''
 
 	return `${preamble}const app = express()
+// No x-powered-by header: there's no reason to tell every visitor which server and framework this is
+app.disable('x-powered-by')
 ${buildMiddlewareBlock(hasMiddleware)}${mountMiddleware}
 // Canonical slash, after your middleware so an API route it owns is never
 // redirected out from under it.
