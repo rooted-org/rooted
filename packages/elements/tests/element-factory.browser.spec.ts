@@ -14,6 +14,17 @@ const createElement = (tag: string, namespace?: string) => namespace
 const element = createElementFactory(createElement, new AbortController().signal)
 
 describe('form and media props in a browser', () => {
+	test('muted mutes the media, not just the markup', () => {
+		// #613: the muted attribute is only read when the parser creates the element
+		const video = element('video', {
+			muted: true,
+			autoplay: true,
+		})
+
+		expect(video.muted).toBe(true)
+		expect(video.outerHTML).toBe('<video muted="" autoplay=""></video>')
+	})
+
 	test('checked is what form.reset() goes back to', () => {
 		const checkbox = element('input', {
 			type: 'checkbox',

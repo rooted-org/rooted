@@ -17,11 +17,18 @@ const initialState: Record<string, Record<string, (element: Element, value: unkn
 		selected: (element, value) => element.toggleAttribute('selected', !!value),
 	},
 	audio: {
-		muted: (element, value) => element.toggleAttribute('muted', !!value),
+		muted: setMuted,
 	},
 	video: {
-		muted: (element, value) => element.toggleAttribute('muted', !!value),
+		muted: setMuted,
 	},
+}
+
+// The muted attribute is only read when the parser creates the element, so on one made in script it mutes nothing.
+// The property does, and the attribute keeps it in prerendered HTML.
+function setMuted(element: Element, value: unknown): void {
+	element.toggleAttribute('muted', !!value)
+	;(element as HTMLMediaElement).muted = !!value
 }
 
 /** Writes `key` as its markup default when it's one of the initial state props for this element. Returns `false` for any other key. */
@@ -65,7 +72,7 @@ type OptionInitialState = {
 }
 type MediaInitialState = {
 	/**
-	 * The `muted` attribute: whether it starts muted.
+	 * Whether it starts muted. Writes the `muted` attribute and mutes it, because a browser only reads that attribute from parsed HTML.
 	 * Read or change whether it's muted now through `media.muted`.
 	 */
 	muted?: boolean

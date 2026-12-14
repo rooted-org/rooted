@@ -269,9 +269,10 @@ describe('form and media state', () => {
 		expect(select.value).toBe('oz')
 	})
 
-	test('muted on media is the muted attribute', () => {
+	test('muted on media is the muted attribute and the property', () => {
 		const video = element('video', { muted: true })
 		expect(video.outerHTML).toBe('<video muted=""></video>')
+		expect(video.muted).toBe(true)
 	})
 
 	test('value on other elements is set as it was', () => {
