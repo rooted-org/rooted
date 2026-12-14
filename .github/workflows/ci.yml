@@ -46,9 +46,10 @@ jobs:
       - name: Lint
         run: pnpm lint:nofix
 
-      # The *.browser.spec.ts files run in Chromium, through the playwright version in package.json
+      # The *.browser.spec.ts files run in headless Chromium, through the playwright version in package.json.
+      # No --with-deps: its apt list doesn't know ubuntu-latest's font packages yet, and the runner image already has Chrome's libraries.
       - name: Install Chromium for browser tests
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install --only-shell chromium
 
       - name: Test
         run: pnpm test
