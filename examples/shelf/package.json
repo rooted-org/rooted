@@ -21,6 +21,6 @@
 		"@rooted/application": "workspace:^",
 		"@rooted/seo": "workspace:^",
 		"typescript": "^6.0.3",
-		"vite": "^8.4.1"
+		"vite": "^8.4.2"
 	}
 }

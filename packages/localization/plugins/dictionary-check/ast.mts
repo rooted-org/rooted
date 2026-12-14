@@ -34,7 +34,9 @@ export function exportName(node: ESTree.ModuleExportName): string {
 	return node.type === 'Identifier' ? node.name : node.value
 }
 
-export function propertyName(property: ESTree.ObjectProperty | ESTree.BindingProperty): string | undefined {
+export function propertyName(
+	property: ESTree.ObjectProperty | ESTree.ObjectMethodProperty | ESTree.BindingProperty,
+): string | undefined {
 	if (property.computed) return stringValue(property.key)
 	return property.key.type === 'Identifier' ? property.key.name : stringValue(property.key)
 }
