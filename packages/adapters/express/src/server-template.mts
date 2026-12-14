@@ -28,8 +28,9 @@ app.use((req, res, next) => {
   next()
 })
 
-// Serves all pre-rendered HTML files and static assets automatically
-app.use(base, express.static(__dirname))
+// Serves all pre-rendered HTML files and static assets automatically, but not the server's own files
+const serveStatic = express.static(__dirname)
+app.use(base, (req, res, next) => isServerFile(req.path) ? next() : serveStatic(req, res, next))
 
 // Parameterized routes: Express 5 reads :param and *wildcard the same way the route table writes them
 for (const route of dynamicRoutes) {

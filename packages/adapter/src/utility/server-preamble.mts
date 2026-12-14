@@ -1,8 +1,10 @@
 import { buildRouteTable } from './server-preamble/route-table.mts'
+import { buildServerFileCheck } from './server-preamble/server-files.mts'
 
 /**
  * The opening of a generated `server.mjs`, up to the point where the framework instance is created: the imports,
- * `routes.json`, the route table, and the canonical-slash redirect.
+ * `routes.json`, the route table, the canonical-slash redirect,
+ * and `isServerFile`, which keeps the static handler from serving `server.mjs`, `routes.json` and `middleware/`.
  *
  * It lives here because Fastify and Express only differ in how they register handlers. Everything before that is the same,
  * and if the two copies drift then the two servers start disagreeing about what a route is,
@@ -48,6 +50,7 @@ const { base, staticRoutes, dynamicRoutes, fallback } = JSON.parse(
 
 const fallbackHtml = readFileSync(path.join(__dirname, fallback), 'utf8')
 
+${buildServerFileCheck()}
 ${buildRouteTable()}`
 }
 
