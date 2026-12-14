@@ -58,7 +58,7 @@ type TextAreaInitialState = {
 	/**
 	 * The text between the tags: what the field starts with and what `form.reset()` goes back to.
 	 * Read or change what's in the field now through `textarea.value`.
-	 * `null` and `undefined` leave it empty.
+	 * `null` and `undefined` leave it empty. A `textarea` takes no `children` or `textContent`, this is where its text goes.
 	 */
 	value?: string | null
 }
@@ -80,12 +80,13 @@ type MediaInitialState = {
 
 /**
  * The DOM props `element()` doesn't take as they are, because they're current state with no markup.
- * Each is either replaced by one of the initial state props, or (the `default*` ones) spelled by it, so there's one name for each.
+ * Each is either replaced by one of the initial state props, or (the `default*` ones and `valueAsNumber`/`valueAsDate`) spelled by it, so there's one name for each.
  * A `select` takes none of its own: mark the option with `selected` instead, the way HTML does.
  */
 export type InitialStateKeys<TElement extends HTMLElement>
-	= TElement extends HTMLInputElement ? 'value' | 'checked' | 'defaultValue' | 'defaultChecked'
-		: TElement extends HTMLTextAreaElement ? 'value' | 'defaultValue'
+	= TElement extends HTMLInputElement ? 'value' | 'checked' | 'defaultValue' | 'defaultChecked' | 'valueAsNumber' | 'valueAsDate'
+		// A textarea's starting text is its `value`, so there's no second way to write it
+		: TElement extends HTMLTextAreaElement ? 'value' | 'defaultValue' | 'textContent' | 'innerText' | 'innerHTML'
 			: TElement extends HTMLOptionElement ? 'selected' | 'defaultSelected'
 				: TElement extends HTMLSelectElement ? 'value' | 'selectedIndex'
 					: TElement extends HTMLMediaElement ? 'muted' | 'defaultMuted'

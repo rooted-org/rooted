@@ -93,3 +93,27 @@ describe('aria element references in a browser', () => {
 		label.remove()
 	})
 })
+
+describe('dataSet and children in a browser', () => {
+	test('a dashed dataSet key is written as the attribute, not thrown on', () => {
+		// #616: dataset['x-y'] throws in browsers
+		const div = element('div', {
+			dataSet: {
+				'paid-by': 'Ann',
+			},
+		})
+
+		expect(div.outerHTML).toBe('<div data-paid-by="Ann"></div>')
+	})
+
+	test('template children go into its content', () => {
+		const template = element('template', {
+			children: element('p', {
+				textContent: 'row',
+			}),
+		})
+
+		expect(template.content.childNodes).toHaveLength(1)
+		expect(template.outerHTML).toBe('<template><p>row</p></template>')
+	})
+})

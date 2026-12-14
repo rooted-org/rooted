@@ -48,6 +48,16 @@ describe('element creation', () => {
 		expect(li.getAttribute('data-paid-by')).toBe('Ann')
 	})
 
+	test('writes a dashed dataSet key as the attribute, which dataset itself would throw on', () => {
+		const li = element('li', { dataSet: { 'paid-by': 'Ann' } })
+		expect(li.outerHTML).toBe('<li data-paid-by="Ann"></li>')
+	})
+
+	test('puts template children in its content', () => {
+		const template = element('template', { children: element('p', {}) })
+		expect(template.content.childNodes).toHaveLength(1)
+	})
+
 	test('copies the dataSet prop on svg elements too', () => {
 		const circle = element('svg:circle', { dataSet: { id: 1 } })
 		expect(circle.getAttribute('data-id')).toBe('1')
@@ -129,6 +139,18 @@ describe('prop types', () => {
 		// @ts-expect-error muted is the default, there's no second spelling
 		const mutedDefault = () => element('video', { defaultMuted: true })
 		expect([inputDefault, checkedDefault, optionDefault, selectValue, selectIndex, mutedDefault]).toHaveLength(6)
+	})
+
+	test('an input value and a textarea text have one name each', () => {
+		// @ts-expect-error valueAsNumber is current state only, use value (#616)
+		const asNumber = () => element('input', { valueAsNumber: 5 })
+		// @ts-expect-error valueAsDate is current state only, use value
+		const asDate = () => element('input', { valueAsDate: new Date() })
+		// @ts-expect-error a textarea's text is its value
+		const textareaChildren = () => element('textarea', { children: ['text'] })
+		// @ts-expect-error a textarea's text is its value
+		const textareaText = () => element('textarea', { textContent: 'text' })
+		expect([asNumber, asDate, textareaChildren, textareaText]).toHaveLength(4)
 	})
 
 	test('value stays an ordinary prop where it already writes the attribute', () => {

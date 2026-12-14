@@ -21,7 +21,8 @@ type HtmlElementPropertiesMapped<TElement extends HTMLElement>
 	= Partial<SanitizedHtmlProperties<TElement>>
 	& InitialStateProperties<TElement>
 	& {
-		children?: ElementChildren
+		// A textarea's text is its `value`
+		children?: TElement extends HTMLTextAreaElement ? never : ElementChildren
 		classes?: CssClasses
 		style?: InlineStyle
 		aria?: Aria
