@@ -45,6 +45,8 @@ export type RouteSeoMetadata = {
 /**
  * The untyped shape of a lazy seo resolver as stored on {@link RouteMetadata}.
  * See `RouteSeoResolver` in route.mts for the typed builder-facing variant.
+ *
+ * @internal Used by `@rooted/seo` to evaluate route seo at build time.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type AnyRouteSeoResolver = (context: { tokens: any }) => RouteSeoMetadata | Promise<RouteSeoMetadata>
@@ -54,6 +56,8 @@ export type AnyRouteSeoResolver = (context: { tokens: any }) => RouteSeoMetadata
  *
  * Do not access directly from application code. Use {@link isRoute} to test whether a value is a route,
  * and access `route[routeMetaData]` only within router internals.
+ *
+ * @internal Read by rooted's own build tooling. Its shape can change in any release.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type RouteMetadata<T extends { parameters: any, parent?: any }> = {

@@ -3,7 +3,11 @@ import type { Plugin } from 'vite'
 
 export type { SettleOptions } from '@rooted/prerender'
 
-/** The plugin name the adapter's build looks for, to find the settings {@link prerenderSettings} carries. */
+/**
+ * The plugin name the adapter's build looks for, to find the settings {@link prerenderSettings} carries.
+ *
+ * @internal Shared by {@link prerenderSettings} and the adapter build, so they can find each other.
+ */
 export const prerenderSettingsPluginName = 'rooted:prerender-settings'
 
 /**
