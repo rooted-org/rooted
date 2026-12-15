@@ -7,7 +7,8 @@
 import { describe, expect, test, vi } from 'vitest'
 
 import { createElementFactory } from '../../elements/src/element-factory.mts'
-import { EventHandler, TargetedEvent } from '../../events/src/event.mts'
+import { EventHandler } from '../../events/src/event.mts'
+import { TargetedEvent } from '../../events/src/targeted-event.mts'
 
 // document.createElement's second parameter is options, not a namespace, so it can't be passed to the factory as it is
 const createElement = (tag: string, namespace?: string) => namespace

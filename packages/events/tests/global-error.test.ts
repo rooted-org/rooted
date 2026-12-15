@@ -306,6 +306,16 @@ describe('UnhandledErrorEvent.forError', () => {
 		expect(event.lineno).toBe(42)
 		expect(event.colno).toBe(7)
 	})
+
+	test('has window as its currentTarget, as its type says', () => {
+		// Act
+		const event = UnhandledErrorEvent.forError(new ErrorEvent('error', {
+			error: new Error('x'), lineno: 1, colno: 1, filename: 'x',
+		}))
+
+		// Assert
+		expect(event.currentTarget).toBe(globalThis.window)
+	})
 })
 
 // ---------------------------------------------------------------------------

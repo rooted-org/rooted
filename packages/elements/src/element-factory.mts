@@ -1,4 +1,4 @@
-import { ElementOnHandlers } from '@rooted/events'
+import { ElementOnHandlers, targetEvent } from '@rooted/events'
 
 import { type Aria, buildAriaProperties } from './aria.mts'
 import { ElementChildren } from './children.mts'
@@ -19,7 +19,7 @@ function buildOnHandlers<TElement extends Element>(
 		if (!handler) continue
 		element.addEventListener(
 			key,
-			event => void (handler as (event?: Event) => void | Promise<void>)(event),
+			event => void (handler as (event?: Event) => void | Promise<void>)(targetEvent(event, element)),
 			signal ? { signal } : undefined,
 		)
 	}

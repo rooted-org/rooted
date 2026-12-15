@@ -119,3 +119,50 @@ describe('on: {} prop — form events', () => {
 		form.remove()
 	})
 })
+
+describe('on: {} prop — async handlers', () => {
+	test('currentTarget is still the element after an await', async () => {
+		// Arrange
+		const controller = new AbortController()
+		const element = createElementFactory(createElement, controller.signal)
+		let afterAwait: EventTarget | undefined
+		const { promise: handled, resolve } = Promise.withResolvers<void>()
+		const input = element('input', {
+			on: {
+				async change(event) {
+					await Promise.resolve()
+					afterAwait = event.currentTarget
+					resolve()
+				},
+			},
+		})
+
+		// Act
+		input.dispatchEvent(new Event('change'))
+		await handled
+
+		// Assert
+		expect(afterAwait).toBe(input)
+	})
+
+	test('getDomEvent hands back the event that was dispatched', () => {
+		// Arrange
+		const controller = new AbortController()
+		const element = createElementFactory(createElement, controller.signal)
+		let received: Event | undefined
+		const button = element('button', {
+			on: {
+				click(event) {
+					received = event.getDomEvent()
+				},
+			},
+		})
+		const click = new MouseEvent('click')
+
+		// Act
+		button.dispatchEvent(click)
+
+		// Assert
+		expect(received).toBe(click)
+	})
+})

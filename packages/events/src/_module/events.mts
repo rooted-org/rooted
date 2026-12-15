@@ -8,4 +8,5 @@
  */
 
 export * from '../event.mts'
+export * from '../targeted-event.mts'
 export { type GlobalEventHandler, type GlobalEventMap, UnhandledErrorEvent, isApplicationErrorError } from '../global-events.mts'

@@ -1,5 +1,5 @@
-import { TargetedEvent } from './event.mts'
 import { parseFirstStackFrame } from './stack-frame.mts'
+import { type TargetedEvent, targetEvent } from './targeted-event.mts'
 
 /**
  * Event names rooted exposes on the `'global'` channel of the mount context's `on(target, key, handler)`.
@@ -58,7 +58,7 @@ export function mapUnhandledError(handler: GlobalEventHandler<'unhandled-error'>
  * ```
  */
 export class UnhandledErrorEvent extends ErrorEvent {
-	public static forRejection(innerEvent: PromiseRejectionEvent) {
+	public static forRejection(innerEvent: PromiseRejectionEvent): TargetedEvent<UnhandledErrorEvent, Window> {
 		const reason: unknown = innerEvent.reason
 		const reasonObject = typeof reason === 'object' && reason !== null && 'stack' in reason
 			? (reason as { stack?: string, message?: string })
@@ -74,11 +74,10 @@ export class UnhandledErrorEvent extends ErrorEvent {
 			colno: frame?.colno ?? 0,
 		}
 
-		return new UnhandledErrorEvent(innerEvent, init, innerEvent.promise) as
-			& TargetedEvent<UnhandledErrorEvent, Window>
+		return targetEvent(new UnhandledErrorEvent(innerEvent, init, innerEvent.promise), globalThis.window)
 	}
 
-	public static forError(innerEvent: ErrorEvent) {
+	public static forError(innerEvent: ErrorEvent): TargetedEvent<UnhandledErrorEvent, Window> {
 		const init: ErrorEventInit = {
 			bubbles: innerEvent.bubbles,
 			cancelable: innerEvent.cancelable,
@@ -89,8 +88,7 @@ export class UnhandledErrorEvent extends ErrorEvent {
 			lineno: innerEvent.lineno ?? 0,
 			colno: innerEvent.colno ?? 0,
 		}
-		return new UnhandledErrorEvent(innerEvent, init) as
-			& TargetedEvent<UnhandledErrorEvent, Window>
+		return targetEvent(new UnhandledErrorEvent(innerEvent, init), globalThis.window)
 	}
 
 	private constructor(

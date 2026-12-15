@@ -129,3 +129,25 @@ describe('createEventBuilder — document events', () => {
 		expect(handler).toHaveBeenCalledOnce() // still just once
 	})
 })
+
+describe('createEventBuilder — async handlers', () => {
+	test('a document handler still sees the document as currentTarget after an await', async () => {
+		// Arrange
+		const { on, controller } = makeBuilder()
+		let afterAwait: Document | undefined
+		const { promise: handled, resolve } = Promise.withResolvers<void>()
+		on('document', 'visibilitychange', async (event) => {
+			await Promise.resolve()
+			afterAwait = event.currentTarget
+			resolve()
+		})
+
+		// Act
+		document.dispatchEvent(new Event('visibilitychange'))
+		await handled
+
+		// Assert
+		expect(afterAwait).toBe(document)
+		controller.abort()
+	})
+})
