@@ -64,12 +64,19 @@ const Gate = component<GateOptions<AnyRoute>>({
 	async onMount({ options, replace, remove, on }) {
 		const { routeReference, renderGate } = options
 		let innerNodes: Element[] | undefined
+		let checkCount = 0
 
 		async function checkGate() {
+			// A newer check owns the gate once it starts, so this one drops what it was waiting for.
+			const check = ++checkCount
+			const isStale = () => check !== checkCount
+
 			const match = await routeReference.match()
+			if (isStale()) return
 
 			if (match.success) {
 				const newComponents = await renderGate(match.tokens)
+				if (isStale()) return
 				innerNodes = Array.isArray(newComponents) ? newComponents : [newComponents]
 				replace(...innerNodes)
 			}

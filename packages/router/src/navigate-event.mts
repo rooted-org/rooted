@@ -6,6 +6,9 @@ import type { UnknownRoute } from './route.mts'
  * Two lifecycle phases are emitted in order:
  * - `'start'`: navigation has begun
  * - `'end'`: the new route has finished rendering
+ *
+ * When a navigation starts before the previous one finished, the previous one gets its `'end'` right then and renders nothing.
+ * So the events always come in `'start'`, `'end'` pairs, and the page you end up on is the one you navigated to last.
  */
 export class NavigateEvent extends CustomEvent<never> {
 	constructor(

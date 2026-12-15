@@ -1,0 +1,148 @@
+/**
+ * Spec: the router component, mounted
+ *
+ * What a router does on a real navigation: what it renders, what it tells `on.navigate`, and what happens when navigations overlap.
+ */
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+
+vi.mock('../src/dev-helper.mts', () => ({ devHelper: {} }))
+
+import { component, type Component } from '@rooted/components'
+import { createComponent } from '@rooted/components/elements'
+
+import { navigate } from '../src/navigation.mts'
+import { route, type AnyRoute } from '../src/route.mts'
+import { router, type RouterOptions } from '../src/router.mts'
+
+import type { NavigateEvent, NavigationErrorEvent } from '../src/navigate-event.mts'
+
+let nameCount = 0
+
+/** A component that renders `text` and nothing else. */
+function page(text: string): Component {
+	return component({
+		name: `router-spec-${nameCount++}`,
+		onMount({ append }) {
+			append(text)
+		},
+	})
+}
+
+/** A promise you resolve from the outside, to decide when a slow `resolve` finishes. */
+function gateKeeper() {
+	let open!: () => void
+	const opened = new Promise<void>(resolve => { open = resolve })
+	return { open, opened }
+}
+
+function settle() {
+	return new Promise(resolve => setTimeout(resolve))
+}
+
+const Home = page('home')
+const NotFound = page('not found')
+const Fast = page('fast')
+const Slow = page('slow')
+
+let slowResolve: ReturnType<typeof gateKeeper>
+const SlowRoute = route`/slow/`({
+	resolve: async ({ create }) => {
+		await slowResolve.opened
+		return create(Slow)
+	},
+})
+const FastRoute = route`/fast/`({ resolve: ({ create }) => create(Fast) })
+
+/** Mounts a router on `/` with the slow and fast routes, plus `extraRoutes`, and waits for its first render. */
+async function mountRouter(options: RouterOptions = {}, extraRoutes: Record<string, AnyRoute> = {}) {
+	history.replaceState(undefined, '', '/')
+	const App = router({
+		home: Home,
+		notFound: NotFound,
+		slow: SlowRoute,
+		fast: FastRoute,
+		...extraRoutes,
+	})
+	const host = createComponent(App, {
+		scrollBehavior: { scrollToTop: 'skip', saveScrollBeforeNavigate: false },
+		...options,
+	})
+	document.body.append(host)
+	await settle()
+	return host
+}
+
+beforeEach(() => {
+	slowResolve = gateKeeper()
+})
+
+afterEach(() => {
+	document.body.replaceChildren()
+})
+
+describe('router', () => {
+	test('a slower navigation that started first does not render over a newer one', async () => {
+		// Arrange
+		const host = await mountRouter()
+		navigate('/slow/')
+		navigate('/fast/')
+		await settle()
+
+		// Act
+		slowResolve.open()
+		await settle()
+
+		// Assert
+		expect(location.pathname).toBe('/fast/')
+		expect(host.textContent).toBe('fast')
+	})
+
+	test('an overtaken navigation ends before the newer one starts', async () => {
+		// Arrange
+		const events: string[] = []
+		const navigateHandler = (event: NavigateEvent) => events.push(`${event.navigationType} ${event.href}`)
+		await mountRouter({ on: { navigate: navigateHandler } })
+		events.length = 0
+		navigate('/slow/')
+
+		// Act
+		navigate('/fast/')
+		slowResolve.open()
+		await settle()
+
+		// Assert
+		expect(events).toEqual([
+			'start /slow/',
+			'end /slow/',
+			'start /fast/',
+			'end /fast/',
+		])
+	})
+
+	test('an overtaken navigation whose route throws still reports the error', async () => {
+		// Arrange
+		const errors: string[] = []
+		const failing = route`/failing/`({
+			resolve: async () => {
+				await slowResolve.opened
+				throw new Error('chunk failed')
+			},
+		})
+		const errorHandler = (event: NavigationErrorEvent) => {
+			errors.push(event.detail.message)
+			event.errorHandled = true
+		}
+		const host = await mountRouter({ on: { error: errorHandler } }, { failing })
+		navigate('/failing/')
+		navigate('/fast/')
+		await settle()
+
+		// Act
+		slowResolve.open()
+		await settle()
+
+		// Assert
+		expect(errors).toEqual(['chunk failed'])
+		expect(host.textContent).toBe('fast')
+	})
+})

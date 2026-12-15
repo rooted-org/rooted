@@ -3,10 +3,10 @@ import { environment } from '@rooted/util'
 
 import { devHelper } from './dev-helper.mts'
 import * as href from './href.mts'
-import { NavigateEvent } from './navigate-event.mts'
 import { isRoute, routeMetadata } from './route.metadata.mts'
 import { AnyRoute, route } from './route.mts'
 import { reportRouteError } from './router.error.mts'
+import { navigationLifecycle } from './router.lifecycle.mts'
 import { matchRoute, SuccessRouteMatch } from './router.match.mts'
 import { renderWithViewTransition } from './router.view-transition.mts'
 import { currentEntryState, getSavedScrollOffset, registerScrollSaving, restoreScrollOffset, ScrollOffset, scrollToOffset } from './scroll.mts'
@@ -117,6 +117,8 @@ export type RouterOptions = {
  *
  * Nothing is cached: `resolve` runs on every navigation that changes the path.
  * One that only changes the query string, hash or history state keeps the rendered route.
+ * When a navigation starts before the last one rendered (a slow lazy `import()` and a second click, say),
+ * the last one is dropped, so a slow page never lands on top of a newer one.
  *
  * @example
  * ```ts
@@ -160,6 +162,7 @@ export function router<const T extends RouterConfig>(config: ValidatedRouterConf
 			} = options ?? {}
 
 			let lastPath: string | undefined
+			const beginNavigation = navigationLifecycle(handlers?.navigate)
 			const seoDefaults = readSeoDefaults()
 
 			let scrollId: string | undefined
@@ -202,27 +205,26 @@ export function router<const T extends RouterConfig>(config: ValidatedRouterConf
 					scrollTo(TOP)
 				}
 
-				handlers?.navigate?.(new NavigateEvent('start', currentHref))
+				const navigation = beginNavigation(currentHref)
 
 				try {
 					const matchRouteResult = await matchRoute(target, routes)
-					if (!matchRouteResult) {
-						applyRouteSeoMeta(undefined, target.pathOnly, seoDefaults, element)
-						applyTransition(() => renderRoute())
+					const matched = matchRouteResult?.kind === 'match' ? matchRouteResult : undefined
+					const seo = matched ? await resolveSeo(matched.route, matched.match) : undefined
+
+					// A newer navigation started while this one was waiting, so the page is that one's now.
+					// A route that failed still gets reported, it's a real error either way.
+					if (navigation.isCurrent) {
+						applyRouteSeoMeta(seo, target.pathOnly, seoDefaults, element)
+						applyTransition(() => renderRoute(matched?.element))
 					}
-					else if (matchRouteResult.kind === 'error') {
-						applyRouteSeoMeta(undefined, target.pathOnly, seoDefaults, element)
-						applyTransition(() => renderRoute())
+					if (matchRouteResult?.kind === 'error') {
 						reportRouteError(handlers?.error, matchRouteResult.error, matchRouteResult.route, currentHref)
 					}
-					else {
-						const seo = await resolveSeo(matchRouteResult.route, matchRouteResult.match)
-						applyRouteSeoMeta(seo, target.pathOnly, seoDefaults, element)
-						applyTransition(() => renderRoute(matchRouteResult.element))
-					}
+					if (!navigation.isCurrent) return
 				}
 				finally {
-					handlers?.navigate?.(new NavigateEvent('end', currentHref))
+					navigation.end()
 				}
 
 				// Scroll restoration after render. The route's content isn't in the
