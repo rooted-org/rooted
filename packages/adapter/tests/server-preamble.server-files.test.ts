@@ -33,6 +33,28 @@ describe('isServerFile', () => {
 	})
 
 	test.each([
+		'/SERVER.MJS',
+		'/Routes.json',
+		'/Middleware/01-api.mjs',
+		'/MIDDLEWARE',
+		'/server.mjs.',
+		'/server.mjs ',
+		'/server.mjs. . ',
+		'/routes.json::$DATA',
+		'/server.mjs:stream',
+		'/middleware./01-api.mjs',
+		'/middleware::$INDEX_ALLOCATION/01-api.mjs',
+		'/ROUTES~1.JSO',
+		'/middle~1/01-api.mjs',
+	])('keeps %s from the static handler on a case-insensitive or Windows file system', (pathBelowBase) => {
+		// Act
+		const result = isServerFile(pathBelowBase)
+
+		// Assert
+		expect(result).toBe(true)
+	})
+
+	test.each([
 		'/',
 		'/index.html',
 		'/assets/app.js',
@@ -40,6 +62,9 @@ describe('isServerFile', () => {
 		'/middleware-guide/',
 		'/docs/middleware/',
 		'/about/routes.json',
+		'/About/Routes.JSON',
+		'/assets/photo~1.jpg',
+		'/server.mjs.html',
 	])('serves %s as usual', (pathBelowBase) => {
 		// Act
 		const result = isServerFile(pathBelowBase)
