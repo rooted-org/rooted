@@ -23,6 +23,8 @@ export type GitLabPagesAdapterOptions = {
  * Writes a `_redirects` file (Netlify-compatible syntax) with one `200` rule per dynamic route,
  * so `/recipe/42/` serves the SPA shell and the browser-side router renders it.
  * GitLab matches `:param` against a single path segment and doesn't match empty strings, the same as the router.
+ * The rules carry the Vite `base`, which a project site on the default domain (`namespace.gitlab.io/project/`) needs:
+ * set `base: '/project/'` and the rules come out as `/project/recipe/:pa  /project/404.html  200`.
  *
  * There is no catch-all rule. GitLab serves `/404.html` for a path that resolves to nothing, and it supports no rewrite status other than `200`,
  * so a `/*  /404.html  200` line would turn every unknown path into a soft 404.
@@ -50,10 +52,10 @@ export function gitlabPagesAdapter(options?: GitLabPagesAdapterOptions): Plugin[
 		routes: options?.routes,
 		// The rules below are what the host matches :param routes with.
 		dynamicRoutes: 'routed',
-		async setup({ outputDirectory, resolvedRoutes }) {
+		async setup({ outputDirectory, config, resolvedRoutes }) {
 			await writeFile(
 				path.join(outputDirectory, '_redirects'),
-				buildRedirectsFile(resolvedRoutes.dynamicPatterns, '404.html'),
+				buildRedirectsFile(resolvedRoutes.dynamicPatterns, '404.html', config.base),
 				'utf8',
 			)
 		},

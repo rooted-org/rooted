@@ -59,4 +59,20 @@ describe('buildRedirectsFile()', () => {
 		// Assert
 		expect(contents).toBe('/docs/:pa/*  /404.html  200\n')
 	})
+
+	test('puts the base path in front of both sides of every rule', () => {
+		// Act
+		const contents = buildRedirectsFile(['/boards/*rest/', '/p/:id/'], '404.html', '/mood/')
+
+		// Assert -- a GitLab project site matches rules against the full path, base included
+		expect(contents).toBe('/mood/boards/*  /mood/404.html  200\n/mood/p/:pa  /mood/404.html  200\n')
+	})
+
+	test('writes root rules for a relative base', () => {
+		// Act
+		const contents = buildRedirectsFile(['/recipe/:id/'], '404.html', './')
+
+		// Assert
+		expect(contents).toBe('/recipe/:pa  /404.html  200\n')
+	})
 })

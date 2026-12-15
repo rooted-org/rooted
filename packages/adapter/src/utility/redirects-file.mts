@@ -14,6 +14,10 @@ import { isWildcardSegment } from './route-pattern.mts'
  * The names are rewritten to letters because that's all the format allows, and they're never read back:
  * the destination is a fixed file.
  *
+ * Pass the Vite `base` and both sides of every rule get it in front, so `/mood/` gives `/mood/recipe/:pa  /mood/404.html  200`.
+ * GitLab needs that for a project site (`namespace.gitlab.io/project/`), since it matches rules against the full path.
+ * A relative base (`./`) or a full URL can't be put in a rule, so those are written as if the app sits at the root.
+ *
  * The rules are written without a trailing slash, so `/recipe/42` and `/recipe/42/` both match.
  * That means these hosts serve the page at both addresses rather than redirecting to the canonical one,
  * which `vite dev` and the generated node servers do. Dev is stricter than the host here, not looser.
@@ -24,11 +28,15 @@ import { isWildcardSegment } from './route-pattern.mts'
  * // /recipe/:pa  /404.html  200
  * // /user/:pa/posts  /404.html  200
  * // /tags/*  /404.html  200
+ *
+ * buildRedirectsFile(['/recipe/:id/'], '404.html', config.base) // with base '/mood/'
+ * // /mood/recipe/:pa  /mood/404.html  200
  * ```
  */
-export function buildRedirectsFile(dynamicPatterns: string[], fallbackFileName: string): string {
+export function buildRedirectsFile(dynamicPatterns: string[], fallbackFileName: string, base = '/'): string {
+	const prefix = base.startsWith('/') ? base.replace(/\/$/, '') : ''
 	return dynamicPatterns
-		.map(pattern => `${toPlaceholders(pattern)}  /${fallbackFileName}  200`)
+		.map(pattern => `${prefix}${toPlaceholders(pattern)}  ${prefix}/${fallbackFileName}  200`)
 		.join('\n')
 		.concat(dynamicPatterns.length === 0 ? '' : '\n')
 }

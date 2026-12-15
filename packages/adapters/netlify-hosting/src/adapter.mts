@@ -47,10 +47,10 @@ export function netlifyHostingAdapter(options?: NetlifyHostingAdapterOptions): P
 		routes: options?.routes,
 		// The rules below are what the host matches :param routes with.
 		dynamicRoutes: 'routed',
-		async setup({ outputDirectory, resolvedRoutes }) {
+		async setup({ outputDirectory, config, resolvedRoutes }) {
 			await writeFile(
 				path.join(outputDirectory, '_redirects'),
-				buildRedirectsFile(resolvedRoutes.dynamicPatterns, '404.html'),
+				buildRedirectsFile(resolvedRoutes.dynamicPatterns, '404.html', config.base),
 				'utf8',
 			)
 		},
