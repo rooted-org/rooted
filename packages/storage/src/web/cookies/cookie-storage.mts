@@ -3,6 +3,8 @@ import { safeJsonParse, serializeValue } from '../../serializer.mts'
 import { buildCookieString, parseCookieHeader } from './cookie-helper.mts'
 import { resolveCookiePath } from './cookie-path.mts'
 
+import type { JsonSafe } from '../../json-safe.mts'
+
 /**
  * Re-export of the browser's {@link https://developer.mozilla.org/en-US/docs/Web/API/CookieStore/set#samesite | CookieSameSite} so you have a single import path for everything cookie-related.
  */
@@ -12,7 +14,7 @@ export type CookieSameSite = globalThis.CookieSameSite
  * Typed counterpart of the browser's {@link https://developer.mozilla.org/en-US/docs/Web/API/CookieStore/set#options | CookieInit}.
  *
  * Everything except `value` is inherited from the DOM type via `Omit`.
- * `value` is widened to a generic `T` so you can hand it any value that round-trips through `JSON.stringify`.
+ * `value` is a generic `T`. `cookieStorage.set` only takes values that survive `JSON.stringify` (see {@link JsonSafe}); the type itself doesn't check.
  * Fields added to `CookieInit` by future TypeScript lib updates (`partitioned` for example) come along for free.
  *
  * `path` is resolved against the app base rather than the origin,
@@ -80,16 +82,27 @@ export type CookieStorage = {
 	 * Typed read, parsed from JSON through a prototype-pollution-safe reviver. A cookie that isn't JSON, like a plain one a server wrote, comes back as the raw string.
 	 * Returns `undefined` when the cookie is missing.
 	 */
-	get<T = unknown>(name: string): T | undefined
+	get(name: string): unknown
+	/**
+	 * Typed read as `T`, parsed from JSON through a prototype-pollution-safe reviver. A cookie that isn't JSON, like a plain one a server wrote, comes back as the raw string.
+	 * Returns `undefined` when the cookie is missing.
+	 *
+	 * `T` has to be something JSON can hold (see {@link JsonSafe}), because that's all that comes back. The type is what you expect, not something `get` checks: anyone can edit a cookie, so validate it.
+	 */
+	get<T extends JsonSafe<T>>(name: string): T | undefined
 	/**
 	 * Typed write. Everything but a string is JSON-encoded. A string is written as-is so a server reads it plain, unless it would read back as JSON (`'0042'`, `'true'`), then it's quoted.
+	 *
+	 * Only values JSON can hold are accepted (see {@link JsonSafe}). A `Date`, `Map`, `Set` or `bigint` is a type error: convert it first.
 	 */
-	set<T>(name: string, value: T): void
+	set<T extends JsonSafe<T>>(name: string, value: T): void
 	/**
 	 * Typed write with full cookie attributes. Use this form when you need to set `domain`, `path`, `expires`, `sameSite`,
 	 * or any other attribute. `path` is resolved against the app base; leave it off to get the app root.
+	 *
+	 * `value` has to be something JSON can hold, the same as the other overload.
 	 */
-	set<T>(init: CookieInit<T>): void
+	set<T extends JsonSafe<T>>(init: CookieInit<T>): void
 	/**
 	 * Delete a cookie by writing it with an empty value and `Expires=epoch`.
 	 * The browser matches on the whole name/domain/path tuple. `path` gets the same treatment it does on write,

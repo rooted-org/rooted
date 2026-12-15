@@ -1,5 +1,7 @@
 import { safeJsonParse, serializeValue } from '../../serializer.mts'
 
+import type { JsonSafe } from '../../json-safe.mts'
+
 /**
  * Typed wrapper around the browser's `sessionStorage`. Same shape and same guarantees as {@link LocalStorage};
  * the only difference is the underlying browser storage. Cleared when the tab closes.
@@ -25,11 +27,21 @@ export type SessionStorage = Pick<globalThis.Storage, 'length' | 'clear' | 'setI
 	 * Read and JSON-parse a stored value, through a prototype-pollution-safe reviver. A value that isn't JSON (one written with `setItem`, say) comes back as the raw string.
 	 * Returns `undefined` when the key is missing.
 	 */
-	get<T = unknown>(key: string): T | undefined
+	get(key: string): unknown
 	/**
-	 * Write a value so `get` reads back the same thing. Everything but a string is JSON-encoded. A string is written as-is, unless it would read back as JSON (`'0042'`, `'true'`), then it's quoted.
+	 * Read and JSON-parse a stored value as `T`, through a prototype-pollution-safe reviver. A value that isn't JSON (one written with `setItem`, say) comes back as the raw string.
+	 * Returns `undefined` when the key is missing.
+	 *
+	 * `T` has to be something JSON can hold (see {@link JsonSafe}), because that's all that comes back. `get<Date>` doesn't compile: you'd get a string.
+	 * The type is what you expect, not something `get` checks. Validate values a user or another tab could have changed.
 	 */
-	set<T>(key: string, value: T): void
+	get<T extends JsonSafe<T>>(key: string): T | undefined
+	/**
+	 * Write a value as JSON. A string is written as-is, unless it would read back as JSON (`'0042'`, `'true'`), then it's quoted.
+	 *
+	 * Only values JSON can hold are accepted (see {@link JsonSafe}), so `get` reads back the same thing. A `Date`, `Map`, `Set` or `bigint` is a type error: convert it to a string, array or number first.
+	 */
+	set<T extends JsonSafe<T>>(key: string, value: T): void
 	/** All keys currently stored. Empty array under SSR. */
 	keys(): string[]
 }

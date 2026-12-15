@@ -27,8 +27,15 @@ export const plants = createStore.from<Plant[]>(() => {
 })
 
 plants.on('change', ({ detail }) => {
-	localStorage.set(storageKey, detail.state)
+	localStorage.set(storageKey, detail.state.map(toStoredPlant))
 })
+
+function toStoredPlant(plant: Readonly<Plant>): StoredPlant {
+	return {
+		...plant,
+		lastWatered: plant.lastWatered?.toISOString(),
+	}
+}
 
 export function waterPlant(id: number) {
 	plants.update(list => {
