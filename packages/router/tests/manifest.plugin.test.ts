@@ -54,6 +54,56 @@ describe('generateRouteManifest()', () => {
 		// Assert
 		expect(plugin.api?.routes).toEqual([{ pattern: '/first/' }])
 	})
+
+	test('picks up a route added to an existing route file while the dev server runs', async () => {
+		// Arrange
+		const edited = await writeRouteFile('first/_routes.mts', 'export const FirstRoute = { pattern: \'/first/\' }')
+		const plugin = generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' })
+		const server = fakeServer()
+		await start(plugin, server)
+		await writeRouteFile('first/_routes.mts', [
+			'export const FirstRoute = { pattern: \'/first/\' }',
+			'export const ProbeRoute = { pattern: \'/probe/\' }',
+		].join('\n'))
+
+		// Act
+		server.watcher.emit('change', edited)
+
+		// Assert
+		await vi.waitFor(() => expect(plugin.api?.routes).toEqual([{ pattern: '/first/' }, { pattern: '/probe/' }]))
+	})
+
+	test('picks up a route renamed in place while the dev server runs', async () => {
+		// Arrange
+		const edited = await writeRouteFile('first/_routes.mts', 'export const FirstRoute = { pattern: \'/first/\' }')
+		const plugin = generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' })
+		const server = fakeServer()
+		await start(plugin, server)
+		await writeRouteFile('first/_routes.mts', 'export const FirstRoute = { pattern: \'/renamed/\' }')
+
+		// Act
+		server.watcher.emit('change', edited)
+
+		// Assert
+		await vi.waitFor(() => expect(plugin.api?.routes).toEqual([{ pattern: '/renamed/' }]))
+	})
+
+	test('leaves the manifest alone when some other file changes', async () => {
+		// Arrange
+		await writeRouteFile('first/_routes.mts', 'export const FirstRoute = { pattern: \'/first/\' }')
+		const plugin = generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' })
+		const server = fakeServer()
+		await start(plugin, server)
+		const routesBefore = plugin.api?.routes
+		const other = await writeRouteFile('first/page.mts', 'export const page = 1')
+
+		// Act
+		server.watcher.emit('change', other)
+		await new Promise(resolve => setTimeout(resolve, 50))
+
+		// Assert
+		expect(plugin.api?.routes).toBe(routesBefore)
+	})
 })
 
 async function writeRouteFile(relativePath: string, source: string) {
