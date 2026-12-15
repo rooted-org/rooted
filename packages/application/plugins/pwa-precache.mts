@@ -44,8 +44,22 @@ export async function fitPrecache(workbox: PrecacheGlobs, defaultPatterns: reado
 	const sizes = await Promise.all(files.map(async file => (await stat(path.join(cwd, file))).size))
 	const tooLarge = files.filter((_file, index) => sizes[index]! > limit).toSorted()
 
-	workbox.globIgnores = [...ignore, ...tooLarge]
+	workbox.globIgnores = [...ignore, ...tooLarge.map(file => toIgnorePattern(file))]
 	return { tooLarge }
+}
+
+/**
+ * A `globIgnores` entry that matches `file` itself, even with glob characters in the name (`photos/big [1].jpg`).
+ *
+ * Workbox reads the list with node-glob, which takes a backslash as an escape, so most characters get one.
+ * Braces don't work that way: node-glob expands an escaped `{a,b}` anyway when it builds its ignore matcher,
+ * so `{` and `}` become `?`.
+ * That could also ignore a file whose name differs only in those places, which is a lot less likely than the build failing over the file it was meant to skip.
+ */
+function toIgnorePattern(file: string): string {
+	return file
+		.replace(/[*?[\]()!@+\\]/g, '\\$&')
+		.replace(/[{}]/g, '?')
 }
 
 /** The build warning for files {@link fitPrecache} left out because of their size. Empty when there are none. */
