@@ -104,6 +104,22 @@ describe('generateRouteManifest()', () => {
 		// Assert
 		expect(plugin.api?.routes).toBe(routesBefore)
 	})
+
+	test('keeps the last good routes when an edited route file fails to load', async () => {
+		// Arrange
+		const edited = await writeRouteFile('first/_routes.mts', 'export const FirstRoute = { pattern: \'/first/\' }')
+		const plugin = generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' })
+		const server = fakeServer()
+		const logger = await start(plugin, server)
+		await writeRouteFile('first/_routes.mts', 'export const FirstRoute = { pattern: ')
+
+		// Act
+		server.watcher.emit('change', edited)
+
+		// Assert
+		await vi.waitFor(() => expect(logger.error).toHaveBeenCalled())
+		expect(plugin.api?.routes).toEqual([{ pattern: '/first/' }])
+	})
 })
 
 async function writeRouteFile(relativePath: string, source: string) {
@@ -126,7 +142,11 @@ async function start(plugin: ReturnType<typeof generateRouteManifest>, server: R
 	const buildStart = plugin.buildStart as () => Promise<void>
 	const configureServer = plugin.configureServer as (server: ViteDevServer) => void
 
-	configResolved({ root } as ResolvedConfig)
+	const logger = { error: vi.fn() }
+
+	configResolved({ root, logger } as unknown as ResolvedConfig)
 	await buildStart()
 	configureServer(server as unknown as ViteDevServer)
+
+	return logger
 }

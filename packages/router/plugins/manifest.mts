@@ -239,9 +239,14 @@ export function generateRouteManifest(options: Options): Plugin<RouteManifestApi
 				if (!files.includes(relativePath) && !filePath.endsWith('/_gate.mts')) return
 				await generate()
 			}
-			server.watcher.on('add', watchPath => void onAddOrUnlink(watchPath))
-			server.watcher.on('unlink', watchPath => void onAddOrUnlink(watchPath))
-			server.watcher.on('change', watchPath => void onChange(watchPath))
+			// A route file that's halfway through an edit can fail to load. That's logged, not thrown:
+			// nothing awaits a watcher callback, so a rejection here would take the dev server down.
+			// The routes from the last good run stay in place until the next save.
+			const report = (error: unknown) => config.logger.error(`[${pluginName}] Couldn't update the route manifest: ${String(error)}`, { error: error instanceof Error ? error : undefined, timestamp: true })
+
+			server.watcher.on('add', watchPath => void onAddOrUnlink(watchPath).catch(report))
+			server.watcher.on('unlink', watchPath => void onAddOrUnlink(watchPath).catch(report))
+			server.watcher.on('change', watchPath => void onChange(watchPath).catch(report))
 		},
 	}
 }
