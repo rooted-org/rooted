@@ -25,6 +25,7 @@ To escape the component boundary intentionally, use the `:global()` escape hatch
 
 ```css
 :global(h1) { /* targets all h1 on the page, no scoping */ }
+:global(.dark) .title { /* .title in this component, when an ancestor has .dark */ }
 ```
 
 For rules that are meant to apply app-wide, use `index.theme.css` instead. See [Styling](./styling.md) for the full layering.

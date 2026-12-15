@@ -157,6 +157,16 @@ A plain element selector like `h1 { ... }` is also scoped, so it only affects `h
 :global(h1) { /* targets any h1 on the page, not scoped */ }
 ```
 
+`:global()` at the start of a longer selector is page context for the component, the usual way to style a component for a theme class on `<html>` or `<body>`. The scope goes after it:
+
+```css
+:global(.dark) .title { color: white }
+/* becomes */
+.dark [r="abc123"] .title { color: white }
+```
+
+Anywhere else in a selector, `:global()` just leaves that part unscoped: `.list :global(.is-active)` becomes `[r="abc123"] .list .is-active`. A selector that starts with `:root`, `html` or `body` gets the same treatment as a leading `:global()`, because the scope attribute is always on an element inside the body. View transition pseudo-elements (`::view-transition-*`) only exist on the root, so rules with those aren't scoped at all.
+
 It's meant for the odd selector inside a component. Rules that are global to the app belong in `index.theme.css`.
 
 You can't style the host element itself. It's `display: contents`, so it has no box, and a `:scope` rule doesn't match it either. Wrap the content in an element of your own and style that. See [advanced/internals](../advanced/internals.md#why-display-contents) for why.
@@ -173,7 +183,7 @@ If you find yourself redefining `font-family` on every component, that's a sign 
 
 ## View transitions
 
-Rooted's router can wrap renders in `document.startViewTransition`. Style the transition with the standard `::view-transition-*` pseudo-elements:
+Rooted's router can wrap renders in `document.startViewTransition`. Style the transition with the standard `::view-transition-*` pseudo-elements. These are app-wide, so put them in `index.theme.css`:
 
 ```css
 @keyframes fade-out { from { opacity: 1 } to { opacity: 0 } }
