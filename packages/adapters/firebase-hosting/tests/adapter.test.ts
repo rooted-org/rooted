@@ -47,6 +47,54 @@ describe('firebaseHostingAdapter()', () => {
 		expect(await readFile(path.join(outputDirectory, '200.html'), 'utf8')).toBe(shell)
 		expect(await readFile(path.join(outputDirectory, '404.html'), 'utf8')).toBe(shell)
 	})
+
+	test('keeps the settings it does not own', async () => {
+		// Arrange -- what `firebase init` and a hand-written headers rule leave behind
+		await writeFile(path.join(root, 'firebase.json'), JSON.stringify({
+			firestore: { rules: 'firestore.rules' },
+			hosting: { site: 'cram-demo', headers: [{ source: '**', headers: [] }], rewrites: [{ source: '/old/', destination: '/x.html' }] },
+		}), 'utf8')
+
+		// Act
+		await build({ routes: ['/decks/:deck/'] })
+
+		// Assert
+		const firebaseConfig = JSON.parse(await readFile(path.join(root, 'firebase.json'), 'utf8'))
+		expect(firebaseConfig).toEqual({
+			firestore: { rules: 'firestore.rules' },
+			hosting: {
+				site: 'cram-demo',
+				headers: [{ source: '**', headers: [] }],
+				ignore: ['firebase.json', '**/.*'],
+				public: 'dist',
+				trailingSlash: true,
+				rewrites: [{ source: '/decks/*/', destination: '/200.html' }],
+			},
+		})
+	})
+
+	test('keeps an ignore list you wrote yourself', async () => {
+		// Arrange
+		await writeFile(path.join(root, 'firebase.json'), JSON.stringify({ hosting: { ignore: ['**/*.map'] } }), 'utf8')
+
+		// Act
+		await build({ routes: ['/decks/:deck/'] })
+
+		// Assert
+		const firebaseConfig = JSON.parse(await readFile(path.join(root, 'firebase.json'), 'utf8'))
+		expect(firebaseConfig.hosting.ignore).toEqual(['**/*.map'])
+	})
+
+	test('fails on a multi-site hosting array instead of guessing the site', async () => {
+		// Arrange
+		await writeFile(path.join(root, 'firebase.json'), JSON.stringify({ hosting: [{ site: 'a' }, { site: 'b' }] }), 'utf8')
+
+		// Act
+		const building = build({ routes: ['/decks/:deck/'] })
+
+		// Assert
+		await expect(building).rejects.toThrow('hosting array')
+	})
 })
 
 /** Runs the adapter's build step against the temp project, the way `vite build` ends. */

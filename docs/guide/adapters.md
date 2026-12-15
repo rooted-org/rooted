@@ -219,7 +219,7 @@ Cloudflare Pages auto-deploys from git. For other pipelines, use Wrangler: `wran
 Vercel auto-deploys from git. For other pipelines, install the Vercel CLI and run `vercel deploy --prebuilt` after building.
 
 **Firebase Hosting**\
-Install the Firebase CLI, run `firebase login` once, then `firebase deploy` after building. The adapter writes `firebase.json` to the project root so the CLI knows where to look.
+Install the Firebase CLI, run `firebase login` once, then `firebase deploy` after building. The adapter writes `firebase.json` to the project root so the CLI knows where to look. It only sets the hosting keys it owns (`public`, `trailingSlash`, `rewrites`), so whatever else `firebase init` or you put in the file stays.
 
 **Azure Static Web Apps**\
 Use the `azure/static-web-apps-deploy` GitHub Action. It handles both build and deploy. See [Azure SWA deployment](https://docs.microsoft.com/en-us/azure/static-web-apps/github-actions-workflow).

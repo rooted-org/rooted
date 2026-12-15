@@ -1,7 +1,6 @@
-import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { staticAdapter } from '@rooted/adapter'
+import { staticAdapter, writeHostConfigFile } from '@rooted/adapter'
 
 import type { AdapterRoutes } from '@rooted/adapter'
 import type { Plugin } from 'vite'
@@ -20,7 +19,9 @@ export type VercelStaticAdapterOptions = {
 /**
  * Adapter for Vercel static hosting.
  *
- * Writes `vercel.json` to the Vite project root. Always written -- the build controls the deployment config.
+ * Writes `vercel.json` to the Vite project root, on every build.
+ * The adapter owns `rewrites` and leaves every other key alone, so your `headers`, `redirects`, `crons` and `functions` survive a build.
+ * Rewrites you add yourself don't: the adapter writes that list from your routes and replaces it every time.
  *
  * Vercel serves pre-rendered HTML files automatically (it finds `/categories/index.html` for `/categories/`),
  * so rewrites are only generated for parameterized routes.
@@ -57,19 +58,15 @@ export function vercelStaticAdapter(options?: VercelStaticAdapterOptions): Plugi
 					destination: '/404.html',
 				}))
 
-			const vercelConfig: VercelConfig = { rewrites: dynamicRewrites }
-
-			await writeFile(
-				path.join(config.root, 'vercel.json'),
-				JSON.stringify(vercelConfig, undefined, 2),
-				'utf8',
-			)
+			await writeHostConfigFile(path.join(config.root, 'vercel.json'), existing => ({
+				...existing,
+				rewrites: dynamicRewrites,
+			}))
 		},
 	})
 }
 
 type VercelRewrite = { source: string; destination: string }
-type VercelConfig = { rewrites: VercelRewrite[] }
 
 // Vercel reads path-to-regexp: `:param` as is, and a `*wildcard` becomes `:wildcard+`, one or more segments.
 function toVercelSource(pattern: string): string {

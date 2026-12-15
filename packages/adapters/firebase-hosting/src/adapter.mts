@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { staticAdapter } from '@rooted/adapter'
+import { isHostConfig, staticAdapter, writeHostConfigFile } from '@rooted/adapter'
 
 import type { AdapterRoutes } from '@rooted/adapter'
 import type { Plugin } from 'vite'
@@ -20,8 +20,11 @@ export type FirebaseHostingAdapterOptions = {
 /**
  * Adapter for Firebase Hosting.
  *
- * Writes `firebase.json` to the Vite project root (not the output directory).
- * Always written -- the build controls the deployment config.
+ * Writes `firebase.json` to the Vite project root (not the output directory), on every build.
+ * The adapter owns `hosting.public`, `hosting.trailingSlash` and `hosting.rewrites`, and sets `hosting.ignore` when you haven't.
+ * Everything else in the file is left alone, so Firestore, Functions, the emulators, `site` or `target`, and your own `headers` and `redirects` survive a build.
+ * Rewrites you add yourself don't: the adapter writes that list from your routes and replaces it every time.
+ * A multi-site `hosting` array fails the build, because the adapter can't tell which site is this app.
  *
  * One rewrite rule is generated per parameterized route, so `/recipe/42/` serves the SPA shell and the browser-side router renders it.
  * Firebase uses glob syntax where `*` matches a single path segment, so the rooted `:param` maps to one `*` each.
@@ -65,20 +68,25 @@ export function firebaseHostingAdapter(options?: FirebaseHostingAdapterOptions):
 			const dynamicRewrites: FirebaseRewrite[] = resolvedRoutes.dynamicPatterns
 				.map(p => ({ source: toWildcard(p), destination: `/${dynamicShellFileName}` }))
 
-			const firebaseConfig: FirebaseConfig = {
-				hosting: {
-					public: outDirectory,
-					trailingSlash: true,
-					ignore: ['firebase.json', '**/.*'],
-					rewrites: dynamicRewrites,
-				},
-			}
-
-			await writeFile(
-				path.join(config.root, 'firebase.json'),
-				JSON.stringify(firebaseConfig, undefined, 2),
-				'utf8',
-			)
+			await writeHostConfigFile(path.join(config.root, 'firebase.json'), existing => {
+				const hosting = existing.hosting ?? {}
+				if (!isHostConfig(hosting)) {
+					throw new Error(
+						'[rooted:firebase-hosting] firebase.json has a hosting array (multiple sites). '
+						+ 'The adapter only writes a single hosting object, so give this app its own firebase.json.',
+					)
+				}
+				return {
+					...existing,
+					hosting: {
+						ignore: ['firebase.json', '**/.*'],
+						...hosting,
+						public: outDirectory,
+						trailingSlash: true,
+						rewrites: dynamicRewrites,
+					},
+				}
+			})
 		},
 	})
 }
@@ -87,15 +95,6 @@ export function firebaseHostingAdapter(options?: FirebaseHostingAdapterOptions):
 const dynamicShellFileName = '200.html'
 
 type FirebaseRewrite = { source: string; destination: string }
-
-type FirebaseConfig = {
-	hosting: {
-		public: string
-		trailingSlash: boolean
-		ignore: string[]
-		rewrites: FirebaseRewrite[]
-	}
-}
 
 // Converts :param tokens to Firebase glob segments: `*` for one segment, `**` for a wildcard's one or more.
 function toWildcard(pattern: string): string {
