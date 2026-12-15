@@ -417,6 +417,14 @@ export const ArticleShell = component({
 
 The gate calls its render function when the route matches and removes the rendered content when it stops matching. If the route stays matched but the tokens change (different article id), the content is re-rendered with the new tokens.
 
+A navigation that only changes the query string, the hash or the history state doesn't touch the gate's content, the same as the router leaves its rendered route alone. Components inside keep their state and their `onMount` doesn't run again. If the content depends on the query, read it in a `popstate` listener inside the content:
+
+```ts
+on('window', 'popstate', () => {
+  sortBy(href.current().query.get('sort'))
+})
+```
+
 ### Gates and child routes
 
 The router renders one route at a time and swaps all of it when a different route wins. So a shell doesn't survive going from `/articles/42/` to a child route like `/articles/42/comments/`, even if both routes resolve to the same shell with a gate inside: the router builds the shell again for the new URL, and anything only the old one held (form input, scroll inside it, open details) goes with it.

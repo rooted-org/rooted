@@ -13,6 +13,8 @@ import { AnyRoute, RouteParameterDictionary } from './route.mts'
  * When the route matches, the `render` function is called with the typed token values and the returned `Element`(s) are appended.
  * When the route no longer matches, the elements are removed. If the tokens change without leaving the route (e.g.
  * navigating from one article to another), the content is replaced with freshly rendered elements.
+ * A navigation that only changes the query string, the hash or the history state leaves the content alone,
+ * so components inside keep their state. Listen for `popstate` in the content if it depends on the query.
  *
  * @param route - The {@link import('./route.mts').route | route} whose URL pattern drives this gate's visibility.
  * @param render - A {@link GateRenderFunction} called with the matched token
@@ -64,6 +66,8 @@ const Gate = component<GateOptions<AnyRoute>>({
 	async onMount({ options, replace, remove, on }) {
 		const { routeReference, renderGate } = options
 		let innerNodes: Element[] | undefined
+		/** The tokens the current content was rendered with, `undefined` while nothing is shown. */
+		let renderedTokens: Record<string, unknown> | undefined
 		let checkCount = 0
 
 		async function checkGate() {
@@ -74,21 +78,39 @@ const Gate = component<GateOptions<AnyRoute>>({
 			const match = await routeReference.match()
 			if (isStale()) return
 
-			if (match.success) {
-				const newComponents = await renderGate(match.tokens)
-				if (isStale()) return
-				innerNodes = Array.isArray(newComponents) ? newComponents : [newComponents]
-				replace(...innerNodes)
-			}
-			else {
+			if (!match.success) {
 				innerNodes = void remove(...innerNodes ?? [])
+				renderedTokens = undefined
+				return
 			}
+
+			// Only the query, hash or history state changed: the content stays as it is.
+			if (renderedTokens && hasSameTokens(renderedTokens, match.tokens)) return
+
+			const newComponents = await renderGate(match.tokens)
+			if (isStale()) return
+			innerNodes = Array.isArray(newComponents) ? newComponents : [newComponents]
+			renderedTokens = match.tokens
+			replace(...innerNodes)
 		}
 
 		on('window', 'popstate', checkGate)
 		await checkGate()
 	},
 })
+
+// Dates are new objects on every match, so they compare by time. Everything else a token holds is a primitive.
+function hasSameTokens(previous: Record<string, unknown>, next: Record<string, unknown>) {
+	const keys = Object.keys(next)
+	if (keys.length !== Object.keys(previous).length) return false
+
+	return keys.every(key => isSameTokenValue(previous[key], next[key]))
+}
+
+function isSameTokenValue(previous: unknown, next: unknown) {
+	if (previous instanceof Date && next instanceof Date) return previous.getTime() === next.getTime()
+	return Object.is(previous, next)
+}
 
 /**
  * A sync or async function passed to {@link gate} that receives the matched route token values and returns one or more `Element` nodes to render.
