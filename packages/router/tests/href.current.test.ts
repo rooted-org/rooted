@@ -71,4 +71,27 @@ describe('current()', () => {
 		// Assert
 		expect(result.pathOnly).toBe('/shelfish/books/')
 	})
+
+	test('keeps the first segment of a doubled slash under a base path', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/shelf/')
+		visit('http://localhost/shelf//foo/bar/?q=1')
+
+		// Act
+		const result = current()
+
+		// Assert
+		expect(result.href).toBe('//foo/bar/?q=1')
+	})
+
+	test('keeps a doubled slash without a base path', () => {
+		// Arrange
+		visit('http://localhost//foo/bar/?q=1')
+
+		// Act
+		const result = current()
+
+		// Assert
+		expect(result.href).toBe('//foo/bar/?q=1')
+	})
 })

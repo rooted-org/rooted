@@ -43,6 +43,22 @@ describe('path()', () => {
 		// Assert
 		expect(result).toBe('?q=hello')
 	})
+
+	test('keeps the first segment of a path that starts with a doubled slash', () => {
+		// Act
+		const result = path('//cdn/x').pathOnly
+
+		// Assert
+		expect(result).toBe('/cdn/x')
+	})
+
+	test('keeps a doubled slash when the base path is left out', () => {
+		// Act
+		const result = path('//cdn/x', false).pathOnly
+
+		// Assert
+		expect(result).toBe('//cdn/x')
+	})
 })
 
 describe('url()', () => {
