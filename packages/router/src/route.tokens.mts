@@ -275,7 +275,11 @@ export function isWildcardParameter<K extends string>(token: Parameter<K, any>):
 	// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 	return typeof token === 'object' && token !== null && isWildcardConstructor(token.type)
 }
-/** Returns `true` if `token` is a constant-values {@link Parameter} created with `token(name, [...values])`. */
+/**
+ * Returns `true` if `token` is a constant-values {@link Parameter} created with `token(name, [...values])`.
+ *
+ * @internal Used by the `@rooted/localization` build plugins.
+ */
 export function isConstantParameter<K extends string>(token: Parameter<K, any>): token is Parameter<K, Constant> {
 	return typeof token === 'object' && token !== null && Array.isArray(token.type) && constantBrand in token.type
 }

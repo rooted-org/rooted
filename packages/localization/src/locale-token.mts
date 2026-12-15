@@ -8,10 +8,16 @@ import type { Constant, Parameter } from '@rooted/router/routes'
  * Uses `Symbol.for` so build tooling can find the token across duplicate module instances (route manifests are loaded through jiti at build time).
  * The brand carries a {@link LocaleTokenInfo} payload,
  * so tooling reads the configured locales straight off the token without extra configuration.
+ *
+ * @internal Read by `localizationSeo` at build time.
  */
 export const localeTokenBrand: unique symbol = Symbol.for('@rooted/localization/localeToken')
 
-/** The locale configuration carried on a {@link LocaleParameter} via {@link localeTokenBrand}. */
+/**
+ * The locale configuration carried on a {@link LocaleParameter} via {@link localeTokenBrand}.
+ *
+ * @internal Read by `localizationSeo` at build time.
+ */
 export type LocaleTokenInfo = {
 	defaultLocale: string
 	locales: readonly string[]
@@ -26,7 +32,10 @@ export type LocaleTokenInfo = {
  * The route parameter produced by `configureLocalization`. A constant-values token keyed `'locale'`,
  * branded with the configured locales.
  */
-export type LocaleParameter<TLocale extends string> = Parameter<'locale', Constant<TLocale>> & { [localeTokenBrand]: LocaleTokenInfo }
+export type LocaleParameter<TLocale extends string> = Parameter<'locale', Constant<TLocale>> & {
+	/** @internal Read by `localizationSeo` at build time. */
+	[localeTokenBrand]: LocaleTokenInfo
+}
 
 /** @internal Creates the branded locale token for a set of configured locales. */
 export function createLocaleParameter<TLocale extends string>(

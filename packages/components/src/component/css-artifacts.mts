@@ -2,10 +2,16 @@ import type { CssClass } from './classes.mts'
 
 /**
  * Well-known symbol used as a non-enumerable property key on every {@link CssModule} to store the public URLs of the pre-scoped CSS artifacts.
+ *
+ * @internal Written by the CSS loader, read by components when they mount.
  */
 export const cssArtifacts = Symbol.for('@rooted/css-artifacts')
 
-/** Public URL and scope ID of the CSS artifact emitted by the CSS loader plugin. */
+/**
+ * Public URL and scope ID of the CSS artifact emitted by the CSS loader plugin.
+ *
+ * @internal Written by the CSS loader, read by components when they mount.
+ */
 export type CssArtifacts = {
 	/** Public URL of the PostCSS-scoped CSS artifact. */
 	readonly href: string
@@ -25,5 +31,6 @@ export type CssArtifacts = {
  * ```
  */
 export type CssModule = Record<string, CssClass> & {
+	/** @internal Written by the CSS loader, read by components when they mount. */
 	readonly [cssArtifacts]: CssArtifacts
 }

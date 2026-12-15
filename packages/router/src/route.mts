@@ -162,6 +162,7 @@ export type MatchableRoute = {
 export type Route<T extends RouteParameters<Parameter[]>> = {
 	/** @internal Internal metadata bag. Use {@link isRoute} to identify routes; do not access directly. */
 	readonly [routeMetadata]: RouteMetadata<T>
+	/** @internal How adapters and build plugins read a route's pattern and seo. Its shape can change in any release. */
 	getMetadata(): Readonly<RouteMetadata<T>>
 	/**
 	 * Resolves the element to render when this route is the best match.

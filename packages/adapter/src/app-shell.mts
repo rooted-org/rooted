@@ -2,6 +2,8 @@ import type { Plugin } from 'vite'
 
 /**
  * What an adapter's build plugin carries on its `api`, so other plugins can find the plain app shell it writes.
+ *
+ * @internal Set by `staticAdapter` and `routedAdapter`, read through {@link findAppShell}.
  */
 export type AppShellApi = {
 	/**
@@ -24,6 +26,8 @@ export type AppShellApi = {
  * 	const shell = findAppShell(config.plugins) // '404.html'
  * }
  * ```
+ *
+ * @internal Used by the PWA preset in `@rooted/application`.
  */
 export function findAppShell(plugins: readonly Plugin[]): string | undefined {
 	for (const plugin of plugins) {
