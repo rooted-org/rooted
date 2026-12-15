@@ -2,7 +2,7 @@
 
 Deployment adapter for Firebase Hosting. Part of the [`@rooted/*`](https://github.com/rooted-org/rooted#rooted) framework.
 
-Writes `firebase.json` to the Vite project root with rewrite rules for dynamic routes and a catch-all pointing at the SPA shell.
+Writes `firebase.json` to the Vite project root with one rewrite per dynamic route, pointing at `200.html`, a copy of the SPA shell. Anything else that doesn't exist gets `404.html` with a real 404.
 
 > [!IMPORTANT]
 > This package is in beta. Breaking changes can still happen between beta releases, so pin the exact version and read the release notes before you update.
