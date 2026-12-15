@@ -215,7 +215,7 @@ create(Router, {
 | `scrollBehavior.scrollToTop` | When to scroll to top: `on:start`, `on:end`, `on:start-and-end` (default), or `skip`. |
 | `scrollBehavior.saveScrollBeforeNavigate` | Save the scroll position onto the entry a navigation leaves, so back restores it. Default `true`. |
 | `scrollBehavior.target` | A custom scroll container. Defaults to `window`. |
-| `on.navigate` | Fires twice per navigation, with `event.navigationType === 'start'` and `'end'`. |
+| `on.navigate` | Fires twice per navigation, with `event.navigationType === 'start'` and `'end'`. A navigation that starts before the last one finished ends that one first, and the older page is dropped, so you always get `start` and `end` in pairs. |
 | `on.error` | Fires when a route's `resolve` throws. See [When a route fails](#when-a-route-fails). |
 | `seo` | Runtime SEO meta options. See [SEO](./seo.md). |
 
