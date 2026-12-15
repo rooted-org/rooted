@@ -48,7 +48,7 @@ export function createMatchers(
 
 /**
  * Keeps the matchers in step with the route manifest,
- * which is empty until buildStart and gets a fresh array whenever a route file is added or removed.
+ * which is empty until buildStart and gets a fresh array whenever a route file is added, removed or edited.
  */
 export function createMatcherCache(
 	getManifestApi: () => RouteManifestApi | undefined,

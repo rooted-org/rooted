@@ -74,7 +74,7 @@ type Options = {
  * **Behaviour:**
  * - Regenerates the aggregator on every `buildStart`.
  * - In dev mode, adding or removing a `_routes.mts` file triggers regeneration
- *   and a full page reload via Vite HMR.
+ *   and a full page reload via Vite HMR. Editing one regenerates too, so a route added to it or renamed in it is picked up.
  * - Exports are sorted alphabetically to produce a stable file on each run.
  *
  * @param options - Glob pattern and output path.
@@ -231,8 +231,22 @@ export function generateRouteManifest(options: Options): Plugin<RouteManifestApi
 				if (module_) server.moduleGraph.invalidateModule(module_)
 				server.hot.send({ type: 'full-reload' })
 			}
-			server.watcher.on('add', watchPath => void onAddOrUnlink(watchPath))
-			server.watcher.on('unlink', watchPath => void onAddOrUnlink(watchPath))
+			// An edit leaves the file list, so the manifest text, the same, but the routes in the file may have changed (#647).
+			// Nothing to reload: Vite already handles the edited module itself.
+			// Every saved file passes through here, so no glob: a route file that exists is already in `files`.
+			const onChange = async (filePath: string) => {
+				const relativePath = path.relative(config.root, filePath).split('\\').join('/')
+				if (!files.includes(relativePath) && !filePath.endsWith('/_gate.mts')) return
+				await generate()
+			}
+			// A route file that's halfway through an edit can fail to load. That's logged, not thrown:
+			// nothing awaits a watcher callback, so a rejection here would take the dev server down.
+			// The routes from the last good run stay in place until the next save.
+			const report = (error: unknown) => config.logger.error(`[${pluginName}] Couldn't update the route manifest: ${String(error)}`, { error: error instanceof Error ? error : undefined, timestamp: true })
+
+			server.watcher.on('add', watchPath => void onAddOrUnlink(watchPath).catch(report))
+			server.watcher.on('unlink', watchPath => void onAddOrUnlink(watchPath).catch(report))
+			server.watcher.on('change', watchPath => void onChange(watchPath).catch(report))
 		},
 	}
 }
