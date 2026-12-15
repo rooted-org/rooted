@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+import { glob } from 'tinyglobby'
 import { afterEach, describe, expect, test } from 'vitest'
 
 import { fitPrecache, precacheFileSizeLimit, tooLargeWarning } from '../plugins/pwa-precache.mts'
@@ -73,6 +74,45 @@ describe('fitPrecache()', () => {
 		// Assert
 		expect(tooLarge).toEqual(['photos/big.png'])
 		expect(workbox.globIgnores).toEqual([...precacheGlobIgnores, 'photos/big.png'])
+	})
+
+	test('escapes glob characters in the name of a file it leaves out', async () => {
+		// Arrange -- #640: a plain 'photos/big [1].jpg' is a glob that doesn't match itself
+		const workbox = workboxFor(await buildOutput({
+			'index.html': 1,
+			'photos/big [1].jpg': precacheFileSizeLimit + 1,
+		}), ['**/*.jpg'])
+
+		// Act
+		await fitPrecache(workbox, precacheGlobPatterns)
+
+		// Assert
+		expect(workbox.globIgnores).toEqual([...precacheGlobIgnores, 'photos/big \\[1\\].jpg'])
+	})
+
+	test.each([
+		'photos/big [1].jpg',
+		'photos/a{b,c}.jpg',
+		'photos/x*y.jpg',
+		'photos/why?.jpg',
+		'photos/!bang.jpg',
+		'photos/@(at).jpg',
+		'photos/plus+(p).jpg',
+	])('leaves out %s and nothing else', async (largeFile) => {
+		// Arrange
+		const directory = await buildOutput({
+			'index.html': 1,
+			'photos/ok.jpg': 1,
+			[largeFile]: precacheFileSizeLimit + 1,
+		})
+		const workbox = workboxFor(directory, ['**/*.jpg'])
+
+		// Act
+		await fitPrecache(workbox, precacheGlobPatterns)
+
+		// Assert
+		const precached = await glob('**/*.jpg', { cwd: directory, ignore: workbox.globIgnores })
+		expect(precached).toEqual(['photos/ok.jpg'])
 	})
 
 	test('says nothing about a large file the app already excludes', async () => {
