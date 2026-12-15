@@ -70,6 +70,22 @@ describe('renderer()', () => {
 		expect(html).toContain('<div id="app">undefined 180</div>')
 	})
 
+	test('bare window globals work like in a browser, matchMedia and localStorage among them', async () => {
+		// Arrange: a theme check at the top of onMount, the code from #648
+		const options = await buildOutput(
+			"const dark = matchMedia('(prefers-color-scheme: dark)').matches\n"
+			+ "const theme = localStorage.getItem('theme')\n"
+			+ "scrollTo(0, 0)\n"
+			+ "document.querySelector('#app').textContent = [dark, String(theme), innerWidth > 0, typeof getSelection()].join(' ')\n",
+		)
+
+		// Act
+		const html = await renderer(options, render => render('/'))
+
+		// Assert
+		expect(html).toContain('<div id="app">false null true object</div>')
+	})
+
 	test('renders the whole document, doctype included', async () => {
 		// Arrange
 		const options = await buildOutput("document.querySelector('#app').textContent = 'booted'\n")
