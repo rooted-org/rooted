@@ -84,4 +84,91 @@ describe('gate', () => {
 		// Assert
 		expect(host.textContent).toBe('')
 	})
+
+	test('a query-only navigation keeps the rendered content', async () => {
+		// Arrange
+		const render = vi.fn(({ id }: { id: number }) => paragraph(`article ${id}`))
+		const host = await mountGate('/articles/1/', render)
+		const rendered = host.firstElementChild
+
+		// Act
+		navigate('/articles/1/?sort=price')
+		await settle()
+
+		// Assert
+		expect(render).toHaveBeenCalledOnce()
+		expect(host.firstElementChild).toBe(rendered)
+	})
+
+	test('a hash-only navigation keeps the rendered content', async () => {
+		// Arrange
+		const render = vi.fn(({ id }: { id: number }) => paragraph(`article ${id}`))
+		await mountGate('/articles/1/', render)
+
+		// Act
+		navigate('/articles/1/#comments')
+		await settle()
+
+		// Assert
+		expect(render).toHaveBeenCalledOnce()
+	})
+
+	test('a state-only navigation keeps the rendered content', async () => {
+		// Arrange
+		const render = vi.fn(({ id }: { id: number }) => paragraph(`article ${id}`))
+		await mountGate('/articles/1/', render)
+
+		// Act
+		navigate({ modal: true })
+		await settle()
+
+		// Assert
+		expect(render).toHaveBeenCalledOnce()
+	})
+
+	test('new token values render the content again', async () => {
+		// Arrange
+		const render = vi.fn(({ id }: { id: number }) => paragraph(`article ${id}`))
+		const host = await mountGate('/articles/1/', render)
+
+		// Act
+		navigate('/articles/2/')
+		await settle()
+
+		// Assert
+		expect(render).toHaveBeenCalledTimes(2)
+		expect(host.textContent).toBe('article 2')
+	})
+
+	test('coming back to the route renders the content again', async () => {
+		// Arrange
+		const render = vi.fn(({ id }: { id: number }) => paragraph(`article ${id}`))
+		const host = await mountGate('/articles/1/', render)
+		navigate('/elsewhere/')
+		await settle()
+
+		// Act
+		navigate('/articles/1/')
+		await settle()
+
+		// Assert
+		expect(render).toHaveBeenCalledTimes(2)
+		expect(host.textContent).toBe('article 1')
+	})
+
+	test('a Date token with the same time keeps the rendered content', async () => {
+		// Arrange
+		const DayRoute = route`/days/${token('day', Date)}/`({ resolve: () => undefined })
+		const render = vi.fn(() => paragraph('day'))
+		history.replaceState(undefined, '', '/days/2026-12-15/')
+		document.body.append(gate(DayRoute, render))
+		await settle()
+
+		// Act
+		navigate('/days/2026-12-15/?view=week')
+		await settle()
+
+		// Assert
+		expect(render).toHaveBeenCalledOnce()
+	})
 })
