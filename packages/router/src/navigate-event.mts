@@ -20,7 +20,8 @@ export class NavigateEvent extends CustomEvent<never> {
 }
 
 /**
- * Passed to the router's `on.error` handler when a route's `resolve` throws. The router renders `notFound` either way.
+ * Passed to the router's `on.error` handler when a route's `resolve` or its lazy `seo` function throws.
+ * A failing `resolve` renders `notFound`. A failing `seo` function still renders the page, with the default seo meta.
  *
  * `detail` is the error. Set `event.errorHandled = true` inside your handler to keep the router from passing it on to `reportError` after the handler returns.
  *
@@ -51,5 +52,5 @@ export class NavigationErrorEvent extends CustomEvent<Error> {
 /** Handler called for every {@link NavigateEvent} emitted during navigation. */
 export type NavigateHandler = (event: NavigateEvent) => void
 
-/** Handler called when a route's `resolve` function throws. */
+/** Handler called when a route's `resolve` or lazy `seo` function throws. */
 export type ErrorHandler = (event: NavigationErrorEvent) => void

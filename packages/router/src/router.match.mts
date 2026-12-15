@@ -4,6 +4,7 @@ import * as href from './href.mts'
 import { RouteMatch } from './route.match.mts'
 import { routeMetadata } from './route.metadata.mts'
 import { AnyRoute } from './route.mts'
+import { toError } from './router.error.mts'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -30,9 +31,8 @@ async function filterRoute(route: AnyRoute, target: href.Path): Promise<FilterRo
 
 		return { kind: 'matched', match: patternMatch, element }
 	}
-	catch (rawError) {
-		const error = rawError instanceof Error ? rawError : new Error(String(rawError))
-		return { kind: 'error', error, route, patternLength: patternMatch.length }
+	catch (error) {
+		return { kind: 'error', error: toError(error), route, patternLength: patternMatch.length }
 	}
 }
 

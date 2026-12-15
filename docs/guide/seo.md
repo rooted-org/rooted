@@ -83,7 +83,7 @@ export const PlanRoute = route`/plans/${token('plan', ['free', 'pro', 'team'])}/
 })
 ```
 
-At build time the function runs as if the browser were at the page being generated: `location` points at the concrete path. That's what makes URL-dependent values, like [localized text](./localization.md), come out right per page. Keep seo functions pure and cheap; they may also be `async`.
+At build time the function runs as if the browser were at the page being generated: `location` points at the concrete path. That's what makes URL-dependent values, like [localized text](./localization.md), come out right per page. Keep seo functions pure and cheap; they may also be `async`. If one throws at runtime, the page still renders with the default title and description, and the error goes to the router's [`on.error`](./routing.md#when-a-route-fails).
 
 ## How metadata reaches the page
 
