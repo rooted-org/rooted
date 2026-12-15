@@ -102,6 +102,8 @@ export type Store<TState extends StateType | Array<StateType>> = {
 	 * ```
 	 *
 	 * Calling `update` invalidates the cached snapshot, so the next `value` read reflects the new state.
+	 *
+	 * If the setter throws, the state goes back to what it was before the call, no event fires, and the error is rethrown. To make that possible, `update` copies the state before running the setter, and the restored state is that copy (see `deepClone` for what a copy keeps). Don't use a throw to reject a value though: a store only stores. Check the value in the component before you call `update`.
 	 */
 	update(setter: (currentValue: TState) => SetterResult<TState>): void
 	/**
@@ -155,7 +157,7 @@ export class StoreImpl<TState extends StateType | Array<StateType>> extends Even
 	}
 
 	update(setter: (currentValue: TState) => SetterResult<TState>): void {
-		const result = setter(this.#state)
+		const result = this.#runSetter(setter)
 
 		if (result !== undefined) {
 			this.#state = mergesAsPartial(this.#state) && mergesAsPartial(result)
@@ -170,6 +172,18 @@ export class StoreImpl<TState extends StateType | Array<StateType>> extends Even
 		if (newHash !== this.#hash) {
 			this.#hash = newHash
 			this.dispatchEvent(new CustomEvent<StoreEventDetail<TState>>('change', { detail: { state: this.value } }))
+		}
+	}
+
+	// Runs the setter on the live state, and puts the state back the way it was if the setter throws, so a half-done update never sticks around unannounced.
+	#runSetter(setter: (currentValue: TState) => SetterResult<TState>): SetterResult<TState> {
+		const before = deepClone(this.#state)
+		try {
+			return setter(this.#state)
+		}
+		catch (error) {
+			this.#state = before
+			throw error
 		}
 	}
 

@@ -138,6 +138,25 @@ favourites.update(ids => [...ids, 42])
 favourites.update(ids => ids.filter(id => id !== 42))
 ```
 
+### When a setter throws
+
+If the setter throws, the store puts the state back the way it was before the call, fires no events, and rethrows the error to whoever called `update`. A half-finished update never shows up later.
+
+That's a safety net, not a way to validate. A store only stores: it doesn't know what a valid value looks like, and it shouldn't. Check the input in the component, and only call `update` once you know it's good:
+
+```ts
+function rename(name: string) {
+  if (!isValidName(name)) {
+    showError('That name is too long')
+    return
+  }
+
+  profile.update(state => {
+    state.name = name
+  })
+}
+```
+
 ## Subscribing
 
 A store fires two event types:
@@ -227,7 +246,8 @@ Fires `'update'` (you called it) but not `'change'` (the hash is the same). Use 
 The honest list:
 
 - The store is synchronous. There is no async middleware. If you need effects, write them yourself in the component that calls `update`.
-- Reads materialise a deep-frozen clone the first time after each update and cache it. For very large state trees this is measurable on first read. Updates with no readers pay nothing.
+- Reads materialise a deep-frozen clone the first time after each update and cache it. For very large state trees this is measurable on first read.
+- Every `update` on object state also copies the state before running the setter, so it can roll back if the setter throws. That's one more clone per update. Rolled back state is that copy, so the class instance caveats below apply to it too.
 - Class instances in state are cloned structurally. The prototype is preserved so `instanceof` keeps working, but the constructor isn't re-run, private fields (`#field`) are lost, identity changes, and any `WeakMap`/`WeakSet` entries keyed on the original won't see the clone. If your class carries behaviour the snapshot needs to keep, prefer plain data.
 - `Map` and `Set` snapshots throw a `TypeError` on `.set` / `.add` / `.delete` / `.clear`, since `Object.freeze` can't reach their internal slots and we'd rather fail loudly than silently mutate.
 - Change detection reads a `Map` or `Set` in iteration order, because that order is something your code can see. The same entries added in a different order count as a change.
