@@ -120,6 +120,37 @@ describe('generateRouteManifest()', () => {
 		await vi.waitFor(() => expect(logger.error).toHaveBeenCalled())
 		expect(plugin.api?.routes).toEqual([{ pattern: '/first/' }])
 	})
+
+	test('names the route file whose imports fail at module scope', async () => {
+		// Arrange
+		await writeRouteFile('first/_routes.mts', 'export const FirstRoute = { pattern: \'/first/\' }')
+		await writeRouteFile('_shared/library.mts', 'export const library = await fetch(\'/boards.json\')')
+		await writeRouteFile('second/_routes.mts', [
+			'import { library } from \'../_shared/library.mts\'',
+			'export const SecondRoute = { pattern: \'/second/\', library }',
+		].join('\n'))
+		const plugin = generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' })
+
+		// Act
+		const starting = start(plugin, fakeServer())
+
+		// Assert
+		await expect(starting).rejects.toThrow(/src\/second\/_routes\.mts: TypeError: Failed to parse URL from \/boards\.json/)
+		await expect(starting).rejects.toThrow(/run in Node when the route manifest is built/)
+	})
+
+	test('leaves out the route files that load fine on their own', async () => {
+		// Arrange
+		await writeRouteFile('first/_routes.mts', 'export const FirstRoute = { pattern: \'/first/\' }')
+		await writeRouteFile('second/_routes.mts', 'throw new Error(\'boom\')\nexport const SecondRoute = { pattern: \'/second/\' }')
+		const plugin = generateRouteManifest({ glob: './src/**/_routes.mts', routeManifestPath: './src/_routes.g.mts' })
+
+		// Act
+		const starting = start(plugin, fakeServer())
+
+		// Assert
+		await expect(starting).rejects.toThrow(/^Couldn't read the routes from:\n- src\/second\/_routes\.mts: Error: boom\n\n/)
+	})
 })
 
 async function writeRouteFile(relativePath: string, source: string) {

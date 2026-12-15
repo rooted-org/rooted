@@ -30,6 +30,8 @@ Patterns must start and end with a `/`. The route is just a value, so you can im
 
 `resolve` returns the element to render. It receives `create` (the component factory) and `tokens` (the parsed parameters, typed). It can be `async`, which is how you lazy-load route components.
 
+`resolve` is also where a route's data loading goes. A route file, and everything it imports, is run in Node when the route manifest is built, so code at its module scope can't count on a browser. See [Route files run in Node](./application-model.md#route-files-run-in-node).
+
 ```ts
 async resolve({ create, tokens }) {
   const { Article } = await import('./article.mts')
