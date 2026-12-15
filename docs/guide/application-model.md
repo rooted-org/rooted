@@ -66,6 +66,7 @@ A few things worth knowing:
 - The `await import('./recipe.mts')` makes the component lazy. The component module is not loaded until the route is visited for the first time.
 - The route is just a value. You can re-export it from the slice and reference it in other slices to build links (`href.for(RecipeRoute, { id })`).
 - A route can declare `seo` for per-page metadata. See [SEO](./seo.md).
+- Keep `_routes.mts` free of side effects. See [Route files run in Node](#route-files-run-in-node).
 
 ## The route manifest
 
@@ -103,6 +104,38 @@ const Router = router({
   home:     HomePage,
   notFound: NotFoundPage,
   ...appRoutes,
+})
+```
+
+### Route files run in Node
+
+To read the routes, the plugin imports every `_routes.mts` in Node, along with everything those files import. That happens in `vite dev` as well as `vite build`, before anything is served or built. There's a stand-in DOM, so a component class or a `document` lookup is fine, but there's no page, no server and no build output behind it.
+
+So code at module scope in a route file, or in a module it imports, runs there too. A `fetch` of a file in `public/` fails (a root-relative URL means nothing to Node), and so does anything that expects a real browser or a running app. The error names the route file and the dev server doesn't start.
+
+Put side effects where they run in the browser: in a route's `resolve`, or in a component's `onMount`. A store a route file imports can start from a default and be filled in from there:
+
+```ts
+// src/boards/library.mts
+import { href } from '@rooted/router'
+import { createStore } from '@rooted/store'
+
+export const library = createStore<Library>({ boards: [] })
+
+export async function loadLibrary() {
+  const response = await fetch(href.path('/boards.json').href)
+  const loaded = await response.json() as Library
+  library.update(() => loaded)
+}
+```
+
+```ts
+// src/boards/_routes.mts
+export const BoardsRoute = route`/boards/`({
+  async resolve({ create }) {
+    const [{ Boards }] = await Promise.all([import('./boards.mts'), loadLibrary()])
+    return create(Boards)
+  },
 })
 ```
 

@@ -57,6 +57,8 @@ const settings = await createStore.from(async () => {
 
 Everything reading that store waits for the `await`, and at module scope it makes the module async for everyone importing it. A synchronous factory with a sensible default, updated once the fetch lands, is usually easier to live with.
 
+It also matters where that module ends up. A `fetch` at module scope in anything a `_routes.mts` imports runs in Node when the route manifest is built, and fails there. See [Route files run in Node](./application-model.md#route-files-run-in-node).
+
 For an async factory, annotate its return type rather than passing a type parameter. `createStore.from<Theme>(async () => 'dark')` doesn't compile:
 
 ```ts

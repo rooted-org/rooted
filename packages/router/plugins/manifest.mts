@@ -7,6 +7,8 @@ import { glob } from 'tinyglobby'
 
 import { withDomGlobals } from '@rooted/dom-globals'
 
+import { describeImportFailure } from './manifest/import-failure.mts'
+
 // Via the package entry, not `../src/route.mts`, so this build shares the declaration. See #245.
 import type { AnyRoute, UnknownRoute } from '@rooted/router'
 import type { Plugin, ResolvedConfig } from 'vite'
@@ -76,6 +78,9 @@ type Options = {
  * - In dev mode, adding or removing a `_routes.mts` file triggers regeneration
  *   and a full page reload via Vite HMR. Editing one regenerates too, so a route added to it or renamed in it is picked up.
  * - Exports are sorted alphabetically to produce a stable file on each run.
+ * - To read the routes, every route file and everything it imports is run in Node, with a stand-in DOM.
+ *   Code at module scope runs there too, so a `fetch` or storage access belongs in `resolve` or `onMount`.
+ *   When an import fails, the error names the route files that failed.
  *
  * @param options - Glob pattern and output path.
  * @returns A Vite {@link Plugin}.
@@ -191,9 +196,15 @@ export function generateRouteManifest(options: Options): Plugin<RouteManifestApi
 		// Without moduleCache: false, jiti hands back the first evaluation of the manifest on every later run,
 		// so a route file added during dev never reaches `api.routes` (#548).
 		const jiti = createJiti(config.root, { moduleCache: false })
-		const jitiModule = await withDomGlobals<Record<string, unknown>>(
-			() => jiti.import(rootPath),
-		)
+		const jitiModule = await withDomGlobals<Record<string, unknown>>(async () => {
+			try {
+				return await jiti.import(rootPath)
+			}
+			catch (error) {
+				// Inside the same install, because withDomGlobals can't be nested
+				throw await describeImportFailure(error, jiti, config.root, files)
+			}
+		})
 		const exported = jitiModule[options.routeExport ?? 'appRoutes']
 		if (exported && typeof exported === 'object') {
 			const exportedRoutes = Object.values(exported) as UnknownRoute[]
