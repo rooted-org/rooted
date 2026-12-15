@@ -4,6 +4,8 @@ Deployment adapter for Firebase Hosting. Part of the [`@rooted/*`](https://githu
 
 Writes `firebase.json` to the Vite project root with one rewrite per dynamic route, pointing at `200.html`, a copy of the SPA shell. Anything else that doesn't exist gets `404.html` with a real 404.
 
+The file is updated, not replaced: the adapter sets `hosting.public`, `hosting.trailingSlash` and `hosting.rewrites` (and `hosting.ignore` if it's missing) and keeps everything else, so `firebase init` sections, `site`, `headers` and `redirects` survive a build. Rewrites you add by hand are replaced.
+
 > [!IMPORTANT]
 > This package is in beta. Breaking changes can still happen between beta releases, so pin the exact version and read the release notes before you update.
 
