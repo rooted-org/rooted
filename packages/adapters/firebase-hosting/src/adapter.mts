@@ -26,6 +26,10 @@ export type FirebaseHostingAdapterOptions = {
  * One rewrite rule is generated per parameterized route, so `/recipe/42/` serves the SPA shell and the browser-side router renders it.
  * Firebase uses glob syntax where `*` matches a single path segment, so the rooted `:param` maps to one `*` each.
  *
+ * The rewrites point at `200.html`, a copy of the shell written next to `404.html`.
+ * Firebase answers with a `404` status whenever the file it serves is `404.html`, rewrite or not,
+ * so a dynamic route pointed there would render fine in a browser but read as missing to crawlers and link checkers.
+ *
  * There is no catch-all rewrite. Firebase resolves a request in a fixed order -- redirects, exact-match static content,
  * configured rewrites, then the custom 404 page -- so with the catch-all gone an unmatched path falls through to `404.html` with a real `404`.
  * A `{ "source": "**" }` rule would sit in front of that and answer `200` for every typo, which is what it used to do.
@@ -52,11 +56,14 @@ export function firebaseHostingAdapter(options?: FirebaseHostingAdapterOptions):
 		routes: options?.routes,
 		// The rewrites below are what Firebase matches :param routes with.
 		dynamicRoutes: 'routed',
-		async setup({ config, resolvedRoutes }) {
+		async setup({ outputDirectory, indexHtml, config, resolvedRoutes }) {
 			const outDirectory = path.relative(config.root, config.build.outDir) || 'dist'
 
+			// The same shell as 404.html under a name Firebase doesn't treat as the error page
+			await writeFile(path.join(outputDirectory, dynamicShellFileName), indexHtml, 'utf8')
+
 			const dynamicRewrites: FirebaseRewrite[] = resolvedRoutes.dynamicPatterns
-				.map(p => ({ source: toWildcard(p), destination: '/404.html' }))
+				.map(p => ({ source: toWildcard(p), destination: `/${dynamicShellFileName}` }))
 
 			const firebaseConfig: FirebaseConfig = {
 				hosting: {
@@ -75,6 +82,9 @@ export function firebaseHostingAdapter(options?: FirebaseHostingAdapterOptions):
 		},
 	})
 }
+
+/** What the rewrites serve. Firebase sends `404.html` with a 404 status even through a rewrite, so dynamic routes need their own copy. */
+const dynamicShellFileName = '200.html'
 
 type FirebaseRewrite = { source: string; destination: string }
 
