@@ -68,6 +68,70 @@ describe('withDomGlobals()', () => {
 		expect(heard).toBe(true)
 	})
 
+	test('installs what the window has and Node doesn\'t, so bare names work like in a browser', async () => {
+		// Act
+		const seen = await withDomGlobals(() => Promise.resolve({
+			innerWidth: typeof innerWidth,
+			localStorage: typeof localStorage,
+			matchMedia: typeof matchMedia,
+			nodeFilter: typeof NodeFilter.SHOW_ELEMENT,
+			tableElement: typeof HTMLTableElement,
+			self: globalThis.self === globalThis.window,
+		}))
+
+		// Assert
+		expect(seen).toEqual({
+			innerWidth: 'number',
+			localStorage: 'object',
+			matchMedia: 'function',
+			nodeFilter: 'number',
+			tableElement: 'function',
+			self: true,
+		})
+	})
+
+	test('a bare call to a window method has the window as this', async () => {
+		// Act
+		const selection = await withDomGlobals(() => Promise.resolve(getSelection()))
+
+		// Assert
+		expect(selection).not.toBeNull()
+	})
+
+	test('a window class added this way can still be extended', async () => {
+		// Act
+		const extended = await withDomGlobals(() => {
+			class Cell extends HTMLTableCellElement {}
+			return Promise.resolve(Cell.prototype instanceof HTMLTableCellElement)
+		})
+
+		// Assert
+		expect(extended).toBe(true)
+	})
+
+	test('a value written through the bare name lands on the window', async () => {
+		// Act
+		const seen = await withDomGlobals(() => {
+			Reflect.set(globalThis, 'name', 'renamed')
+			return Promise.resolve(window.name)
+		})
+
+		// Assert
+		expect(seen).toBe('renamed')
+	})
+
+	test('leaves Node\'s own globals alone', async () => {
+		// Arrange
+		const nodeUrl = globalThis.URL
+		const nodeSetTimeout = globalThis.setTimeout
+
+		// Act
+		const seen = await withDomGlobals(() => Promise.resolve({ url: globalThis.URL, setTimeout: globalThis.setTimeout }))
+
+		// Assert
+		expect(seen).toEqual({ url: nodeUrl, setTimeout: nodeSetTimeout })
+	})
+
 	test('removes the event methods afterwards', async () => {
 		// Act
 		await withDomGlobals(() => Promise.resolve())
@@ -96,6 +160,9 @@ describe('withDomGlobals()', () => {
 		expect(typeof HTMLElement).toBe('undefined')
 		expect(typeof ErrorEvent).toBe('undefined')
 		expect('location' in globalThis).toBe(false)
+		expect('matchMedia' in globalThis).toBe(false)
+		expect('self' in globalThis).toBe(false)
+		expect('happyDOM' in globalThis).toBe(false)
 	})
 
 	test('restores navigator as the accessor Node defines, not a plain value', async () => {

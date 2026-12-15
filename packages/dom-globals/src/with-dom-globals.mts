@@ -29,6 +29,9 @@ export type WithDomGlobalsOptions = {
  * The route manifest plugin needs one to evaluate route files, the pre-renderer needs one to boot the built app.
  * This hands Node a DOM for exactly as long as that takes.
  *
+ * Besides `window` and the DOM classes, every name the window has and Node doesn't is installed, so a bare `matchMedia`,
+ * `localStorage` or `innerWidth` works the way it does in a browser. Names Node already has, like `URL`, `fetch` and the timers, stay Node's.
+ *
  * Globals are captured and restored as property descriptors, not values, so anything that existed before keeps its original shape.
  * Calls are serialized, and the previous environment is restored even when `evaluate` throws.
  * So don't call `withDomGlobals` from inside `evaluate`: the inner call waits for the outer one, which waits for it.
