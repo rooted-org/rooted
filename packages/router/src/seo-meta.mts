@@ -35,7 +35,7 @@ export function applyRouteSeoMeta(
 	setMetaByProperty('og:url', canonicalUrl, element)
 
 	const ogImage = seo?.image ?? defaults.defaultOgImage
-	if (ogImage) setMetaByProperty('og:image', toOgImageUrl(ogImage, defaults.deploymentUrl), element)
+	setMetaByProperty('og:image', ogImage ? toOgImageUrl(ogImage, defaults.deploymentUrl) : undefined, element)
 }
 
 // appPath is an in-app path, without the Vite base. Resolving it with its leading slash would throw away
