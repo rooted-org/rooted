@@ -35,6 +35,9 @@ export class Path extends HrefBase {
 	}
 
 	static fromString(href: string) {
+		// Resolved against a base, `//cdn/x` is a protocol-relative URL and `cdn` becomes the host.
+		// Glued on, every string starting with a slash stays a path, doubled slashes and all.
+		if (href.startsWith('/')) return new Path(new URL(Path.baseUrl + href))
 		return new Path(new URL(href, Path.baseUrl))
 	}
 
