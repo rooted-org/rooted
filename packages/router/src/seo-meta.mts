@@ -35,7 +35,7 @@ export function applyRouteSeoMeta(
 	setMetaByProperty('og:url', canonicalUrl, element)
 
 	const ogImage = seo?.image ?? defaults.defaultOgImage
-	if (ogImage) setMetaByProperty('og:image', toOgImageUrl(ogImage, defaults.deploymentUrl), element)
+	setMetaByProperty('og:image', toOgImageUrl(ogImage, defaults.deploymentUrl), element)
 }
 
 // appPath is an in-app path, without the Vite base. Resolving it with its leading slash would throw away
@@ -48,7 +48,8 @@ function toAppUrl(appPath: string, deploymentUrl: string | undefined): string {
 }
 
 // Same rule as resolvePublicUrl in @rooted/seo: a path is a public/ file under the app base, a full URL is left alone
-function toOgImageUrl(image: string, deploymentUrl: string | undefined): string {
+function toOgImageUrl(image: string | undefined, deploymentUrl: string | undefined): string | undefined {
+	if (!image) return undefined
 	if (image.startsWith('//') || URL.canParse(image)) return image
 	return toAppUrl(image, deploymentUrl)
 }

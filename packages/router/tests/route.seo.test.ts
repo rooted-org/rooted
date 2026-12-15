@@ -317,6 +317,28 @@ describe('applyRouteSeoMeta()', () => {
 		expect(document.head.querySelector('meta[property="og:description"]')).toBeNull()
 	})
 
+	test('removes the previous route\'s og:image when the next has none and there is no default', () => {
+		// Arrange
+		apply({ title: 'A', image: '/a.png' }, { deploymentUrl: 'https://example.com/' })
+
+		// Act
+		apply({ title: 'B' }, { deploymentUrl: 'https://example.com/' })
+
+		// Assert
+		expect(document.head.querySelector('meta[property="og:image"]')).toBeNull()
+	})
+
+	test('replaces the previous route\'s og:image with the default when the next has none', () => {
+		// Arrange
+		apply({ title: 'A', image: '/a.png' }, { deploymentUrl: 'https://example.com/' })
+
+		// Act
+		apply({ title: 'B' }, { deploymentUrl: 'https://example.com/', defaultOgImage: '/site.png' })
+
+		// Assert
+		expect(meta('meta[property="og:image"]')).toBe('https://example.com/site.png')
+	})
+
 	test('points canonical at the current path without seo metadata', () => {
 		// Arrange
 		applyRouteSeoMeta({ title: 'Previous' }, '/previous/', { ...defaults, deploymentUrl: 'https://example.com/' }, elementFactory)
