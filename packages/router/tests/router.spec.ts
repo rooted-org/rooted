@@ -12,6 +12,7 @@ import { createComponent } from '@rooted/components/elements'
 
 import { navigate } from '../src/navigation.mts'
 import { route, type AnyRoute } from '../src/route.mts'
+import { token } from '../src/route.tokens.mts'
 import { router, type RouterOptions } from '../src/router.mts'
 
 import type { NavigateEvent, NavigationErrorEvent } from '../src/navigate-event.mts'
@@ -64,6 +65,8 @@ const ThrowingSeoRoute = route`/throwing-seo/`({
 		throw new Error('seo failed')
 	},
 })
+
+const FlagsRoute = route`/flags/${token('enabled', Boolean)}/`({ resolve: ({ create }) => create(Fast) })
 
 /** An `on.error` handler that keeps errors the test expects away from `reportError`. */
 function handleQuietly(event: NavigationErrorEvent) {
@@ -208,5 +211,18 @@ describe('router', () => {
 		expect(errors[0].detail.message).toBe('seo failed')
 		expect(errors[0].route).toBe(ThrowingSeoRoute)
 		expect(errors[0].href).toBe('/throwing-seo/')
+	})
+
+	test('points the canonical of another Boolean spelling at the one the build prerenders', async () => {
+		// Arrange
+		await mountRouter({}, { flags: FlagsRoute })
+
+		// Act
+		navigate('/flags/T/')
+		await settle()
+
+		// Assert
+		const canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+		expect(canonical?.href).toBe(`${location.origin}/flags/true/`)
 	})
 })

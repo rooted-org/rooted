@@ -1,7 +1,7 @@
 import { devHelper } from './dev-helper.mts'
 import { type MatchRouteOptions, type RouteMatch, routeMatcher } from './route.match.mts'
 import { routeMetadata, type RouteMetadata, isRoute, type RouteSeoMetadata } from './route.metadata.mts'
-import { isConstantParameter, isParameterToken, isWildcardParameter, type Constant, type Parameter, type ParameterToValueType, type RouteParameter } from './route.tokens.mts'
+import { isConstantParameter, isParameterToken, isWildcardParameter, staticTokenValues, type Constant, type Parameter, type ParameterToValueType, type RouteParameter } from './route.tokens.mts'
 
 import type { createComponent } from '@rooted/components/elements'
 
@@ -221,13 +221,10 @@ function computeStaticPaths(routeParts: Array<string | RouteParameter>): false |
 			paths = paths.flatMap(path => parentPaths.map(parentPath => path + parentPath))
 			continue
 		}
-		if (isConstantParameter(part as Parameter)) {
-			const constantValues = (part as Parameter).type as Constant
-			paths = paths.flatMap(path => constantValues.map(value => path + String(value)))
-			continue
-		}
-		// Typed token or wildcard: the possible values are unknown
-		return false
+		const values = staticTokenValues(part as Parameter)
+		// Any other typed token, or a wildcard: the possible values are unknown
+		if (!values) return false
+		paths = paths.flatMap(path => values.map(value => path + String(value)))
 	}
 
 	return paths

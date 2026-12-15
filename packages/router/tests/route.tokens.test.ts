@@ -1,6 +1,6 @@
 import { describe, test, expect } from 'vitest'
 
-import { token, wildcard, isParameterToken, isWildcardParameter, isConstantParameter } from '../src/route.tokens.mts'
+import { token, wildcard, isParameterToken, isWildcardParameter, isConstantParameter, staticTokenValues } from '../src/route.tokens.mts'
 
 describe('token()', () => {
 	test('creates a token with the given key', () => {
@@ -403,5 +403,42 @@ describe('isConstantParameter()', () => {
 
 		// Assert
 		expect(result).toBe(true)
+	})
+})
+
+describe('staticTokenValues()', () => {
+	test('lists a constant token\'s values', () => {
+		// Arrange
+		const locale = token('locale', ['en', 'nl'])
+
+		// Act
+		const result = staticTokenValues(locale)
+
+		// Assert
+		expect(result).toBe(locale.type)
+	})
+
+	test('lists true and false for a Boolean token', () => {
+		// Act
+		const result = staticTokenValues(token('enabled', Boolean))
+
+		// Assert
+		expect(result).toEqual(['true', 'false'])
+	})
+
+	test('gives undefined for a token whose values are unknown', () => {
+		// Act
+		const result = staticTokenValues(token('id', Number))
+
+		// Assert
+		expect(result).toBeUndefined()
+	})
+
+	test('gives undefined for a wildcard', () => {
+		// Act
+		const result = staticTokenValues(wildcard())
+
+		// Assert
+		expect(result).toBeUndefined()
 	})
 })

@@ -51,9 +51,13 @@ Built-ins: `String`, `Number`, `Boolean`, `BigInt`, `Date`. Pass any of them as 
 - `BigInt` matches a whole number of any size, written the same way: `9007199254740993`, `-4`. Not `016`, `1.0` or `1n`. Use it for ids past `Number.MAX_SAFE_INTEGER`, which a `Number` token would round.
 - `Date` matches an ISO date, `2026-12-09`, or an ISO timestamp with a `Z` or an offset, `2026-12-09T10:30:00Z`. A timestamp without one would be read in the visitor's time zone, so it doesn't match. Neither does anything else `new Date()` happens to accept, like `12`, which only some browsers read as a date at all.
 
+`Boolean` is the exception, on purpose. It matches `true`, `True`, `TRUE`, `t`, `T` and `1` as `true`, and the same spellings of `false` (including `0`). `href.for` always writes `true` or `false`, and those are the canonical spellings: a route whose only dynamic parts are `Boolean` and [constant tokens](#constant-values) is prerendered and listed in the sitemap as `/true/` and `/false/`, and on any other spelling the canonical tag points at those. The other spellings still reach the page, on the server too.
+
 If a page should take `Infinity` as well, give it a second route with a constant token for it: `` route`/limit/${token('limit', ['Infinity'])}/` `` next to the `Number` one, both resolving to the same component.
 
 The text of a pattern itself can hold anything a URL path can, ``route`/über-uns/` `` included. It's compared with the percent-encoded path the browser has, and the adapters do the same for the requests they get.
+
+An empty string for a token builds an empty segment, `/people//`, which no route matches. `href.for` still returns it, so a render doesn't break, but it warns in dev.
 
 Token values are percent-encoded when `href.for` builds a path and decoded before a token reads them, so `tokens.name` is `'José'` and not `'Jos%C3%A9'`. A `Date` is written as `2026-12-09` when it's midnight UTC and as a full `toISOString()` timestamp otherwise. That's UTC on purpose: a `Date` made from `'2026-12-09'` is midnight UTC, and the same date has to come back whatever time zone the visitor is in.
 
@@ -75,7 +79,7 @@ export const PlanRoute = route`/plans/${token('plan', ['free', 'pro', 'team'])}/
 // /plans/enterprise/ does not match
 ```
 
-The array must hold values of one kind, all strings or all numbers. Because the possible values are known, routes whose only dynamic parts are constant tokens are unrolled to concrete paths at build time: each value gets its own prerendered page and sitemap entry. Routes that mix a constant token with a typed token or wildcard stay dynamic.
+The array must hold values of one kind, all strings or all numbers. Because the possible values are known, routes whose only dynamic parts are constant tokens are unrolled to concrete paths at build time: each value gets its own prerendered page and sitemap entry. A `Boolean` token unrolls the same way, to `true` and `false`. Routes that mix a constant token with any other typed token or a wildcard stay dynamic.
 
 ### Wildcard
 

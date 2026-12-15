@@ -10,6 +10,7 @@ import { navigationLifecycle } from './router.lifecycle.mts'
 import { matchRoute, SuccessRouteMatch } from './router.match.mts'
 import { renderWithViewTransition } from './router.view-transition.mts'
 import { currentEntryState, getSavedScrollOffset, registerScrollSaving, restoreScrollOffset, ScrollOffset, scrollToOffset } from './scroll.mts'
+import { canonicalRoutePath } from './seo-meta.canonical.mts'
 import { readSeoDefaults } from './seo-meta.defaults.mts'
 import { applyRouteSeoMeta } from './seo-meta.mts'
 
@@ -216,7 +217,8 @@ export function router<const T extends RouterConfig>(config: ValidatedRouterConf
 					// A newer navigation started while this one was waiting, so the page is that one's now.
 					// A route that failed still gets reported, it's a real error either way.
 					if (navigation.isCurrent) {
-						applyRouteSeoMeta(seo.meta, target.pathOnly, seoDefaults, element)
+						const canonicalPath = matched ? canonicalRoutePath(matched.route, matched.match.tokens, target.pathOnly) : target.pathOnly
+						applyRouteSeoMeta(seo.meta, canonicalPath, seoDefaults, element)
 						applyTransition(() => renderRoute(matched?.element))
 					}
 					const failure = matchRouteResult?.kind === 'error' ? matchRouteResult : seo.failure

@@ -398,6 +398,27 @@ describe('route() — staticPaths metadata', () => {
 		expect(child[routeMetadata].staticPaths).toEqual(['/en-GB/about/', '/nl-NL/about/'])
 	})
 
+	test('Boolean token unrolls to true and false', () => {
+		// Act
+		const r = route`/flags/${token('enabled', Boolean)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Assert
+		expect(r[routeMetadata].staticPaths).toEqual(['/flags/true/', '/flags/false/'])
+	})
+
+	test('constant and Boolean tokens unroll to the cartesian product', () => {
+		// Act
+		const r = route`/${token('locale', ['en', 'nl'])}/${token('compact', Boolean)}/`({ resolve: () => Promise.resolve(void 0) })
+
+		// Assert
+		expect(r[routeMetadata].staticPaths).toEqual([
+			'/en/true/',
+			'/en/false/',
+			'/nl/true/',
+			'/nl/false/',
+		])
+	})
+
 	test('typed token → false', () => {
 		// Act
 		const r = route`/recipe/${token('id', Number)}/`({ resolve: () => Promise.resolve(void 0) })

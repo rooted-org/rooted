@@ -41,10 +41,11 @@ function collectDynamicRoutePatterns(manifestApi: RouteManifestApi | undefined):
 	for (const route of manifestApi?.routes ?? []) {
 		if (!Object.hasOwn(route, 'getMetadata')) continue
 		const metadata = route.getMetadata()
-		// Routes that unroll to concrete paths are fully prerendered, not dynamic
-		if (metadata.staticPaths !== false) continue
 		if (metadata.hasErrors) continue
-		patterns.push(...buildRoutePatterns(route))
+		const routePatterns = buildRoutePatterns(route)
+		// Routes that unroll to concrete paths are prerendered. A Boolean token unrolls to `true` and `false`,
+		// but `TRUE`, `t` or `1` still match, so its `:key` pattern stays to send those to the app shell.
+		patterns.push(...metadata.staticPaths === false ? routePatterns : routePatterns.filter(pattern => pattern.includes('/:')))
 	}
 	return patterns
 }

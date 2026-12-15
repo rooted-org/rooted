@@ -49,6 +49,29 @@ describe('resolveAdapterRoutes()', () => {
 		expect(resolved.staticPaths).toEqual(['/'])
 	})
 
+	test('lists a Boolean token route as true and false, and as a pattern for the other spellings', () => {
+		// Arrange
+		const manifestApi = manifest([route`/flags/${token('enabled', Boolean)}/`({ resolve: noContent })])
+
+		// Act
+		const resolved = resolveAdapterRoutes(manifestApi, undefined)
+
+		// Assert
+		expect(resolved.staticPaths).toEqual(['/', '/flags/true/', '/flags/false/'])
+		expect(resolved.dynamicPatterns).toEqual(['/flags/:enabled/'])
+	})
+
+	test('gives a constant-values route no pattern, since every value is prerendered', () => {
+		// Arrange
+		const manifestApi = manifest([route`/${token('locale', ['en-GB', 'nl-NL'])}/about/`({ resolve: noContent })])
+
+		// Act
+		const resolved = resolveAdapterRoutes(manifestApi, undefined)
+
+		// Assert
+		expect(resolved.dynamicPatterns).toEqual([])
+	})
+
 	test('spells out a constant-values token in a dynamic route, one pattern per value', () => {
 		// Arrange
 		const manifestApi = manifest([route`/${token('locale', ['en-GB', 'nl-NL'])}/plants/${token('id', Number)}/`({ resolve: noContent })])

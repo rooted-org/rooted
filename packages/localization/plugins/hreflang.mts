@@ -1,4 +1,4 @@
-import { isConstantParameter } from '@rooted/router/routes'
+import { staticTokenValues } from '@rooted/router/routes'
 import { routeManifestPluginName, seoPluginName } from '@rooted/seo'
 
 import { localeTokenBrand } from '../src/locale-token.mts'
@@ -211,12 +211,9 @@ function enumeratePaths(routeParts: Array<string | object>, pinnedLocale: string
 			paths = paths.map(path => path + pinnedLocale)
 			continue
 		}
-		if (isConstantParameter(part as Parameter)) {
-			const constantValues = (part as Parameter).type as Constant
-			paths = paths.flatMap(path => constantValues.map(value => path + String(value)))
-			continue
-		}
-		return false
+		const values = staticTokenValues(part as Parameter)
+		if (!values) return false
+		paths = paths.flatMap(path => values.map(value => path + String(value)))
 	}
 
 	return paths
