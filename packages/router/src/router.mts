@@ -3,9 +3,9 @@ import { environment } from '@rooted/util'
 
 import { devHelper } from './dev-helper.mts'
 import * as href from './href.mts'
-import { isRoute, routeMetadata } from './route.metadata.mts'
+import { isRoute, routeMetadata, type RouteSeoMetadata } from './route.metadata.mts'
 import { AnyRoute, route } from './route.mts'
-import { reportRouteError } from './router.error.mts'
+import { reportRouteError, toError } from './router.error.mts'
 import { navigationLifecycle } from './router.lifecycle.mts'
 import { matchRoute, SuccessRouteMatch } from './router.match.mts'
 import { renderWithViewTransition } from './router.view-transition.mts'
@@ -114,6 +114,7 @@ export type RouterOptions = {
  * and the error goes to `on.error` as a {@link NavigationErrorEvent}. Unless the handler sets `event.errorHandled = true`,
  * it's then passed to `reportError`, so it reaches `window`'s `error` event like any uncaught exception.
  * A failing route competes on specificity like any other, so a broader fallback route doesn't hide it.
+ * A lazy `seo` function that throws goes to `on.error` the same way, but the page still renders, with the default seo meta.
  *
  * Nothing is cached: `resolve` runs on every navigation that changes the path.
  * One that only changes the query string, hash or history state keeps the rendered route.
@@ -210,16 +211,17 @@ export function router<const T extends RouterConfig>(config: ValidatedRouterConf
 				try {
 					const matchRouteResult = await matchRoute(target, routes)
 					const matched = matchRouteResult?.kind === 'match' ? matchRouteResult : undefined
-					const seo = matched ? await resolveSeo(matched.route, matched.match) : undefined
+					const seo = matched ? await resolveSeo(matched.route, matched.match) : {}
 
 					// A newer navigation started while this one was waiting, so the page is that one's now.
 					// A route that failed still gets reported, it's a real error either way.
 					if (navigation.isCurrent) {
-						applyRouteSeoMeta(seo, target.pathOnly, seoDefaults, element)
+						applyRouteSeoMeta(seo.meta, target.pathOnly, seoDefaults, element)
 						applyTransition(() => renderRoute(matched?.element))
 					}
-					if (matchRouteResult?.kind === 'error') {
-						reportRouteError(handlers?.error, matchRouteResult.error, matchRouteResult.route, currentHref)
+					const failure = matchRouteResult?.kind === 'error' ? matchRouteResult : seo.failure
+					if (failure) {
+						reportRouteError(handlers?.error, failure.error, failure.route, currentHref)
 					}
 					if (!navigation.isCurrent) return
 				}
@@ -243,11 +245,23 @@ export function router<const T extends RouterConfig>(config: ValidatedRouterConf
 	})
 }
 
-// Evaluates a lazy seo resolver with the matched tokens, once per navigation
-async function resolveSeo(route: AnyRoute, match: SuccessRouteMatch) {
+type ResolvedSeo = {
+	meta?: RouteSeoMetadata
+	failure?: { error: Error, route: AnyRoute }
+}
+
+// Evaluates a lazy seo resolver with the matched tokens, once per navigation.
+// One that throws costs the page its own meta, not the page itself: the defaults apply and the error is reported.
+async function resolveSeo(route: AnyRoute, match: SuccessRouteMatch): Promise<ResolvedSeo> {
 	const seo = route[routeMetadata].seo
-	if (typeof seo !== 'function') return seo
-	return await seo({ tokens: match.tokens })
+	if (typeof seo !== 'function') return { meta: seo }
+
+	try {
+		return { meta: await seo({ tokens: match.tokens }) }
+	}
+	catch (error) {
+		return { failure: { error: toError(error), route } }
+	}
 }
 
 function normalizeHref(target: () => href.Path) {

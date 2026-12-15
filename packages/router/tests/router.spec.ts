@@ -52,6 +52,23 @@ const SlowRoute = route`/slow/`({
 	},
 })
 const FastRoute = route`/fast/`({ resolve: ({ create }) => create(Fast) })
+const TitledRoute = route`/titled/`({
+	resolve: ({ create }) => create(Fast),
+	seo: {
+		title: 'Titled',
+	},
+})
+const ThrowingSeoRoute = route`/throwing-seo/`({
+	resolve: ({ create }) => create(Fast),
+	seo: () => {
+		throw new Error('seo failed')
+	},
+})
+
+/** An `on.error` handler that keeps errors the test expects away from `reportError`. */
+function handleQuietly(event: NavigationErrorEvent) {
+	event.errorHandled = true
+}
 
 /** Mounts a router on `/` with the slow and fast routes, plus `extraRoutes`, and waits for its first render. */
 async function mountRouter(options: RouterOptions = {}, extraRoutes: Record<string, AnyRoute> = {}) {
@@ -144,5 +161,52 @@ describe('router', () => {
 		// Assert
 		expect(errors).toEqual(['chunk failed'])
 		expect(host.textContent).toBe('fast')
+	})
+
+	test('a lazy seo function that throws still renders the page', async () => {
+		// Arrange
+		const host = await mountRouter({ on: { error: handleQuietly } }, { throwingSeo: ThrowingSeoRoute })
+
+		// Act
+		navigate('/throwing-seo/')
+		await settle()
+
+		// Assert
+		expect(host.textContent).toBe('fast')
+	})
+
+	test('a lazy seo function that throws falls back to the default seo meta', async () => {
+		// Arrange
+		await mountRouter({ on: { error: handleQuietly } }, { titled: TitledRoute, throwingSeo: ThrowingSeoRoute })
+		navigate('/titled/')
+		await settle()
+
+		// Act
+		navigate('/throwing-seo/')
+		await settle()
+
+		// Assert
+		expect(document.title).not.toBe('Titled')
+		expect(document.head.querySelector('meta[property="og:title"]')).toBeNull()
+	})
+
+	test('a lazy seo function that throws goes to on.error with its route', async () => {
+		// Arrange
+		const errors: NavigationErrorEvent[] = []
+		const errorHandler = (event: NavigationErrorEvent) => {
+			errors.push(event)
+			event.errorHandled = true
+		}
+		await mountRouter({ on: { error: errorHandler } }, { throwingSeo: ThrowingSeoRoute })
+
+		// Act
+		navigate('/throwing-seo/')
+		await settle()
+
+		// Assert
+		expect(errors).toHaveLength(1)
+		expect(errors[0].detail.message).toBe('seo failed')
+		expect(errors[0].route).toBe(ThrowingSeoRoute)
+		expect(errors[0].href).toBe('/throwing-seo/')
 	})
 })

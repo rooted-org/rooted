@@ -216,7 +216,7 @@ create(Router, {
 | `scrollBehavior.saveScrollBeforeNavigate` | Save the scroll position onto the entry a navigation leaves, so back restores it. Default `true`. |
 | `scrollBehavior.target` | A custom scroll container. Defaults to `window`. |
 | `on.navigate` | Fires twice per navigation, with `event.navigationType === 'start'` and `'end'`. A navigation that starts before the last one finished ends that one first, and the older page is dropped, so you always get `start` and `end` in pairs. |
-| `on.error` | Fires when a route's `resolve` throws. See [When a route fails](#when-a-route-fails). |
+| `on.error` | Fires when a route's `resolve` or lazy `seo` function throws. See [When a route fails](#when-a-route-fails). |
 | `seo` | Runtime SEO meta options. See [SEO](./seo.md). |
 
 ### When a route fails
@@ -244,6 +244,8 @@ create(Router, {
 The message check is only an illustration. The exact text differs per browser, so match whatever your bundler and target browsers produce.
 
 A failing route competes on specificity like any other route. A broader route, a wildcard fallback for example, doesn't hide a more specific route that threw.
+
+A lazy `seo` function that throws goes to `on.error` the same way, with the route and `href`. The page itself renders anyway, since only its meta failed: the title and description fall back to the defaults from your config.
 
 ## Navigation
 

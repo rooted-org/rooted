@@ -6,7 +6,7 @@ import type { ErrorHandler } from './navigate-event.mts'
 import type { AnyRoute } from './route.mts'
 
 /**
- * Tells the app a route's `resolve` threw.
+ * Tells the app a route's `resolve` or lazy `seo` function threw.
  *
  * Calls `handler` with a {@link NavigationErrorEvent}. Unless the handler sets `errorHandled`, the error is also reported globally,
  * so it shows up on `window`'s `error` event. A handler that throws is reported the same way instead of breaking the navigation.
@@ -22,4 +22,9 @@ export function reportRouteError(handler: ErrorHandler | undefined, error: Error
 	}
 
 	if (!event.errorHandled) reportError(error)
+}
+
+/** Turns whatever was thrown into an `Error`, so `on.error` always gets one in `detail`. */
+export function toError(thrown: unknown): Error {
+	return thrown instanceof Error ? thrown : new Error(String(thrown))
 }
