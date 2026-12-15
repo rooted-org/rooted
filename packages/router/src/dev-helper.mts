@@ -18,7 +18,13 @@ function validateDuplicateRoutes(config: Record<string, unknown>) {
 	}
 }
 
+function warnEmptySegments(tokenKeys: string[], path: string) {
+	const names = tokenKeys.map(key => `"${key}"`).join(', ')
+	console.warn(`[@rooted/router] href.for got an empty string for ${names}, so it built "${path}". No route matches an empty segment, so that link leads to notFound.`)
+}
+
 export const devHelper = {
 	logRouteErrors: isDevelopment() ? logRouteErrors.bind(void 0) : void 0,
 	validateDuplicateRoutes: isDevelopment() ? validateDuplicateRoutes.bind(void 0) : void 0,
+	warnEmptySegments: isDevelopment() ? warnEmptySegments.bind(void 0) : void 0,
 }

@@ -9,7 +9,7 @@
  * @module
  */
 
-export { token, wildcard, isConstantParameter, type Constant, type Parameter, type RouteParameter, type ParameterType, type ParameterTokenType } from '../route.tokens.mts'
+export { token, wildcard, isConstantParameter, staticTokenValues, type Constant, type Parameter, type RouteParameter, type ParameterType, type ParameterTokenType } from '../route.tokens.mts'
 export type { RouteMatch, MatchRouteOptions } from '../route.match.mts'
 
 export { route, type Route, type RouteBuilder, type RouteParameterDictionary, type RouteSeoResolver } from '../route.mts'

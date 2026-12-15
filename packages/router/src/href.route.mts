@@ -1,5 +1,6 @@
 import { tupleResult } from '@rooted/util'
 
+import { devHelper } from './dev-helper.mts'
 import { isRoute, routeMetadata } from './route.metadata.mts'
 import { encodeTokenValue } from './route.segment.mts'
 import * as tokens from './route.tokens.mts'
@@ -11,38 +12,47 @@ import type { TokenMatchResult } from './route.tokens.mts'
  * @internal Builds a path string from a route and its parameter dictionary.
  * Each token value is fed back through its own matcher for validation, then percent-encoded.
  * Throws if any token value is invalid or an unrecognized part is encountered.
+ * An empty string for a token builds an empty segment (`/people//`) that no route matches. That only warns, in dev.
  */
 export function buildPathForRoute<TRoute extends AnyRoute>(route: TRoute, parameters: RouteParameterDictionary<TRoute>): string {
-	function buildUrl() {
-		let url = ''
+	const emptyTokens: string[] = []
+	const path = tupleResult.unTuple(buildPath(route, parameters as Record<string, unknown>, emptyTokens))
 
-		for (const part of route[routeMetadata].routeParts) {
-			if (isRoute(part)) {
-				url += buildPathForRoute(part, parameters as RouteParameterDictionary<typeof part>)
-				continue
-			}
-			if (!tokens.isParameterToken(part)) {
-				url += part
-				continue
-			}
-			if (tokens.isWildcardParameter(part)) {
-				url += encodeTokenValue((parameters as Record<string, string>)[part.key], true)
-				continue
-			}
-			if (tokens.isParameterToken(part)) {
-				// Feed through the matcher again to validate the value
-				const result = part.match((parameters as Record<string, string>)[part.key]) as TokenMatchResult<string>
-				if (tupleResult.isError(result)) return result
-				url += encodeTokenValue(tupleResult.value(result), false)
-				continue
-			}
+	if (emptyTokens.length > 0) devHelper.warnEmptySegments?.(emptyTokens, path)
+	return path
+}
 
-			return tupleResult.error(Object.assign(new Error(`Unrecognized route part '${String(part)}'`), { part }))
+// Parent routes are built into the same path, so their empty tokens land in the same list.
+function buildPath(route: AnyRoute, parameters: Record<string, unknown>, emptyTokens: string[]): TokenMatchResult<string> {
+	let url = ''
+
+	for (const part of route[routeMetadata].routeParts) {
+		if (isRoute(part)) {
+			const parentResult = buildPath(part, parameters, emptyTokens)
+			if (tupleResult.isError(parentResult)) return parentResult
+			url += tupleResult.value(parentResult)
+			continue
+		}
+		if (!tokens.isParameterToken(part)) {
+			url += part
+			continue
+		}
+		if (tokens.isWildcardParameter(part)) {
+			url += encodeTokenValue(parameters[part.key], true)
+			continue
+		}
+		if (tokens.isParameterToken(part)) {
+			// Feed through the matcher again to validate the value
+			const result = part.match(parameters[part.key] as string) as TokenMatchResult<string>
+			if (tupleResult.isError(result)) return result
+			const segment = encodeTokenValue(tupleResult.value(result), false)
+			if (segment === '') emptyTokens.push(part.key)
+			url += segment
+			continue
 		}
 
-		return tupleResult.success(url)
+		return tupleResult.error(Object.assign(new Error(`Unrecognized route part '${String(part)}'`), { part }))
 	}
 
-	const urlResult = buildUrl()
-	return tupleResult.unTuple(urlResult)
+	return tupleResult.success(url)
 }

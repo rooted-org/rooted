@@ -66,7 +66,7 @@ Routes without a `seo` field are still listed in the sitemap, just without per-r
 
 The home page (`/`) is listed and pre-rendered too. It isn't a route you declare, so it has no `seo` field: it keeps the title and description from your `index.html`. Its `lastmod` is the newest change among the files `homeRouteFiles` matches, and it has none when nothing matches.
 
-A route only counts as static when its pattern has no dynamic segments, with one exception: [constant-values tokens](./routing.md#constant-values) like `token('plan', ['free', 'pro', 'team'])` unroll into one prerendered page and one sitemap entry per listed value. Routes with a typed token or wildcard stay dynamic and are skipped.
+A route only counts as static when its pattern has no dynamic segments, with one exception: [constant-values tokens](./routing.md#constant-values) like `token('plan', ['free', 'pro', 'team'])` unroll into one prerendered page and one sitemap entry per listed value. A `Boolean` token unrolls the same way, to `true` and `false`. Routes with any other typed token or a wildcard stay dynamic and are skipped.
 
 ### Lazy metadata
 

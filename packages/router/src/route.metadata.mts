@@ -79,9 +79,10 @@ export type RouteMetadata<T extends { parameters: any, parent?: any }> = {
 	 * All concrete paths this route can produce at build time.
 	 *
 	 * `[staticRoute]` for fully static routes.
-	 * Routes whose only dynamic parts are constant-values tokens (including through parent routes) unroll to the cartesian product of the listed values, e.g.
+	 * Routes whose only dynamic parts are constant-values or `Boolean` tokens (including through parent routes) unroll to the cartesian product of their values,
+	 * `true` and `false` for a `Boolean`. For example,
 	 * `route\`/${token('locale', ['en-GB', 'nl-NL'])}/about/\`` produces `['/en-GB/about/', '/nl-NL/about/']`.
-	 * `false` when the route has a typed token, a wildcard, or a dynamic parent. Build tooling (sitemap,
+	 * `false` when the route has any other typed token, a wildcard, or a dynamic parent. Build tooling (sitemap,
 	 * prerendering) uses this to enumerate pages.
 	 */
 	readonly staticPaths: false | readonly string[]

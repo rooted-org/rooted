@@ -87,12 +87,14 @@ export type RouteParameter = Parameter | AnyRoute
  * `Number` only matches a finite number written the way `String()` writes it (`16`, `-1.5`), so `0x10`, `016` and `Infinity` don't match.
  * `BigInt` is the same for whole numbers of any size (`9007199254740993`), so `016` and `1.0` don't match.
  * `Date` only matches an ISO date (`2026-12-09`) or an ISO timestamp with a `Z` or offset.
+ * `Boolean` is looser on purpose: `true`, `True`, `TRUE`, `t`, `T` and `1` all match as `true`, and the same spellings of `false` (with `0`).
+ * `href.for` writes `true` and `false`, and those are what the build prerenders and the canonical tag points at.
  *
  * Passing an array instead of a constructor creates a constant-values token:
  * it only matches the listed values, and the matched value keeps its literal type.
  * The array must hold values of one kind (all strings or all numbers).
  * Because the possible values are known,
- * routes whose only dynamic parts are constant tokens can be unrolled to concrete paths at build time (sitemap,
+ * routes whose only dynamic parts are constant tokens (or `Boolean` ones) can be unrolled to concrete paths at build time (sitemap,
  * prerendering). See `RouteMetadata.staticPaths`.
  *
  * @param name - Property name in the `tokens` dictionary passed to `resolve`.
@@ -214,6 +216,26 @@ function parseIsoDate(text: string): Date | undefined {
 	const calendarDay = new Date(Date.UTC(year, month - 1, day))
 	if (calendarDay.getUTCMonth() !== month - 1 || calendarDay.getUTCDate() !== day) return undefined
 	return new Date(text)
+}
+
+/**
+ * The values a token unrolls to at build time, or `undefined` when they aren't known up front.
+ *
+ * A constant token gives its list. A `Boolean` token gives `'true'` and `'false'`, the spellings `href.for` writes,
+ * even though it also matches `TRUE`, `t`, `1` and so on. Any other token, and a wildcard, gives `undefined`.
+ * This is what `RouteMetadata.staticPaths` unrolls a route with, for prerendering and the sitemap.
+ */
+export function staticTokenValues(token: Parameter): readonly (string | number)[] | undefined {
+	if (isConstantParameter(token)) return token.type
+	if (isBooleanParameter(token)) return booleanSpellings
+	return undefined
+}
+const booleanSpellings = Object.freeze(['true', 'false'])
+
+/** Returns `true` if `token` was made with `token(name, Boolean)`. */
+export function isBooleanParameter(token: Parameter): boolean {
+	// `type` holds the constructor at runtime, whatever the type parameter says
+	return (token.type as unknown) === Boolean
 }
 
 /** Internal brand that distinguishes a {@link WildcardParameter} from a {@link PathParameter}. */
