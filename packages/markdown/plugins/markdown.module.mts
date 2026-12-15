@@ -34,7 +34,7 @@ export async function renderMarkdownModule(
 ): Promise<MarkdownModule> {
 	// marked normalises line endings before lexing, so token offsets only line up with normalised source
 	const markdown = source.replaceAll(/\r\n?/g, '\n')
-	const { data, content } = readFrontmatter(markdown)
+	const { data, content } = readFrontmatter(markdown, id)
 	const bodyStart = markdown.length - content.length
 
 	const tokens = marked.lexer(content)
@@ -64,10 +64,21 @@ export async function renderMarkdownModule(
  * A file can open with a `---` thematic break, and the prose up to the next one is valid YAML too (a string),
  * which would otherwise disappear into `frontmatter` and out of the page.
  */
-function readFrontmatter(markdown: string): { data: Record<string, unknown>, content: string } {
-	const { data, content } = matter(markdown)
+function readFrontmatter(markdown: string, id: string): { data: Record<string, unknown>, content: string } {
+	const { data, content } = matter(markdown, { engines: codeEngines(id) })
 	const isMapping = typeof data === 'object' && data !== null && !Array.isArray(data)
 	return isMapping ? { data, content } : { data: {}, content: markdown }
+}
+
+/**
+ * gray-matter picks its parser from the opening fence, and `---js` (or `---javascript`, `---coffee`) would run the block as code.
+ * Markdown is content, often written by someone who can't run code in the build, so those fences are a build error instead.
+ */
+function codeEngines(id: string): Record<string, () => never> {
+	const refuse = (): never => {
+		throw new Error(`[@rooted/markdown] ${id}: frontmatter must be YAML or JSON. A code fence like \`---js\` would run as code at build time, so it isn't supported.`)
+	}
+	return { javascript: refuse, coffee: refuse }
 }
 
 /** A piece of the markdown body and the HTML that replaces it. */

@@ -104,3 +104,27 @@ describe('rootedMarkdown(), files that are easy to get wrong', () => {
 		expect(module.html).toContain('<li>a</li>')
 	})
 })
+
+describe('rootedMarkdown(), frontmatter fences that would run code', () => {
+	test.each(['js', 'javascript', 'JS', 'coffee'])('a ---%s block is a build error and runs nothing', async (fence) => {
+		// Arrange
+		const probe = globalThis as { markdownFrontmatterRan?: boolean }
+		delete probe.markdownFrontmatterRan
+		const markdown = `---${fence}\n{ ran: (globalThis.markdownFrontmatterRan = true) }\n---\n# Hi\n`
+
+		// Act
+		const loading = load(markdown)
+
+		// Assert
+		await expect(loading).rejects.toThrow('/src/page.md: frontmatter must be YAML or JSON')
+		expect(probe.markdownFrontmatterRan).toBeUndefined()
+	})
+
+	test('a ---json block still becomes the frontmatter', async () => {
+		// Act
+		const module = await load('---json\n{ "title": "Hi" }\n---\nBody\n')
+
+		// Assert
+		expect(module.frontmatter).toEqual({ title: 'Hi' })
+	})
+})

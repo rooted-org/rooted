@@ -60,6 +60,8 @@ const { title } = frontmatter as { title: string }
 
 Values come through as JSON, so a YAML date like `published: 2024-01-02` arrives as the string `'2024-01-02T00:00:00.000Z'`, not a `Date`. A block that isn't a YAML mapping (a list, or plain prose under a file that opens with a `---` rule) isn't frontmatter: it stays in the page, and `frontmatter` is `{}`.
 
+The block has to be YAML (`---` or `---yaml`) or JSON (`---json`). A `---js` or `---coffee` block would run as code while Vite builds the page, so it fails the build instead. Markdown is often written by people who shouldn't be able to run code in your build.
+
 There's no per-file frontmatter typing yet. If you have a lot of structured frontmatter, a small wrapper that validates and casts once is worth the trouble.
 
 ### Options
