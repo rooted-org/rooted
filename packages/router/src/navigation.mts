@@ -1,4 +1,5 @@
 import { hostHref, Path, Url } from './href.mts'
+import { isInApp } from './navigation.in-app.mts'
 import { ROUTER_KEY, saveScrollOffsets } from './scroll.mts'
 
 /**
@@ -8,7 +9,8 @@ import { ROUTER_KEY, saveScrollOffsets } from './scroll.mts'
 export type NavigateCall = {
 	/**
 	 * Navigate to a path. A string is used as written, `href.path()` adds the app's base path,
-	 * and a Path from `href.current()` gets back the base it was read without:
+	 * and a Path from `href.current()` gets back the base it was read without.
+	 * A target outside the app (another origin, `mailto:`, a path outside the base) is a normal page load instead:
 	 * ```ts
 	 * navigate(href.path('/categories/italian/'))
 	 * ```
@@ -88,6 +90,13 @@ export const navigate = Object.freeze(Object.assign(
 function write(hrefOrState: string | Url | Path | URL | object, replace: boolean): void {
 	const href = resolveHref(hrefOrState)
 	const state = href === undefined ? hrefOrState : undefined
+
+	// Somewhere the router can't show: a normal page load, the same as a plain link
+	if (href !== undefined && !isInApp(href)) {
+		if (replace) location.replace(href)
+		else location.assign(href)
+		return
+	}
 
 	if (replace) {
 		history.replaceState(state, '', href)
