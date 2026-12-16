@@ -3,8 +3,8 @@ import { Aria, CssClasses, ElementChildren } from '@rooted/components/elements'
 import { ElementOnHandlers, TargetedEvent } from '@rooted/components/events'
 
 import { hostHref, Path, Url } from './href.mts'
-import { navigate } from './navigation.mts'
 import { isInApp } from './navigation.in-app.mts'
+import { navigate } from './navigation.mts'
 
 /**
  * Options for {@link Link}.
