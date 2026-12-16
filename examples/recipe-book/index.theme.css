@@ -35,3 +35,20 @@ hr {
   border-top: 1px solid var(--color-border);
   margin: 1.5rem 0;
 }
+
+@keyframes fade-out { from { opacity: 1 } to { opacity: 0 } }
+@keyframes fade-in  { from { opacity: 0 } to { opacity: 1 } }
+
+:root::view-transition-old(root) {
+  animation: 180ms ease-out both fade-out;
+}
+:root::view-transition-new(root) {
+  animation: 220ms ease-in both fade-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root::view-transition-old(root),
+  :root::view-transition-new(root) {
+    animation: none;
+  }
+}
