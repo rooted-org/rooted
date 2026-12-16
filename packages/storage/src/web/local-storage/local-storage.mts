@@ -47,7 +47,7 @@ export type LocalStorage = Pick<globalThis.Storage, 'length' | 'clear' | 'setIte
 	/**
 	 * Write a value as JSON. A string is written as-is, unless it would read back as JSON (`'0042'`, `'true'`), then it's quoted.
 	 *
-	 * Only values JSON can hold are accepted (see {@link JsonSafe}), so `get` reads back the same thing. A `Date`, `Map`, `Set` or `bigint` is a type error: convert it to a string, array or number first.
+	 * Only values that survive the round trip are accepted (see {@link JsonSafe}), so `get` reads back the same thing. A `Set` or `Map` is written as a `$set` or `$map` wrapper and comes back as one. A `Date` or `bigint` is a type error: convert it to a string or number first.
 	 */
 	set<T extends JsonSafe<T>>(key: string, value: T): void
 	/** All keys currently stored. Empty array under SSR. */

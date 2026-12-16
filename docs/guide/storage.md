@@ -33,18 +33,31 @@ localStorage.removeItem('theme')
 
 ### Only what JSON can hold
 
-Storage is JSON, so only strings, numbers, booleans, `null`, and arrays and plain objects of those come back the way they went in. Anything else changes on the way:
+Storage is JSON, so only strings, numbers, booleans, `null`, and arrays and plain objects of those come back the way they went in. `Set` and `Map` come back too: JSON has neither, so storage writes them with a wrapper and turns that back on the way out.
+
+```ts
+localStorage.set('tags', new Set(['sf', 'classics']))
+// stored as {"$set":["sf","classics"]}
+
+localStorage.set('ratings', new Map([[1, 5], [2, 3]]))
+// stored as {"$map":[[1,5],[2,3]]}
+
+localStorage.get<Set<string>>('tags') // Set { 'sf', 'classics' }
+```
+
+A `Map` is stored as entries, not as an object, because its keys don't have to be strings. Other code reading the raw value (a server reading a cookie, say) sees that wrapper, not a `Set` or `Map`. An object of your own with a single `$set` or `$map` key holding an array is read back as a `Set` or `Map` too, so don't store one.
+
+Anything else changes on the way:
 
 | You `set` | `get` gives back |
 | --- | --- |
 | a `Date` | an ISO string |
-| a `Map` or a `Set` | `{}` |
-| `undefined` in an array | `null` |
+| `undefined` in an array, `Set` or `Map` | `null` |
 | `undefined` on its own | the string `'undefined'` |
 | a `bigint` | nothing, `set` throws |
 | a function | nothing, it's dropped |
 
-So `get` and `set` only take types JSON can hold. Each of the values above is a type error, and so is `get<Date>`. The error points at the property that's wrong:
+So `get` and `set` only take types that make the round trip. Each of the values in the table is a type error, and so is `get<Date>`. The error points at the property that's wrong:
 
 ```ts
 type Card = { front: string, due: Date }
@@ -57,7 +70,7 @@ localStorage.set('cards', cards)
 
 An optional property is fine. JSON leaves it out, and reading it back gives `undefined` all the same.
 
-To store a `Date`, `Map` or `Set`, convert it to something JSON holds on the way in, and back on the way out. See [Combining with a store](#combining-with-a-store) for the usual shape of that.
+To store a `Date`, convert it to something JSON holds on the way in, and back on the way out. See [Combining with a store](#combining-with-a-store) for the usual shape of that.
 
 `get` and `set` are paired with the lower-level `getItem` and `setItem` that work in raw strings, plus `keys()`, `key(index)`, `length`, and `clear()` from the native interface.
 
@@ -127,7 +140,7 @@ theme.on('change', ({ detail }) => {
 
 This is module scope, so the subscription leaves the signal out and is cleaned up on page unload. See [state](./state.md#subscribing) for when to pass one.
 
-A store can hold a `Date`, a `Map` or a `Set`, and storage can't. When the state has one of those, give storage a shape of its own and convert in both directions:
+A store can hold a `Date`, and storage can't. When the state has one of those, give storage a shape of its own and convert in both directions:
 
 ```ts
 import { createStore } from '@rooted/store'

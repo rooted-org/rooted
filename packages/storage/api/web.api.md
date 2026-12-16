@@ -31,7 +31,7 @@ export type CookieStorage = {
 export const cookieStorage: CookieStorage;
 
 // @public
-export type JsonSafe<T> = JsonRoot & { [K in keyof T]: T extends ReadonlyArray<unknown> ? JsonSafeValue<Exclude<T[K], undefined>> : JsonSafeValue<T[K]>; };
+export type JsonSafe<T> = JsonRoot & { [K in keyof T]: T extends ReadonlySet<infer Value> ? WhenItemsAreSafe<[Value], T[K]> : T extends ReadonlyMap<infer Key, infer Value> ? WhenItemsAreSafe<[Key, Value], T[K]> : T extends ReadonlyArray<unknown> ? JsonSafeValue<Exclude<T[K], undefined>> : JsonSafeValue<T[K]>; };
 
 // @public
 export type LocalStorage = Pick<globalThis.Storage, 'length' | 'clear' | 'setItem' | 'removeItem'> & {

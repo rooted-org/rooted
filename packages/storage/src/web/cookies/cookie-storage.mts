@@ -93,7 +93,7 @@ export type CookieStorage = {
 	/**
 	 * Typed write. Everything but a string is JSON-encoded. A string is written as-is so a server reads it plain, unless it would read back as JSON (`'0042'`, `'true'`), then it's quoted.
 	 *
-	 * Only values JSON can hold are accepted (see {@link JsonSafe}). A `Date`, `Map`, `Set` or `bigint` is a type error: convert it first.
+	 * Only values that survive the round trip are accepted (see {@link JsonSafe}). A `Set` or `Map` is written as a `$set` or `$map` wrapper and comes back as one. A `Date` or `bigint` is a type error: convert it first.
 	 */
 	set<T extends JsonSafe<T>>(name: string, value: T): void
 	/**

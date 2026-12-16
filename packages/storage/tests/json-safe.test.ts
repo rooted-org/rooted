@@ -34,6 +34,59 @@ describe('values JSON can hold', () => {
 		expect(localStorage.get<Card>('card')).toEqual(card)
 	})
 
+	test('a Set round-trips', () => {
+		// Arrange
+		const tags = new Set(['sf', 'classics'])
+
+		// Act
+		localStorage.set('tags', tags)
+
+		// Assert
+		expect(localStorage.get<Set<string>>('tags')).toEqual(tags)
+	})
+
+	test('a Map with number keys round-trips', () => {
+		// Arrange
+		const ratings = new Map([[1, 5], [2, 3]])
+
+		// Act
+		localStorage.set('ratings', ratings)
+
+		// Assert
+		expect(localStorage.get<Map<number, number>>('ratings')).toEqual(ratings)
+	})
+
+	test('a Set nested in an object round-trips', () => {
+		// Arrange
+		type Book = { title: string, tags: Set<string> }
+		const book: Book = { title: 'Piranesi', tags: new Set(['fantasy']) }
+
+		// Act
+		localStorage.set('book', book)
+
+		// Assert
+		expect(localStorage.get<Book>('book')).toEqual(book)
+	})
+
+	test('a Map is stored as readable entries', () => {
+		// Act
+		localStorage.set('ratings', new Map([['piranesi', 5]]))
+
+		// Assert
+		expect(localStorage.getItem('ratings')).toBe('{"$map":[["piranesi",5]]}')
+	})
+
+	test('an object with $set next to other keys stays an object', () => {
+		// Arrange
+		const value = { $set: [1], note: 'mine' }
+
+		// Act
+		localStorage.set('own', value)
+
+		// Assert
+		expect(localStorage.get('own')).toEqual(value)
+	})
+
 	test('a record of unknown values compiles, since it claims nothing', () => {
 		// Arrange
 		const settings: Record<string, unknown> = { compact: true }
@@ -56,22 +109,22 @@ describe('values JSON can\'t hold are type errors', () => {
 		expect(localStorage.get('due')).toEqual({ due: '2026-12-15T00:00:00.000Z' })
 	})
 
-	test('a Map, which reads back as an empty object', () => {
+	test('a Set holding a Date', () => {
 		// Act
-		// @ts-expect-error a Map doesn't survive JSON
-		localStorage.set('lookup', new Map([['a', 1]]))
+		// @ts-expect-error the Date inside doesn't survive JSON
+		localStorage.set('days', new Set([new Date('2026-12-15T00:00:00.000Z')]))
 
 		// Assert
-		expect(localStorage.get('lookup')).toEqual({})
+		expect(localStorage.get('days')).toEqual(new Set(['2026-12-15T00:00:00.000Z']))
 	})
 
-	test('a Set, which reads back as an empty object', () => {
+	test('undefined in a Set, which reads back as null', () => {
 		// Act
-		// @ts-expect-error a Set doesn't survive JSON
-		localStorage.set('tags', { tags: new Set(['a']) })
+		// @ts-expect-error undefined in a Set becomes null
+		localStorage.set('slots', new Set(['a', undefined]))
 
 		// Assert
-		expect(localStorage.get('tags')).toEqual({ tags: {} })
+		expect(localStorage.get('slots')).toEqual(new Set(['a', null]))
 	})
 
 	test('undefined in an array, which reads back as null', () => {
