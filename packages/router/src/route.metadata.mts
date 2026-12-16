@@ -38,7 +38,7 @@ export type RouteSeoMetadata = {
 	image?: string
 	/** Sitemap `changefreq` field. */
 	changeFrequency?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
-	/** Sitemap `priority` field (0.0–1.0). */
+	/** Sitemap `priority` field (0.0-1.0). Outside that range the build fails. */
 	priority?: number
 }
 

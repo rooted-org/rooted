@@ -9,6 +9,33 @@ const aboutAlternates = [
 ]
 
 describe('buildSitemapXml()', () => {
+	test.each([
+		[0.85, '0.85'],
+		[0.05, '0.05'],
+		[1, '1.0'],
+		[0, '0.0'],
+	])('writes priority %s as %s', (priority, expected) => {
+		// Arrange
+		const entries = [{ loc: 'https://example.com/about/', priority }]
+
+		// Act
+		const xml = buildSitemapXml(entries)
+
+		// Assert
+		expect(xml).toContain(`<priority>${expected}</priority>`)
+	})
+
+	test.each([2, -1, Number.NaN, Number.POSITIVE_INFINITY])('a priority of %s fails with the page in the message', (priority) => {
+		// Arrange
+		const entries = [{ loc: 'https://example.com/about/', priority }]
+
+		// Act
+		const build = () => buildSitemapXml(entries)
+
+		// Assert
+		expect(build).toThrow('https://example.com/about/: sitemap priority has to be between 0 and 1')
+	})
+
 	test('writes alternates as xhtml:link elements inside the url', () => {
 		// Arrange
 		const entries = [{ loc: 'https://example.com/nl-NL/about/', alternates: aboutAlternates }]

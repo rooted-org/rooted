@@ -35,11 +35,23 @@ function buildUrlElement({ loc, lastmod, changeFrequency, priority, images, alte
 		`\t\t<loc>${escapeXml(loc)}</loc>`,
 		...(lastmod ? [`\t\t<lastmod>${lastmod}</lastmod>`] : []),
 		...(changeFrequency ? [`\t\t<changefreq>${changeFrequency}</changefreq>`] : []),
-		...(priority === undefined ? [] : [`\t\t<priority>${priority.toFixed(1)}</priority>`]),
+		...(priority === undefined ? [] : [`\t\t<priority>${formatPriority(priority, loc)}</priority>`]),
 		...alternateLines,
 		...imageLines,
 		`\t</url>`,
 	].join('\n')
+}
+
+/**
+ * The sitemap protocol only allows a priority from 0.0 to 1.0, and a search engine ignores one outside it.
+ * So a priority outside that range fails the build instead of being clamped, which would hide a typo.
+ * The value is written as given (`0.85` stays `0.85`), whole numbers with one decimal.
+ */
+function formatPriority(priority: number, loc: string): string {
+	if (!Number.isFinite(priority) || priority < 0 || priority > 1) {
+		throw new Error(`[@rooted/seo] ${loc}: sitemap priority has to be between 0 and 1, got ${priority}.`)
+	}
+	return Number.isInteger(priority) ? priority.toFixed(1) : String(priority)
 }
 
 export function buildSitemapIndexXml(sitemaps: Array<{ loc: string, lastmod: string }>): string {
