@@ -7,6 +7,7 @@
  * - `bigint` throws in `JSON.stringify`.
  * - `undefined` on its own, or inside an array, `Set` or `Map`, doesn't come back. An optional property is fine, it's just left out.
  * - Functions, and so class instances with methods, are dropped.
+ * - `NaN` and `Infinity` come back as `null`, and `-0` as `0`. Their type is `number`, so this one isn't caught.
  *
  * Each value JSON can't hold maps to `never`, so the type error points at the property that's wrong. A `Date` on its own gets a long error listing every `Date` method, that's the same rule. Store such values in a shape JSON can hold, and convert on the way in and out.
  *

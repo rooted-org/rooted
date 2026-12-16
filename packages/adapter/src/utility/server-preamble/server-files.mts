@@ -17,6 +17,8 @@ export function buildServerFileCheck(): string {
 // The comparison is done the way Windows and macOS name files, because the static handler asks the real file system:
 // case doesn't count, Windows drops trailing dots and spaces and reads 'name:stream' as the file 'name',
 // and an 8.3 short name ('ROUTES~1.JSO', 'MIDDLE~1') at the top level can point at any of them, so those are refused too.
+// Case is folded through upper case first: a file system folds the long s and the dotless i to 's' and 'i',
+// which toLowerCase() leaves alone, so '/%C5%BFerver.mjs' (a long s) would otherwise slip past.
 const serverFiles = new Set(['/server.mjs', '/routes.json'])
 const isServerFile = (pathBelowBase) => {
   let decoded
@@ -24,7 +26,7 @@ const isServerFile = (pathBelowBase) => {
   catch { return true }
   const segments = path.posix.normalize('/' + decoded.replaceAll('\\\\', '/'))
     .split('/')
-    .map(segment => segment.toLowerCase().replace(/:.*$/, '').replace(/[. ]+$/, ''))
+    .map(segment => segment.toUpperCase().toLowerCase().replace(/:.*$/, '').replace(/[. ]+$/, ''))
     .filter(Boolean)
   if (segments.length === 0) return false
   const normalized = '/' + segments.join('/')

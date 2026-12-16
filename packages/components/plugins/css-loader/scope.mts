@@ -1,4 +1,4 @@
-import { scopeSelector, splitSelectors } from './selector.mts'
+import { scopeSelector, splitSelectors, unwrapGlobal } from './selector.mts'
 
 /**
  * Returns the index of the closing `}` that matches the opening `{` at `start - 1`.
@@ -46,11 +46,19 @@ function findBlockEnd(css: string, start: number): number {
  * - `@keyframes` and `@font-face` blocks are passed through unchanged.
  * - `@media`, `@supports`, `@container`, `@layer` etc. are recurse-processed.
  * - Each selector goes through {@link scopeSelector}, which knows about `:global()`, `:root` and view transitions.
- * - CSS nesting written in source files is left as-is; it still works in all
- *   modern browsers (Chrome 112+, Firefox 117+, Safari 16.5+).
+ * - Nested rules (CSS nesting) aren't prefixed, they're relative to a rule that already is.
+ *   Only their `:global()` wrappers are taken off: `:global(.dark) &` inside `.title { }` becomes `.dark &`.
+ *   Nesting works in all modern browsers (Chrome 112+, Firefox 117+, Safari 16.5+).
  */
 export function scopeCSS(css: string, scopeId: string): string {
-	const prefix = `[r="${scopeId}"]`
+	return scopeRules(css, `[r="${scopeId}"]`, false)
+}
+
+/**
+ * The rules in `css`, at the top level of a stylesheet or of an at-rule (`nested` is `false`),
+ * or inside another rule's block, where the selectors are relative to it (`nested` is `true`).
+ */
+function scopeRules(css: string, prefix: string, nested: boolean): string {
 	let result = ''
 	let index = 0
 
@@ -130,17 +138,25 @@ export function scopeCSS(css: string, scopeId: string): string {
 		else if (trimmedPrelude.startsWith('@')) {
 			// Conditional group rules (@media, @supports, @container, @layer, …)
 			// Recurse into the block so the rules inside get prefixed
-			result += trimmedPrelude + ' {' + scopeCSS(blockContent, scopeId) + '}'
+			result += trimmedPrelude + ' {' + scopeRules(blockContent, prefix, nested) + '}'
 		}
 		else {
-			// Qualified rule. Prefix each selector in the list.
-			const prefixed = splitSelectors(trimmedPrelude)
+			// Qualified rule. Prefix each selector in the list, or only unwrap `:global()` in a nested one.
+			const selectors = splitSelectors(trimmedPrelude)
 				.map((selector) => selector.trim())
 				.filter(Boolean)
-				.map((selector) => scopeSelector(selector, prefix))
-			result += prefixed.join(', ') + ' {' + blockContent + '}'
+				.map((selector) => nested ? unwrapGlobal(selector) : scopeSelector(selector, prefix))
+			result += selectors.join(', ') + ' {' + scopeNestedRules(blockContent, prefix) + '}'
 		}
 	}
 
 	return result
+}
+
+/**
+ * A rule's block: declarations, and maybe nested rules.
+ * Only a block with a `:global(` in it goes through {@link scopeRules}, so everything else stays exactly as written.
+ */
+function scopeNestedRules(block: string, prefix: string): string {
+	return block.includes(':global(') ? scopeRules(block, prefix, true) : block
 }

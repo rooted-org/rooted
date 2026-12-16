@@ -167,6 +167,20 @@ A plain element selector like `h1 { ... }` is also scoped, so it only affects `h
 
 Anywhere else in a selector, `:global()` just leaves that part unscoped: `.list :global(.is-active)` becomes `[r="abc123"] .list .is-active`. A selector that starts with `:root`, `html` or `body` gets the same treatment as a leading `:global()`, because the scope attribute is always on an element inside the body. View transition pseudo-elements (`::view-transition-*`) only exist on the root, so rules with those aren't scoped at all.
 
+Nested rules work too. They're relative to the rule around them, which already has the scope, so they don't get it again. A `:global()` in one is unwrapped the same way:
+
+```css
+.title {
+  color: black;
+  :global(.dark) & { color: white }
+}
+/* becomes */
+[r="abc123"] .title {
+  color: black;
+  .dark & { color: white }
+}
+```
+
 It's meant for the odd selector inside a component. Rules that are global to the app belong in `index.theme.css`.
 
 `@keyframes` and `@font-face` aren't scoped. Their names are global, so two components that each define `@keyframes fade` overwrite each other: the one whose stylesheet loads last wins everywhere. Give animation names a component prefix (`card-fade`), or define shared ones once in `index.theme.css`.

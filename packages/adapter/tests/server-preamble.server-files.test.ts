@@ -46,6 +46,9 @@ describe('isServerFile', () => {
 		'/middleware::$INDEX_ALLOCATION/01-api.mjs',
 		'/ROUTES~1.JSO',
 		'/middle~1/01-api.mjs',
+		'/%C5%BFerver.mjs',
+		'/route%C5%BF.json',
+		'/m%C4%B1ddleware/01-api.mjs',
 	])('keeps %s from the static handler on a case-insensitive or Windows file system', (pathBelowBase) => {
 		// Act
 		const result = isServerFile(pathBelowBase)
