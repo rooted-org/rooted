@@ -2,7 +2,7 @@
 
 Deployment adapter for Netlify static hosting. Part of the [`@rooted/*`](https://github.com/rooted-org/rooted#rooted) framework.
 
-Writes a `_redirects` file to the output directory so Netlify routes unknown paths to the SPA shell.
+Writes a `_redirects` file with one rule per dynamic route, so Netlify serves the SPA shell for those. There's no catch-all: an unknown path gets the host's `404.html` with a real `404`.
 
 > [!IMPORTANT]
 > This package is in beta. Breaking changes can still happen between beta releases, so pin the exact version and read the release notes before you update.

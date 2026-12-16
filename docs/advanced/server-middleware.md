@@ -33,7 +33,7 @@ That also means a reverse proxy that only forwards `/gym/` to the Node server st
 How it's mounted differs per framework, and that shows in what your hooks cover:
 
 - **Express** mounts the middleware as a sub-app at the base, so `req.url` inside it is `/api/ping`, and `req.baseUrl` is `/gym`. An `app.use()` in your middleware runs for every request under the base, rooted's own files included.
-- **Fastify** registers all middleware files as one plugin with the base as its `prefix`. Like any Fastify plugin, the hooks you add (`app.addHook('onRequest', ...)`) only run for routes inside it, not for rooted's static files and pages. A plugin wrapped in `fastify-plugin` ignores the prefix, so its routes stay at the root.
+- **Fastify** registers all middleware files as one plugin with the base as its `prefix`. Like any Fastify plugin, the hooks you add (`app.addHook('onRequest', ...)`) only run for routes inside it, not for rooted's static files and pages. That holds for a plugin wrapped in `fastify-plugin` too: its routes still get the prefix, and its hooks still only cover the middleware's own routes.
 
 ## In dev and preview
 

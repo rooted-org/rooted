@@ -2,7 +2,7 @@
 
 Build-time configuration for the [`@rooted/*`](https://github.com/rooted-org/rooted#rooted) framework. The `rootedManifest` Vite config wrapper, the PWA preset, and the import cycle detector.
 
-It wires up the SEO plugins from [`@rooted/seo`](https://www.npmjs.com/package/@rooted/seo) and whichever `@rooted-adapters/*` package you install, so most apps configure both through here rather than importing them.
+It wires up the SEO plugins from [`@rooted/seo`](https://www.npmjs.com/package/@rooted/seo), so most apps configure SEO through here rather than importing it. Your `@rooted-adapters/*` adapter isn't picked up on its own: add it to `plugins`.
 
 Route SEO is the exception. This package knows nothing about routing, so if you use the router you add `routeSeoPlugin()` from `@rooted/seo/router` to your own `plugins`.
 
@@ -48,7 +48,7 @@ For a treemap of what's actually in the bundle, add `bundleReport()` to your plu
 
 The treemap names files the way the build does. rooted's default production build names them by hash, so add `--no-mangle` if you want to see which chunk is which, e.g. `vendor/@rooted`.
 
-Production builds don't write sourcemaps. The report needs them, so a `--report-bundle` build writes them for Sonda and deletes them again once `bundle.html` is done. Development-mode builds keep their maps either way.
+Production builds don't write sourcemaps for your app (a build without `--minify` does write them for the service worker). The report needs them, so a `--report-bundle` build writes them for Sonda and deletes them again once `bundle.html` is done. Development-mode builds keep their maps either way.
 
 ```ts
 // vite.config.mts

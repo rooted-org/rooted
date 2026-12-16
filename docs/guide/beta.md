@@ -46,7 +46,7 @@ Everything else, including rooted's own dependencies, still waits the full day.
 
 | Tool | Version |
 |------|---------|
-| Node | 22 or newer |
+| Node | 22.15 or newer (`@rooted/adapter` and `@rooted/prerender` need it, the rest run on 22) |
 | Vite | 8.0.1 or newer |
 | Browsers | Current versions of Chrome, Edge, Firefox and Safari |
 

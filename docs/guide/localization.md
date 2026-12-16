@@ -161,7 +161,7 @@ A translation may reorder the key's parameters or leave some out. Referencing a 
 
 When a translation is missing, the default text renders. In development it's prefixed with `[i18n missing nl-NL]` so gaps are easy to spot; production falls back silently.
 
-`text` reads the locale from the URL at call time. Since the router caches route results per pathname and the locale is part of the path, rendered pages and their translations stay in sync.
+`text` reads the locale from the URL at call time. The router runs `resolve` again whenever the path changes, and the locale is part of the path, so a page always renders in the locale its URL names.
 
 ## Checking dictionaries at build time
 

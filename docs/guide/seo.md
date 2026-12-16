@@ -60,7 +60,7 @@ The full set of fields:
 | `noIndex` | If `true`, injects `<meta name="robots" content="noindex">` and leaves the page out of `sitemap.xml` and `llms.txt`. |
 | `excludeFromSitemap` | If `true`, the route is left out of `sitemap.xml`. |
 | `changeFrequency` | Sitemap `<changefreq>`. One of `always`, `hourly`, `daily`, `weekly`, `monthly`, `yearly`, `never`. |
-| `priority` | Sitemap `<priority>`. A number between `0.0` and `1.0`. |
+| `priority` | Sitemap `<priority>`. A number between `0.0` and `1.0`, written as given. Anything outside that range fails the build. |
 
 Routes without a `seo` field are still listed in the sitemap, just without per-route metadata.
 

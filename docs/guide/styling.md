@@ -169,6 +169,8 @@ Anywhere else in a selector, `:global()` just leaves that part unscoped: `.list 
 
 It's meant for the odd selector inside a component. Rules that are global to the app belong in `index.theme.css`.
 
+`@keyframes` and `@font-face` aren't scoped. Their names are global, so two components that each define `@keyframes fade` overwrite each other: the one whose stylesheet loads last wins everywhere. Give animation names a component prefix (`card-fade`), or define shared ones once in `index.theme.css`.
+
 You can't style the host element itself. It's `display: contents`, so it has no box, and a `:scope` rule doesn't match it either. Wrap the content in an element of your own and style that. See [advanced/internals](../advanced/internals.md#why-display-contents) for why.
 
 For the gritty details, see [advanced/internals](../advanced/internals.md).
