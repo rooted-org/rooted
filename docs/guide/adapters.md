@@ -299,6 +299,7 @@ See [advanced/server-middleware](../advanced/server-middleware.md) for what this
 - `resolveAdapterRoutes` merges the route manifest with the adapter's manual `routes` option into the two lists everything else works from.
 - `createRouteMatcher` turns those lists into a predicate with the same `:param` and `*wildcard` semantics as the generated server's router. `looksLikeFile` and `withTrailingSlash` come with it, and `isParameterSegment`, `isWildcardSegment` and `matchPatternSegments` for reading the patterns yourself.
 - `requestTarget` gives you the in-base pathname of a request, or nothing when it isn't yours to answer: a write, something outside `base`, or one of Vite's own URLs. `wantsHtml` and `stripBase` are there too.
+- `writeHostConfigFile` updates a host's JSON config file (`firebase.json`, `vercel.json`) instead of replacing it: you set the keys your adapter owns and keep the rest, so settings people added themselves survive the build. `isHostConfig` checks that a parsed value is a JSON object, for a nested section like Firebase's `hosting`.
 - `buildServerPreamble` and `buildMiddlewareBlock` emit the opening of a generated `server.mjs`, so a new server adapter only writes the part its framework does differently.
 
 The last one matters more than it looks. The route table in the generated server and the matcher in dev have to agree on what counts as a route, or a link works in one and 404s in the other, so they're deliberately built from the same place.

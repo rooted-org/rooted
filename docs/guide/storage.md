@@ -54,10 +54,14 @@ Anything else changes on the way:
 | a `Date` | an ISO string |
 | `undefined` in an array, `Set` or `Map` | `null` |
 | `undefined` on its own | the string `'undefined'` |
+| `NaN`, `Infinity` or `-Infinity` | `null` |
+| `-0` | `0` |
+| a hole in a sparse array (`[1, , 3]`) | `null` |
 | a `bigint` | nothing, `set` throws |
-| a function | nothing, it's dropped |
+| a function in an object | nothing, it's dropped |
+| a function on its own | the string `'undefined'` |
 
-So `get` and `set` only take types that make the round trip. Each of the values in the table is a type error, and so is `get<Date>`. The error points at the property that's wrong:
+So `get` and `set` only take types that make the round trip. Each of the values in the table is a type error, and so is `get<Date>`. The odd numbers and sparse arrays are the exception: their type is just `number` and `number[]`, so they get through, and `get<number>` can give you `null`. The error points at the property that's wrong:
 
 ```ts
 type Card = { front: string, due: Date }
