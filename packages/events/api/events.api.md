@@ -43,7 +43,11 @@ export type TagSpecificEventMap<K extends ElementKeys> = K extends keyof HTMLEle
 // @public
 export type TargetedEvent<TEvent extends Event, TTarget extends EventTarget> = Omit<TEvent, 'currentTarget'> & {
     readonly currentTarget: TTarget;
+    getDomEvent(): TEvent;
 };
+
+// @internal
+export function targetEvent<TEvent extends Event, TTarget extends EventTarget>(event: TEvent, currentTarget: TTarget): TargetedEvent<TEvent, TTarget>;
 
 // @public
 export class UnhandledErrorEvent extends ErrorEvent {

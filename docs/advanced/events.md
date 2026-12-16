@@ -48,6 +48,26 @@ element('input', {
 
 Handlers can be `async`. The listener doesn't wait for the promise, and nothing catches it: if it rejects, that's an unhandled rejection, which the `'global'` channel below does see.
 
+`currentTarget` stays the element after an `await`. In plain DOM code it turns `null` once dispatch is over, so this would throw on the last line:
+
+```ts
+element('input', {
+  type: 'file',
+  on: {
+    async change(event) {
+      const file = event.currentTarget.files?.[0]
+      if (!file) return
+      await importCards(await file.text())
+      event.currentTarget.value = ''
+    },
+  },
+})
+```
+
+Rooted hands your handler a thin wrapper around the event that keeps `currentTarget` pointing at the element. Everything else comes from the real event, and still changes when dispatch ends the way it does in any DOM code: `eventPhase` goes back to `0`, `composedPath()` comes back empty, and `preventDefault()` after an `await` is too late to stop anything.
+
+The wrapper isn't the `Event` object itself. When an API needs the real one, like `dispatchEvent` or a check against an event you got elsewhere, use `event.getDomEvent()`.
+
 ## Page events
 
 For listeners on `window`, `document`, or rooted's "global" surface, use the mount context's `on`:
@@ -117,7 +137,7 @@ type ButtonOptions = {
 
 `EventHandler<'button', 'click'>` is a function that takes a `TargetedEvent<MouseEvent, HTMLButtonElement>` and returns `void` or `Promise<void>`. The handler can also take no arguments.
 
-`TargetedEvent` is the same trick that `currentTarget` uses inside `on:` props: it's the standard DOM event type with `currentTarget` narrowed to the element it's attached to.
+`TargetedEvent` is the same type the `on:` props hand you: the standard DOM event type with `currentTarget` narrowed to the element it's attached to, plus `getDomEvent()`.
 
 ## Handler cleanup, in one sentence
 

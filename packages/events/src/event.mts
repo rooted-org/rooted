@@ -1,4 +1,5 @@
 import { GlobalEventHandler, GlobalEventMap, mapUnhandledError, mapUnhandledRejection } from './global-events.mts'
+import { type TargetedEvent, targetEvent } from './targeted-event.mts'
 
 export type ElementEventMap<T extends Element>
 	= T extends HTMLElement ? HTMLElementEventMap
@@ -36,25 +37,6 @@ export type TagSpecificEventMap<K extends ElementKeys>
 	: Omit<HTMLElementEventMap, ElementSpecificEvents>
 	: K extends keyof SVGElementTagNameMap ? SVGElementEventMap
 	: Record<string, Event>
-
-/**
- * An augmented DOM event with a narrowed `currentTarget` type.
- *
- * DOM's built-in `currentTarget` is typed as `EventTarget | null`;
- * this type tightens it to the actual element so you can access element-specific properties without casting.
- *
- * @typeParam TEvent - The underlying DOM event type (e.g. `MouseEvent`).
- * @typeParam TTarget - The element type the listener is attached to.
- *
- * @example
- * ```ts
- * on('click', (e: TargetedEvent<MouseEvent, HTMLButtonElement>) => {
- *   e.currentTarget.disabled = true
- * })
- * ```
- */
-export type TargetedEvent<TEvent extends Event, TTarget extends EventTarget>
-	= Omit<TEvent, 'currentTarget'> & { readonly currentTarget: TTarget }
 
 // Resolves a tag name string or element class to a concrete element class.
 type ResolvedElement<T extends Element | ElementKeys>
@@ -131,10 +113,11 @@ export function createEventBuilder(eventTarget: Element, abortSignal: AbortSigna
 			| (() => void | Promise<void>),
 	) {
 		void target
-		globalThis.window.addEventListener(
+		const window = globalThis.window
+		window.addEventListener(
 			key,
 			event => void (handler as (event?: TargetedEvent<WindowEventMap[K], Window>) => void | Promise<void>)(
-				event as unknown as TargetedEvent<typeof event, Window>,
+				targetEvent(event, window),
 			),
 			{ signal: abortSignal },
 		)
@@ -147,10 +130,11 @@ export function createEventBuilder(eventTarget: Element, abortSignal: AbortSigna
 			| (() => void | Promise<void>),
 	) {
 		void target
-		eventTarget.ownerDocument.addEventListener(
+		const document = eventTarget.ownerDocument
+		document.addEventListener(
 			key,
 			event => void (handler as (event?: TargetedEvent<DocumentEventMap[K], Document>) => void | Promise<void>)(
-				event as unknown as TargetedEvent<typeof event, Document>,
+				targetEvent(event, document),
 			),
 			{ signal: abortSignal },
 		)

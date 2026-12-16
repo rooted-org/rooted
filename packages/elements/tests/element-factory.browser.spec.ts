@@ -117,3 +117,46 @@ describe('dataSet and children in a browser', () => {
 		expect(template.outerHTML).toBe('<template><p>row</p></template>')
 	})
 })
+
+describe('event handlers in a browser', () => {
+	test('currentTarget is still the element after an await', async () => {
+		// Arrange
+		let afterAwait: EventTarget | undefined
+		const { promise: handled, resolve } = Promise.withResolvers<void>()
+		const input = element('input', {
+			on: {
+				async change(event) {
+					await Promise.resolve()
+					afterAwait = event.currentTarget
+					resolve()
+				},
+			},
+		})
+
+		// Act
+		input.dispatchEvent(new Event('change'))
+		await handled
+
+		// Assert
+		expect(afterAwait).toBe(input)
+	})
+
+	test('preventDefault on the wrapper reaches the real event', () => {
+		// Arrange
+		const link = element('a', {
+			href: '#elsewhere',
+			on: {
+				click(event) {
+					event.preventDefault()
+				},
+			},
+		})
+		const click = new MouseEvent('click', { cancelable: true })
+
+		// Act
+		link.dispatchEvent(click)
+
+		// Assert
+		expect(click.defaultPrevented).toBe(true)
+	})
+})

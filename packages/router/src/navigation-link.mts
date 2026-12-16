@@ -1,6 +1,6 @@
 import { component } from '@rooted/components'
 import { Aria, CssClasses, ElementChildren } from '@rooted/components/elements'
-import { ElementOnHandlers } from '@rooted/components/events'
+import { ElementOnHandlers, TargetedEvent } from '@rooted/components/events'
 
 import { hostHref, Path, Url } from './href.mts'
 import { navigate } from './navigation.mts'
@@ -102,7 +102,7 @@ export const Link = component<LinkOptions>({
 		const handlers = on ?? {}
 		const ownClick = handlers.click
 
-		function navigateToHref(event: PointerEvent & { currentTarget: HTMLAnchorElement }) {
+		function navigateToHref(event: TargetedEvent<PointerEvent, HTMLAnchorElement>) {
 			// Not awaited: like the browser's own default action, only a synchronous preventDefault() counts
 			const handled = ownClick?.(event)
 			if (!event.defaultPrevented && !opensElsewhere(event)) {
