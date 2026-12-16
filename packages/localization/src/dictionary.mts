@@ -37,7 +37,7 @@ export type CompiledEntry = {
  * literal braces are escaped as `{{` and `}}`.
  *
  * The translation may reorder the key's parameters (or leave some out). In development,
- * a translation referencing a name the key doesn't declare logs a console warning when the localization is configured.
+ * a translation referencing a name the key doesn't declare logs a console warning when that locale's dictionary loads, so for a lazy locale you only see it once you switch to it.
  *
  * @example
  * ```ts

@@ -8,16 +8,13 @@ Rooted scopes styles by prefixing every selector with an attribute selector (`[r
 
 There's one likely cause:
 
-**You're using a broad element selector that matches deeper than you intended.** Narrow it with a class name or a direct child combinator:
+**You're using a broad element selector that matches deeper than you intended.** A component's selectors also match inside the components it renders, so an element selector reaches into them. Narrow it with a class name:
 
 ```css
 /* matches any h1 anywhere inside this component, including nested ones */
 h1 { margin: 0 }
 
-/* only direct h1 children of the component root */
-[r] > h1 { margin: 0 }
-
-/* better: use a class */
+/* use a class instead */
 .recipe-title { margin: 0 }
 ```
 
@@ -33,10 +30,10 @@ For rules that are meant to apply app-wide, use `index.theme.css` instead. See [
 ## I see "Duplicate component name" in the console
 
 ```
-[component] Duplicate component name detected: "card"
+[@rooted/components] Duplicate component name detected: "card"
 ```
 
-Every component must have a unique `name`. Two components with the same name share the same custom element, which means duplicate style injection and ambiguous DevTools output.
+Every component needs a unique `name`. It's what DevTools shows on the host element (`r-component`) and what error messages name, so two components with the same name are hard to tell apart. The warning is followed by a `listAll` entry that shows where each one is defined. It's development only.
 
 Use specific names:
 
@@ -71,7 +68,7 @@ onMount: async ({ append, element, signal }) => {
 Two things to know:
 
 - The host element is in the DOM right away. If your `onMount` is slow, there is a brief moment with an empty host. Render a placeholder first if that matters.
-- An error inside an async `onMount` becomes an unhandled rejection. In development it is also rendered into the DOM as a `<pre>` alert. Wrap with `try/catch` if you want to handle it yourself.
+- An error inside `onMount`, sync or async, is caught and logged as `[component] Mounting <name> failed`. In development it's also rendered into the host. It is not rethrown, so it doesn't reach the global error handler. Wrap the body in `try/catch` if you want to report it yourself.
 
 ## `application(App)` throws "Application root not found"
 

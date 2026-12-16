@@ -2,7 +2,7 @@
 
 Build-time SEO for [`@rooted/*`](https://github.com/rooted-org/rooted#rooted). Meta tags, Open Graph, canonical links, sitemaps and `robots.txt`, injected into the HTML your adapter writes out.
 
-Nothing in this entry point knows about routing, so it works in an app that doesn't use `@rooted/router`. Per-route metadata, sitemap entries built from the route manifest, and `llms.txt` live in `@rooted/seo/router`, which needs the router installed.
+Nothing in this entry point knows about routing, so it works in an app that doesn't use `@rooted/router`. Per-route metadata and the sitemap entries built from the route manifest live in `@rooted/seo/router`, which needs the router installed. `llmsTxtPlugin` is in this entry point and lists whatever pages the providers hand it.
 
 > [!IMPORTANT]
 > This package is in beta. Breaking changes can still happen between beta releases, so pin the exact version and read the release notes before you update.

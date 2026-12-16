@@ -15,7 +15,7 @@ pnpm add -D @rooted/adapter@beta
 import { staticAdapter } from '@rooted/adapter'
 import type { Plugin } from 'vite'
 
-export function myHostAdapter(): Plugin {
+export function myHostAdapter(): Plugin[] {
   return staticAdapter({
     name: 'rooted:my-host',
     async setup({ outputDirectory }) {

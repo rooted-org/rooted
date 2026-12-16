@@ -223,7 +223,6 @@ create(Router, {
 | `scrollBehavior.target` | A custom scroll container. Defaults to `window`. |
 | `on.navigate` | Fires twice per navigation, with `event.navigationType === 'start'` and `'end'`. A navigation that starts before the last one finished ends that one first, and the older page is dropped, so you always get `start` and `end` in pairs. |
 | `on.error` | Fires when a route's `resolve` or lazy `seo` function throws. See [When a route fails](#when-a-route-fails). |
-| `seo` | Runtime SEO meta options. See [SEO](./seo.md). |
 
 ### When a route fails
 

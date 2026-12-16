@@ -18,7 +18,7 @@ export type AwsS3AdapterOptions = {
  * Adapter for AWS S3 static website hosting.
  *
  * Writes pre-rendered HTML files and a `404.html` SPA shell.
- * S3 bucket website hosting serves `404.html` automatically for unknown paths -- no extra files needed.
+ * Set the bucket's error document to `404.html` so S3 website hosting serves it for unknown paths.
  * Bucket error-document settings and public access policies are configured outside the build.
  *
  * Also works for S3-compatible hosts with no extra configuration:

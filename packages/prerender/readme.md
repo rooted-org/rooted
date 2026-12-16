@@ -16,5 +16,5 @@ The bundle isn't imported as a file. Module hooks serve the build output from `h
 Before a page is written, URLs on that origin are made root-relative, so the page works on whatever host serves it. That covers `href`, `src`, `action`, `formaction`, `poster` and `data`, a `<meta>` tag's `content`, and every URL inside `srcset`, `imagesrcset` and inline `style`. Text the app writes, like `location.href` in a sentence, isn't touched.
 The hooks use `module.registerHooks`, which is why this package needs Node 22.15.
 
-Nothing is fetched while a page renders. A stylesheet or script the app adds counts as loaded, and its `load` event fires after `appendChild` returns, like in a browser.
+There's no network while a page renders. A `fetch` for a file in the build output is answered from disk; any other request never answers, and the build warns about each page that was still waiting. A stylesheet or script the app adds counts as loaded, and its `load` event fires after `appendChild` returns, like in a browser.
 happy-dom fires that event synchronously, so code that listens after appending (Vite's preload helper does) never hears it. The worker defers it, until happy-dom does that itself.
