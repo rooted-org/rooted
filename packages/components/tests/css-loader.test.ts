@@ -147,4 +147,37 @@ describe('scopeCSS()', () => {
 		// Assert
 		expect(result).toBe('.dark [r="abc"] li:nth-child(2n+1) [title~="a b"] { color: red }')
 	})
+
+	test('unwraps :global() in a nested rule without prefixing it', () => {
+		// Arrange
+		const css = '.title { color: black; :global(.dark) & { color: white } }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('[r="abc"] .title { color: black; .dark & { color: white } }')
+	})
+
+	test('unwraps :global() in a rule nested inside @media inside a rule', () => {
+		// Arrange
+		const css = '.title { @media (width > 40rem) { :global(.dark) & { color: white } } }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('[r="abc"] .title { @media (width > 40rem) { .dark & { color: white } } }')
+	})
+
+	test('leaves a nested block without :global() exactly as written', () => {
+		// Arrange
+		const css = '.title {\n\tcolor: red;\n\t&:hover{ color: blue }\n\t:root & { color: green }\n}'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('[r="abc"] .title {\n\tcolor: red;\n\t&:hover{ color: blue }\n\t:root & { color: green }\n}')
+	})
 })

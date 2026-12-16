@@ -69,7 +69,7 @@ function closingParenthesis(text: string, open: number): number {
 }
 
 /** Replaces every `:global(x)` in `selector` with `x`, nested ones too. */
-function unwrapGlobal(selector: string): string {
+export function unwrapGlobal(selector: string): string {
 	const open = selector.indexOf(GLOBAL_OPEN)
 	if (open === -1) return selector
 	const close = closingParenthesis(selector, open + GLOBAL_OPEN.length - 1)
