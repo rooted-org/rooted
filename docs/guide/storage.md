@@ -29,7 +29,48 @@ const theme = localStorage.get<'dark' | 'light'>('theme')
 localStorage.removeItem('theme')
 ```
 
-`get<T>` returns `undefined` if the key is missing. The type parameter tells TypeScript what to expect. Whatever you `set` is what `get` gives back. Everything but a string is JSON-encoded. A string is stored as-is, unless it would read back as JSON (`'0042'`, `'true'`, `'null'`), then it's stored quoted. A stored value that isn't JSON at all, like one written with `setItem`, comes back as the raw string.
+`get<T>` returns `undefined` if the key is missing. The type parameter tells TypeScript what to expect, it doesn't check anything at runtime. Everything but a string is JSON-encoded. A string is stored as-is, unless it would read back as JSON (`'0042'`, `'true'`, `'null'`), then it's stored quoted. A stored value that isn't JSON at all, like one written with `setItem`, comes back as the raw string.
+
+### Only what JSON can hold
+
+Storage is JSON, so only strings, numbers, booleans, `null`, and arrays and plain objects of those come back the way they went in. `Set` and `Map` come back too: JSON has neither, so storage writes them with a wrapper and turns that back on the way out.
+
+```ts
+localStorage.set('tags', new Set(['sf', 'classics']))
+// stored as {"$set":["sf","classics"]}
+
+localStorage.set('ratings', new Map([[1, 5], [2, 3]]))
+// stored as {"$map":[[1,5],[2,3]]}
+
+localStorage.get<Set<string>>('tags') // Set { 'sf', 'classics' }
+```
+
+A `Map` is stored as entries, not as an object, because its keys don't have to be strings. Other code reading the raw value (a server reading a cookie, say) sees that wrapper, not a `Set` or `Map`. An object of your own with a single `$set` or `$map` key holding an array is read back as a `Set` or `Map` too, so don't store one.
+
+Anything else changes on the way:
+
+| You `set` | `get` gives back |
+| --- | --- |
+| a `Date` | an ISO string |
+| `undefined` in an array, `Set` or `Map` | `null` |
+| `undefined` on its own | the string `'undefined'` |
+| a `bigint` | nothing, `set` throws |
+| a function | nothing, it's dropped |
+
+So `get` and `set` only take types that make the round trip. Each of the values in the table is a type error, and so is `get<Date>`. The error points at the property that's wrong:
+
+```ts
+type Card = { front: string, due: Date }
+
+localStorage.set('cards', cards)
+// Type 'Card' is not assignable to type '{ front: string; due: never; }'.
+//   Types of property 'due' are incompatible.
+//     Type 'Date' is not assignable to type 'never'.
+```
+
+An optional property is fine. JSON leaves it out, and reading it back gives `undefined` all the same.
+
+To store a `Date`, convert it to something JSON holds on the way in, and back on the way out. See [Combining with a store](#combining-with-a-store) for the usual shape of that.
 
 `get` and `set` are paired with the lower-level `getItem` and `setItem` that work in raw strings, plus `keys()`, `key(index)`, `length`, and `clear()` from the native interface.
 
@@ -98,6 +139,47 @@ theme.on('change', ({ detail }) => {
 ```
 
 This is module scope, so the subscription leaves the signal out and is cleaned up on page unload. See [state](./state.md#subscribing) for when to pass one.
+
+A store can hold a `Date`, and storage can't. When the state has one of those, give storage a shape of its own and convert in both directions:
+
+```ts
+import { createStore } from '@rooted/store'
+import { localStorage } from '@rooted/storage/web'
+
+type Card = {
+  front: string
+  due: Date
+}
+
+// What storage holds: the date as an ISO string
+type StoredCard = Omit<Card, 'due'> & {
+  due: string
+}
+
+const KEY = 'cards'
+
+function toStoredCard(card: Readonly<Card>): StoredCard {
+  return {
+    ...card,
+    due: card.due.toISOString(),
+  }
+}
+
+function fromStoredCard(card: StoredCard): Card {
+  return {
+    ...card,
+    due: new Date(card.due),
+  }
+}
+
+export const cards = createStore((localStorage.get<StoredCard[]>(KEY) ?? []).map(fromStoredCard))
+
+cards.on('change', ({ detail }) => {
+  localStorage.set(KEY, detail.state.map(toStoredCard))
+})
+```
+
+Hand `detail.state` to `set` as it is and the type error tells you which property needs converting.
 
 The recipe-book example does this for the per-recipe servings count. See [`recipe.mts`][recipe-mts] for the full pattern.
 

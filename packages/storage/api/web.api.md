@@ -18,9 +18,10 @@ export { CookieSameSite_2 as CookieSameSite }
 export type CookieStorage = {
     getItem(name: string): string | undefined;
     setItem(name: string, value: string): void;
-    get<T = unknown>(name: string): T | undefined;
-    set<T>(name: string, value: T): void;
-    set<T>(init: CookieInit_2<T>): void;
+    get(name: string): unknown;
+    get<T extends JsonSafe<T>>(name: string): T | undefined;
+    set<T extends JsonSafe<T>>(name: string, value: T): void;
+    set<T extends JsonSafe<T>>(init: CookieInit_2<T>): void;
     removeItem(name: string, options?: Pick<CookieInit_2, 'domain' | 'path'>): void;
     names(): string[];
     all(): Map<string, string>;
@@ -30,11 +31,15 @@ export type CookieStorage = {
 export const cookieStorage: CookieStorage;
 
 // @public
+export type JsonSafe<T> = JsonRoot & { [K in keyof T]: T extends ReadonlySet<infer Value> ? WhenItemsAreSafe<[Value], T[K]> : T extends ReadonlyMap<infer Key, infer Value> ? WhenItemsAreSafe<[Key, Value], T[K]> : T extends ReadonlyArray<unknown> ? JsonSafeValue<Exclude<T[K], undefined>> : JsonSafeValue<T[K]>; };
+
+// @public
 export type LocalStorage = Pick<globalThis.Storage, 'length' | 'clear' | 'setItem' | 'removeItem'> & {
     getItem(key: string): string | undefined;
     key(index: number): string | undefined;
-    get<T = unknown>(key: string): T | undefined;
-    set<T>(key: string, value: T): void;
+    get(key: string): unknown;
+    get<T extends JsonSafe<T>>(key: string): T | undefined;
+    set<T extends JsonSafe<T>>(key: string, value: T): void;
     keys(): string[];
 };
 
@@ -46,8 +51,9 @@ export { localStorage_2 as localStorage }
 export type SessionStorage = Pick<globalThis.Storage, 'length' | 'clear' | 'setItem' | 'removeItem'> & {
     getItem(key: string): string | undefined;
     key(index: number): string | undefined;
-    get<T = unknown>(key: string): T | undefined;
-    set<T>(key: string, value: T): void;
+    get(key: string): unknown;
+    get<T extends JsonSafe<T>>(key: string): T | undefined;
+    set<T extends JsonSafe<T>>(key: string, value: T): void;
     keys(): string[];
 };
 

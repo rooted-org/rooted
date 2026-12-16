@@ -24,3 +24,5 @@ export {
 	sessionStorage,
 	type SessionStorage,
 } from '../web/local-storage/session-storage.mts'
+
+export type { JsonSafe } from '../json-safe.mts'
