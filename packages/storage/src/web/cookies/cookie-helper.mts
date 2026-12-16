@@ -48,8 +48,10 @@ export function buildCookieString(init: globalThis.CookieInit): string {
 
 /**
  * Parse the whole `document.cookie` string into a `Map<name, value>`.
- * Both sides are URL-decoded. Malformed entries are skipped rather than raised as errors.
- * See the `catch` inside for the reasoning.
+ * Both sides are URL-decoded, and a side that isn't valid percent-encoding (`discount=50%`, from a server say) is kept as written.
+ *
+ * When two cookies share a name, the first one wins. That's the one with the longest path,
+ * which the browser lists first: an app's own cookie, not a same-named one at the host's root.
  *
  * @example
  * ```ts
@@ -68,8 +70,8 @@ export function parseCookieHeader(header: string): Map<string, string> {
 		const eq = entry.indexOf('=')
 		if (eq === -1) continue
 
-		const [key, value] = tryParseValue(entry, eq)
-		if (key !== undefined) result.set(key, value)
+		const name = decodeOrKeep(entry.slice(0, eq))
+		if (!result.has(name)) result.set(name, decodeOrKeep(entry.slice(eq + 1)))
 	}
 
 	return result
@@ -78,17 +80,14 @@ export function parseCookieHeader(header: string): Map<string, string> {
 /**
  * `decodeURIComponent` throws on invalid percent-escapes like `%ZZ` or a truncated `%C3`. \
  * Our own writes go through `encodeURIComponent` so they're always valid,
- * but document.cookie also surfaces cookies set by the server, extensions, and other scripts that may not encode correctly.
- *
- * Skip the broken entry instead of letting one bad cookie crash the whole parse.
+ * but document.cookie also surfaces cookies set by the server, extensions, and other scripts that may not encode at all.
+ * Those are read as written, the same way a server would.
  */
-function tryParseValue(entry: string, eq: number) {
+function decodeOrKeep(text: string): string {
 	try {
-		const name = decodeURIComponent(entry.slice(0, eq))
-		const value = decodeURIComponent(entry.slice(eq + 1))
-		return [name, value] as [key: string, value: string]
+		return decodeURIComponent(text)
 	}
 	catch {
-		return [] as never[]
+		return text
 	}
 }
