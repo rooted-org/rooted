@@ -70,8 +70,8 @@ export type CookieInit<T = unknown> = Omit<globalThis.CookieInit, 'value'> & {
  */
 export type CookieStorage = {
 	/**
-	 * Read a cookie as its raw (URL-decoded) string value.
-	 * Returns `undefined` when the cookie is not set.
+	 * Read a cookie as its string value, URL-decoded (or as written, when it isn't valid URL encoding).
+	 * Returns `undefined` when the cookie is not set. With two cookies of the same name, it's the one with the longest path.
 	 */
 	getItem(name: string): string | undefined
 	/**
@@ -112,7 +112,7 @@ export type CookieStorage = {
 	removeItem(name: string, options?: Pick<CookieInit, 'domain' | 'path'>): void
 	/** Every cookie name currently visible to `document.cookie`. */
 	names(): string[]
-	/** Every cookie as a `Map<name, rawValue>`. */
+	/** Every cookie as a `Map<name, value>`, values as {@link CookieStorage.getItem} reads them. */
 	all(): Map<string, string>
 }
 

@@ -81,9 +81,11 @@ export function unwrapGlobal(selector: string): string {
  * Whether a compound at the start of a selector is about the document rather than the component:
  * `:global(...)`, `:root`, `html` or `body`.
  * The component's scope attribute sits on an element inside the body, so prefixing these can never match.
+ * A compound starting with `&` counts too: it only shows up nested in a rule that isn't scoped (and at the top level it means `:root`).
  */
 function isDocumentContext(compound: string): boolean {
 	return compound.startsWith(GLOBAL_OPEN)
+		|| compound.startsWith('&')
 		|| /^:root(?![\w-])/.test(compound)
 		|| /^(html|body)(?![\w-])/i.test(compound)
 }

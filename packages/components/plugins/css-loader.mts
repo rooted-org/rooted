@@ -15,6 +15,14 @@ const ROOTED_CSS_PREFIX = '\0rooted-css:'
 const ROOTED_CSS_SUFFIX = '.module'
 const DEV_PREFIX = '/@rooted-css/'
 
+/**
+ * The URL the dev server answers a component stylesheet on.
+ * The scope id is in it because two files can share a name (`card.css` in two folders), and each needs its own URL.
+ */
+function developmentHref(stem: string, scopeId: string): string {
+	return `${DEV_PREFIX}${stem}-${scopeId}.css`
+}
+
 function toCamelCase(inputString: string): string {
 	return inputString.replaceAll(/-([a-z])/g, (_, c: string) => c.toUpperCase())
 }
@@ -152,13 +160,12 @@ export function cssLoader(options: CssLoaderOptions = {}): Plugin[] {
 		 */
 		handleHotUpdate({ file, server }) {
 			if (!file.endsWith('.css')) return
-			const stem = path.basename(file, '.css')
-			const key = `${DEV_PREFIX}${stem}.css`
+			const relativePath = path.relative(config.root, file).replaceAll('\\', '/')
+			const scopeId = seededId(relativePath)
+			const key = developmentHref(path.basename(file, '.css'), scopeId)
 			if (!developmentArtifacts.has(key)) return
 
 			const rawCode = readFileSync(file, 'utf8')
-			const relativePath = path.relative(config.root, file).replaceAll('\\', '/')
-			const scopeId = seededId(relativePath)
 			developmentArtifacts.set(key, buildArtifact(rawCode, scopeId, relativePath))
 
 			server.hot.send({
@@ -212,7 +219,7 @@ export function cssLoader(options: CssLoaderOptions = {}): Plugin[] {
 			let href: string
 
 			if (config.command === 'serve') {
-				href = `${DEV_PREFIX}${stem}.css`
+				href = developmentHref(stem, scopeId)
 				developmentArtifacts.set(href, buildArtifact(rawCode, scopeId, relativePath))
 				// Watch the source CSS file so HMR fires when it changes
 				this.addWatchFile(absolutePath)

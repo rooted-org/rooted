@@ -188,6 +188,77 @@ describe('Link on', () => {
 	})
 })
 
+describe('Link to somewhere outside the app', () => {
+	afterEach(() => {
+		vi.unstubAllEnvs()
+		history.replaceState(undefined, '', '/')
+	})
+
+	/**
+	 * Clicks the anchor and reports whether Link prevented the default.
+	 * The default is prevented after that, from the document, so happy-dom doesn't actually leave the page.
+	 */
+	function clickAndCheckPrevented(anchor: HTMLAnchorElement): boolean {
+		let prevented = false
+		const controller = new AbortController()
+		document.addEventListener('click', (event) => {
+			prevented = event.defaultPrevented
+			event.preventDefault()
+		}, { signal: controller.signal })
+		document.body.append(anchor)
+
+		anchor.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }))
+
+		anchor.remove()
+		controller.abort()
+		return prevented
+	}
+
+	test.each([
+		['another site', 'https://example.com/'],
+		['an email address', 'mailto:someone@example.com'],
+	])('leaves a click on a link to %s to the browser', (_, href) => {
+		// Arrange -- #690: pushState threw a SecurityError after the default was already prevented
+		const anchor = mountLink({ href })
+		const pushState = vi.spyOn(history, 'pushState')
+
+		// Act
+		const prevented = clickAndCheckPrevented(anchor)
+
+		// Assert
+		expect(prevented).toBe(false)
+		expect(pushState).not.toHaveBeenCalled()
+	})
+
+	test('leaves a click on a page next to the app on the same host to the browser', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/gym/')
+		history.replaceState(undefined, '', '/gym/')
+		const anchor = mountLink({ href: '/about/' })
+
+		// Act
+		const prevented = clickAndCheckPrevented(anchor)
+
+		// Assert
+		expect(prevented).toBe(false)
+		expect(location.pathname).toBe('/gym/')
+	})
+
+	test('still handles a click on a link into the app under a base', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/gym/')
+		history.replaceState(undefined, '', '/gym/')
+		const anchor = mountLink({ href: '/gym/exercises/' })
+
+		// Act
+		const prevented = clickAndCheckPrevented(anchor)
+
+		// Assert
+		expect(prevented).toBe(true)
+		expect(location.pathname).toBe('/gym/exercises/')
+	})
+})
+
 describe('Link href under a base path', () => {
 	afterEach(() => {
 		vi.unstubAllEnvs()

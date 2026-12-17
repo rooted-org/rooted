@@ -269,13 +269,14 @@ create(Link, {
 })
 ```
 
-`href.path` puts the app's base path in front, so the link still points into the app when it's served from a subfolder, like `/my-repo/` on GitHub Pages. A plain string is used as the `<a>` element's `href` attribute exactly as written: `'/about/'` is the host's `/about/`, which is outside the app whenever there's a base path. Use a string for links that aren't app routes.
+`href.path` puts the app's base path in front, so the link still points into the app when it's served from a subfolder, like `/my-repo/` on GitHub Pages. A plain string is used as the `<a>` element's `href` attribute exactly as written: `'/about/'` is the host's `/about/`, which is outside the app whenever there's a base path.
+Use a string for links that aren't app routes. `Link` only handles a click itself when the target is on the same origin and under the app's base. Anything else (another site, `mailto:`, a page next to the app on the same host) is left to the browser, like a plain `<a>`. Without a base path every same-origin path counts as the app, so a link to a file or a server route (`/files/menu.pdf`, `/api/export`) needs a `target`, or a plain `element('a', ...)`.
 
 So there are three kinds of target, and only the string ignores the base:
 
 | Target | What ends up in the address bar under base `/gym/` |
 | --- | --- |
-| `'/about/'` | `/about/`, as written, outside the app |
+| `'/about/'` | `/about/`, as written, outside the app, so the browser loads it |
 | `href.path('/about/')`, `href.for(AboutRoute)` | `/gym/about/` |
 | `href.current()` | the current page, `/gym/...`. Its own `href` and `pathOnly` leave the base off, so they compare against your routes |
 
@@ -308,7 +309,7 @@ create(Link, {
 
 ### `navigate`
 
-`navigate` is the imperative version. Call it from anywhere. It takes the same kinds of targets as `Link`, so a plain string is used as written, without the base path.
+`navigate` is the imperative version. Call it from anywhere. It takes the same kinds of targets as `Link`, so a plain string is used as written, without the base path. A target outside the app is a normal page load (`location.assign`, or `location.replace` for `navigate.replace`).
 
 ```ts
 import { href, navigate } from '@rooted/router'

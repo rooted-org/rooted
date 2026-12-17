@@ -181,6 +181,22 @@ Nested rules work too. They're relative to the rule around them, which already h
 }
 ```
 
+A rule that isn't scoped itself, like `:global(.dark) { }`, `:root { }` or `html { }`, has nothing for its nested rules to be relative to, so those get the scope the way a top-level rule does. An `&` counts as part of the document there, so the scope goes after it:
+
+```css
+:global(.dark) {
+  .title { color: white }
+  & .subtitle { color: silver }
+}
+/* becomes */
+.dark {
+  [r="abc123"] .title { color: white }
+  & [r="abc123"] .subtitle { color: silver }
+}
+```
+
+A selector list that mixes the two, like `.card, :global(.panel) { .title { } }`, is written out as two rules, because `.title` needs the scope under `.panel` and not under `.card`.
+
 It's meant for the odd selector inside a component. Rules that are global to the app belong in `index.theme.css`.
 
 `@keyframes` and `@font-face` aren't scoped. Their names are global, so two components that each define `@keyframes fade` overwrite each other: the one whose stylesheet loads last wins everywhere. Give animation names a component prefix (`card-fade`), or define shared ones once in `index.theme.css`.

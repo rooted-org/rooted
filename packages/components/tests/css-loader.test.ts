@@ -180,4 +180,92 @@ describe('scopeCSS()', () => {
 		// Assert
 		expect(result).toBe('[r="abc"] .title {\n\tcolor: red;\n\t&:hover{ color: blue }\n\t:root & { color: green }\n}')
 	})
+
+	test('scopes a rule nested in a :global() rule, which has no scope of its own', () => {
+		// Arrange
+		const css = ':global(.dark) { .title { color: white } }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('.dark { [r="abc"] .title { color: white } }')
+	})
+
+	test('scopes a rule nested in html or :root and keeps their declarations', () => {
+		// Arrange
+		const css = 'html { --gap: 1rem; .title { margin: 0 } }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('html { --gap: 1rem; [r="abc"] .title { margin: 0 } }')
+	})
+
+	test('puts the scope after & in a rule nested in an unscoped one', () => {
+		// Arrange
+		const css = ':global(.dark) { & .title { color: white } }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('.dark { & [r="abc"] .title { color: white } }')
+	})
+
+	test('leaves a nested &-only selector unscoped and scopes what is nested in it', () => {
+		// Arrange
+		const css = ':global(.dark) { &.contrast { .title { color: white } } }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('.dark { &.contrast { [r="abc"] .title { color: white } } }')
+	})
+
+	test('scopes a rule nested in @media inside an unscoped rule', () => {
+		// Arrange
+		const css = ':global(.dark) { @media print { .title { color: black } } }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('.dark { @media print { [r="abc"] .title { color: black } } }')
+	})
+
+	test('splits a list of scoped and unscoped selectors when they have nested rules', () => {
+		// Arrange
+		const css = '.card, :global(.panel) { color: red; .title { margin: 0 } }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('[r="abc"] .card { color: red; .title { margin: 0 } }\n.panel { color: red; [r="abc"] .title { margin: 0 } }')
+	})
+
+	test('keeps a list of scoped and unscoped selectors together without nested rules', () => {
+		// Arrange
+		const css = '.card, :global(.panel) { color: red }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('[r="abc"] .card, .panel { color: red }')
+	})
+
+	test('leaves a custom property with a block value in an unscoped rule alone', () => {
+		// Arrange
+		const css = ':root { --mixin: { color: red }; --gap: 1rem }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe(':root { --mixin: { color: red }; --gap: 1rem }')
+	})
 })
