@@ -61,7 +61,7 @@ The text of a pattern itself can hold anything a URL path can, ``route`/über-un
 
 An empty string for a token builds an empty segment, `/people//`, which no route matches. `href.for` still returns it, so a render doesn't break, but it warns in dev.
 
-Token values are percent-encoded when `href.for` builds a path and decoded before a token reads them, so `tokens.name` is `'José'` and not `'Jos%C3%A9'`. A `Date` is written as `2026-12-09` when it's midnight UTC and as a full `toISOString()` timestamp otherwise. That's UTC on purpose: a `Date` made from `'2026-12-09'` is midnight UTC, and the same date has to come back whatever time zone the visitor is in.
+Token values are percent-encoded when `href.for` builds a path and decoded before a token reads them, so `tokens.name` is `'José'` and not `'Jos%C3%A9'`. The one value that can't be written is a segment that's only `.` or `..`: the URL resolves those away (percent-encoded too), so `href.for` throws instead of building a link to somewhere else. If such a value can come from data, a slug or a file name, check for it before you build the link. A `Date` is written as `2026-12-09` when it's midnight UTC and as a full `toISOString()` timestamp otherwise. That's UTC on purpose: a `Date` made from `'2026-12-09'` is midnight UTC, and the same date has to come back whatever time zone the visitor is in.
 
 ### Constant values
 

@@ -268,4 +268,81 @@ describe('scopeCSS()', () => {
 		// Assert
 		expect(result).toBe(':root { --mixin: { color: red }; --gap: 1rem }')
 	})
+
+	test('keeps a } that closes nothing and carries on after it (#693)', () => {
+		// Arrange
+		const css = '.a {} } .b { color: red }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('[r="abc"] .a {} } [r="abc"] .b { color: red }')
+	})
+
+	test('keeps a string that is never closed as written (#693)', () => {
+		// Arrange
+		const css = '.a "'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('.a "')
+	})
+
+	test('does not split a selector list on a bracket inside quotes (#694)', () => {
+		// Arrange
+		const css = '[title=")"], .title { color: red }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('[r="abc"] [title=")"], [r="abc"] .title { color: red }')
+	})
+
+	test('does not split a selector list on an escaped comma (#694)', () => {
+		// Arrange
+		const css = '.a\\,b { color: red }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('[r="abc"] .a\\,b { color: red }')
+	})
+
+	test('finds the end of a :global() past a bracket inside quotes (#694)', () => {
+		// Arrange
+		const css = ':global([title=")"]) .b { color: red }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('[title=")"] [r="abc"] .b { color: red }')
+	})
+
+	test('wraps a list inside a leading :global() in :is() (#695)', () => {
+		// Arrange
+		const css = ':global(.dark, .contrast) .title { color: white }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe(':is(.dark, .contrast) [r="abc"] .title { color: white }')
+	})
+
+	test('wraps a list inside a later :global() in :is() (#695)', () => {
+		// Arrange
+		const css = '.list :global(.a, .b) { color: red }'
+
+		// Act
+		const result = scopeCSS(css, scopeId)
+
+		// Assert
+		expect(result).toBe('[r="abc"] .list :is(.a, .b) { color: red }')
+	})
 })

@@ -55,6 +55,29 @@ describe('href.for with token values that need encoding', () => {
 		// Assert
 		expect(result.pathOnly).toBe('/tags/science%20fiction/caf%C3%A9/')
 	})
+	test.each(['.', '..'])('throws for a token value of %s, which the URL would resolve away (#696)', (name) => {
+		// Act
+		const build = () => forAny(UserRoute, { name })
+
+		// Assert
+		expect(build).toThrow(/resolved away/)
+	})
+
+	test('throws for a wildcard with a .. segment, which would climb out of the route (#696)', () => {
+		// Act
+		const build = () => forAny(TagRoute, { rest: 'a/../../admin' })
+
+		// Assert
+		expect(build).toThrow(/resolved away/)
+	})
+
+	test('keeps a dot that is only part of a segment (#696)', () => {
+		// Act
+		const result = forAny(TagRoute, { rest: '.config/a..b/...' })
+
+		// Assert
+		expect(result.pathOnly).toBe('/tags/.config/a..b/.../')
+	})
 })
 
 describe('matching percent-encoded paths', () => {

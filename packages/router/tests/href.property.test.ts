@@ -27,7 +27,7 @@ afterEach(() => {
 
 /** Text a person might put in a URL, including the characters that mean something there. */
 const anyText = fc.string({ unit: fc.oneof(fc.constantFrom('/', '?', '#', '%', '&', '=', '+', ' ', '.', 'é', '😀'), fc.string({ minLength: 1, maxLength: 1 })), minLength: 1, maxLength: 10 })
-/** A `.` or `..` segment is resolved away by the URL parser instead of matched (#696), so the other tests leave those out. */
+/** A `.` or `..` segment can't be written into a path, `href.for` throws for one, so the round-trip tests leave those out. */
 function isDotSegment(value: string): boolean {
 	return value.split('/').some((part) => part === '.' || part === '..')
 }
@@ -101,15 +101,18 @@ describe('href.for() and matching', () => {
 		}))
 	})
 
-	// #696: `.` and `..` are written as they are, so the URL parser resolves them and the link goes somewhere else.
-	test.skip('a String token or wildcard of dots reads back the dots (#696)', async () => {
-		const dots = fc.array(fc.constantFrom('.', '..', 'a'), { minLength: 1, maxLength: 4 }).map((parts) => parts.join('/'))
-		await fc.assert(fc.asyncProperty(dots, async (rest) => {
+	test('href.for() throws for a token value the URL would resolve away, instead of linking somewhere else', () => {
+		const dots = fc.constantFrom('.', '..')
+		const withDots = fc.tuple(fc.array(segment, { maxLength: 2 }), dots, fc.array(segment, { maxLength: 2 }))
+			.map(([before, dot, after]) => [...before, dot, ...after].join('/'))
+		fc.assert(fc.property(dots, withDots, (name, rest) => {
 			// Act
-			const match = await RestRoute.match({ target: forAny(RestRoute, { rest }) })
+			const buildName = () => forAny(NameRoute, { name })
+			const buildRest = () => forAny(RestRoute, { rest })
 
 			// Assert
-			expect(match.success && match.tokens.rest).toBe(rest)
+			expect(buildName).toThrow(/resolved away/)
+			expect(buildRest).toThrow(/resolved away/)
 		}))
 	})
 })

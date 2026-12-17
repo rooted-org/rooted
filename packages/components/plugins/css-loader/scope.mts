@@ -1,3 +1,4 @@
+import { stringEnd } from './literal.mts'
 import { findBlockEnd } from './scope.block.mts'
 import { scopeSelector, splitSelectors, unwrapGlobal } from './selector.mts'
 
@@ -64,14 +65,10 @@ function scopeRules(css: string, prefix: string, inScope: boolean): string {
 			}
 			// String inside prelude (e.g. @charset "UTF-8" or content: "…")
 			if (css[index] === '"' || css[index] === '\'') {
-				const q = css[index]
-				prelude += q
-				index++
-				while (index < css.length && css[index] !== q) {
-					if (css[index] === '\\') prelude += css[index++]
-					prelude += css[index++]
-				}
-				prelude += css[index++]
+				// Slicing rather than adding a character at a time, so a string that's never closed can't read past the end
+				const end = stringEnd(css, index)
+				prelude += css.slice(index, end)
+				index = end
 				continue
 			}
 			// Simple @statements like @import …; @charset …; @layer name;
@@ -82,8 +79,16 @@ function scopeRules(css: string, prefix: string, inScope: boolean): string {
 			prelude += css[index++]
 		}
 
+		// A `}` that closes nothing (a typo, a bad merge). Blocks are cut off before their own `}`, so any one seen here is stray.
+		// Keep it, so the browser drops the rule it breaks the same way it would have without us, and move past it.
+		if (css[index] === '}') {
+			result += prelude + '}'
+			index++
+			continue
+		}
+
 		// Simple statement (no block), emit as-is.
-		if (index >= css.length || css[index] === '}' || prelude.trimEnd().endsWith(';')) {
+		if (index >= css.length || prelude.trimEnd().endsWith(';')) {
 			result += prelude
 			continue
 		}

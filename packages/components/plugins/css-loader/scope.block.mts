@@ -1,3 +1,5 @@
+import { stringEnd } from './literal.mts'
+
 /**
  * Returns the index of the closing `}` that matches the opening `{` at `start - 1`.
  * Skips comments and strings to avoid false positives.
@@ -15,12 +17,7 @@ export function findBlockEnd(css: string, start: number): number {
 		switch (ch) {
 			case '"':
 			case '\'': {
-				const q = ch
-				index++
-				while (index < css.length && css[index] !== q) {
-					if (css[index] === '\\') index++
-					index++
-				}
+				index = stringEnd(css, index) - 1
 				break
 			}
 			case '{': {

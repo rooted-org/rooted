@@ -13,6 +13,7 @@ import type { TokenMatchResult } from './route.tokens.mts'
  * Each token value is fed back through its own matcher for validation, then percent-encoded.
  * Throws if any token value is invalid or an unrecognized part is encountered.
  * An empty string for a token builds an empty segment (`/people//`) that no route matches. That only warns, in dev.
+ * A value of `.` or `..` (or a wildcard segment that is one) throws: the URL would resolve it, and the link would go somewhere else.
  */
 export function buildPathForRoute<TRoute extends AnyRoute>(route: TRoute, parameters: RouteParameterDictionary<TRoute>): string {
 	const emptyTokens: string[] = []
@@ -38,7 +39,9 @@ function buildPath(route: AnyRoute, parameters: Record<string, unknown>, emptyTo
 			continue
 		}
 		if (tokens.isWildcardParameter(part)) {
-			url += encodeTokenValue(parameters[part.key], true)
+			const segments = encodeTokenValue(parameters[part.key], true)
+			if (segments.split('/').some(isDotSegment)) return dotSegmentError(part.key, parameters[part.key])
+			url += segments
 			continue
 		}
 		if (tokens.isParameterToken(part)) {
@@ -46,6 +49,7 @@ function buildPath(route: AnyRoute, parameters: Record<string, unknown>, emptyTo
 			const result = part.match(parameters[part.key] as string) as TokenMatchResult<string>
 			if (tupleResult.isError(result)) return result
 			const segment = encodeTokenValue(tupleResult.value(result), false)
+			if (isDotSegment(segment)) return dotSegmentError(part.key, parameters[part.key])
 			if (segment === '') emptyTokens.push(part.key)
 			url += segment
 			continue
@@ -55,4 +59,16 @@ function buildPath(route: AnyRoute, parameters: Record<string, unknown>, emptyTo
 	}
 
 	return tupleResult.success(url)
+}
+
+// `encodeURIComponent` leaves dots alone, and `%2E` doesn't help: the URL parser resolves both spellings away.
+function isDotSegment(segment: string): boolean {
+	return segment === '.' || segment === '..'
+}
+
+function dotSegmentError(key: string, value: unknown): TokenMatchResult<string> {
+	return tupleResult.error(new Error(
+		`Token '${key}' can't be written into a path as "${String(value)}": a segment that's only "." or ".." is resolved away by the URL, `
+		+ 'so the link would point somewhere else.',
+	))
 }

@@ -165,7 +165,7 @@ A plain element selector like `h1 { ... }` is also scoped, so it only affects `h
 .dark [r="abc123"] .title { color: white }
 ```
 
-Anywhere else in a selector, `:global()` just leaves that part unscoped: `.list :global(.is-active)` becomes `[r="abc123"] .list .is-active`. A selector that starts with `:root`, `html` or `body` gets the same treatment as a leading `:global()`, because the scope attribute is always on an element inside the body. View transition pseudo-elements (`::view-transition-*`) only exist on the root, so rules with those aren't scoped at all.
+Anywhere else in a selector, `:global()` just leaves that part unscoped: `.list :global(.is-active)` becomes `[r="abc123"] .list .is-active`. A list inside `:global()` is kept together as `:is()`, so `:global(.dark, .contrast) .title` becomes `:is(.dark, .contrast) [r="abc123"] .title`. `:is()` counts as its most specific selector, which only matters if you mix classes and ids in there. A selector that starts with `:root`, `html` or `body` gets the same treatment as a leading `:global()`, because the scope attribute is always on an element inside the body. View transition pseudo-elements (`::view-transition-*`) only exist on the root, so rules with those aren't scoped at all.
 
 Nested rules work too. They're relative to the rule around them, which already has the scope, so they don't get it again. A `:global()` in one is unwrapped the same way:
 

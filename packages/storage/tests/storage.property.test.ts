@@ -13,7 +13,7 @@ import { sessionStorage } from '../src/web/local-storage/session-storage.mts'
  * A failure prints the seed and the smallest value that still fails.
  */
 
-/** Keys the reader drops on purpose, so they can't come back. The guide's round-trip table should say so (#691). */
+/** Keys the reader drops on purpose, so they can't come back. */
 const droppedKeys = new Set(['__proto__', 'constructor', 'prototype'])
 
 /**
@@ -155,8 +155,7 @@ describe('parseCookieHeader()', () => {
 		}))
 	})
 
-	// #691: the browser lists the most specific cookie first, but the last one with a name wins.
-	test.skip('keeps the first of two cookies with the same name (#691)', () => {
+	test('keeps the first of two cookies with the same name', () => {
 		fc.assert(fc.property(key, anyString, anyString, (name, own, shadowing) => {
 			// Act
 			const result = parseCookieHeader(header([[name, own], [name, shadowing]]))
@@ -166,8 +165,7 @@ describe('parseCookieHeader()', () => {
 		}))
 	})
 
-	// #691: a cookie that isn't valid percent-encoding is skipped instead of coming back raw.
-	test.skip('keeps a cookie that isn\'t percent-encoded as it was written (#691)', () => {
+	test('keeps a cookie that isn\'t percent-encoded as it was written', () => {
 		const raw = fc.string({ unit: fc.constantFrom('a', '5', '0', '%', ' ', 'é'), minLength: 1, maxLength: 8 })
 		fc.assert(fc.property(fc.stringMatching(/^[a-z]{1,8}$/), raw, (name, value) => {
 			// Act

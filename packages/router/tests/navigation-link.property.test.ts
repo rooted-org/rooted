@@ -99,8 +99,7 @@ describe('Link', () => {
 		}))
 	})
 
-	// #690: Link takes over every plain click, so pushState throws for another origin or scheme and the link is dead.
-	test.skip('leaves a link to another origin or scheme to the browser (#690)', () => {
+	test('leaves a link to another origin or scheme to the browser', () => {
 		fc.assert(fc.property(fc.oneof(otherOrigin, otherScheme), fc.boolean(), (address, asUrl) => {
 			// Arrange
 			const anchor = mountLink({ href: asUrl && URL.canParse(address) ? url(address) : address })

@@ -209,8 +209,7 @@ describe('scopeCSS() properties', () => {
 		}))
 	})
 
-	// #688: a rule nested in a :global()/:root/html/body block isn't scoped, so it styles the whole app.
-	test.skip('scopes a rule nested in a rule that has no scope of its own (#688)', () => {
+	test('scopes a rule nested in a rule that has no scope of its own', () => {
 		fc.assert(fc.property(unscopedSelector, compound, ({ source }, child) => {
 			// Arrange
 			const css = `${source} { ${child} { color: white } }`
@@ -223,8 +222,7 @@ describe('scopeCSS() properties', () => {
 		}))
 	})
 
-	// #693: a `}` with no `{` before it never moves the parser on, so the build or dev server hangs on a typo.
-	test.skip('returns for any input, balanced or not (#693)', () => {
+	test('returns for any input, balanced or not', () => {
 		const piece = fc.constantFrom('.a', ' ', '{', '}', ';', '"', '(', ')', '/*', '*/', ',', ':global(', '@media x')
 		fc.assert(fc.property(fc.string({ unit: piece, maxLength: 12 }), (css) => {
 			// Act
@@ -235,8 +233,7 @@ describe('scopeCSS() properties', () => {
 		}))
 	})
 
-	// #694: splitting a selector list or a :global() counts brackets inside quotes and escapes, so the rest of the list loses its scope.
-	test.skip('scopes every selector in a list, whatever is quoted or escaped in it (#694)', () => {
+	test('scopes every selector in a list, whatever is quoted or escaped in it', () => {
 		const tricky = fc.constantFrom('[title=")"]', '[title="("]', '[title="a,b"]', '[data-x=\']\']', '.a\\,b', '.w-1\\/2')
 		fc.assert(fc.property(tricky, compound, (quoted, other) => {
 			// Arrange
@@ -250,8 +247,7 @@ describe('scopeCSS() properties', () => {
 		}))
 	})
 
-	// #695: `:global(.a, .b) .c` comes out as `.a, .b [r] .c`, so `.a` on its own styles the whole app.
-	test.skip('gives every selector the scope when a leading :global() holds a list (#695)', () => {
+	test('gives every selector the scope when a leading :global() holds a list', () => {
 		const list = fc.array(fc.constantFrom('.dark', '.contrast', '[data-theme="dark"]'), { minLength: 2, maxLength: 3 })
 		fc.assert(fc.property(list, compound, (themes, child) => {
 			// Arrange
