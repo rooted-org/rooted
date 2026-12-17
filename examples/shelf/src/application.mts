@@ -26,6 +26,16 @@ export const Application = component({
 				element('span', {
 					textContent: 'Your books stay in this browser.',
 				}),
+				element('span', {
+					children: [
+						'Covers and book lookups come from ',
+						element('a', {
+							href: 'https://openlibrary.org/',
+							textContent: 'Open Library',
+						}),
+						', so your browser asks the Internet Archive for them.',
+					],
+				}),
 				element('button', {
 					type: 'button',
 					classes: styles.reset,

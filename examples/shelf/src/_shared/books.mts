@@ -23,6 +23,8 @@ export type Book = {
 	rating: number
 	/** The book's length, when it's known. Without it there's no progress bar. */
 	pages?: number
+	/** Open Library's id for the cover image. Without it the book gets a made-up cover. */
+	coverId?: number
 	tags: Set<string>
 	added: Date
 	log: LogEntry[]
@@ -82,10 +84,23 @@ export function progress(book: { log: readonly { pages: number }[], pages?: numb
 	return Math.min(100, Math.round(pagesRead(book) / book.pages * 100))
 }
 
-export function addBook(title: string, author: string, tags: string[], pages?: number) {
+export type NewBook = Pick<Book, 'title' | 'author' | 'pages' | 'coverId'> & {
+	tags: string[]
+}
+
+/** Puts a book on the "To read" shelf. */
+export function addBook(book: NewBook) {
 	books.update(shelf => {
 		const id = Math.max(0, ...shelf.keys()) + 1
-		shelf.set(id, { id, title, author, status: 'want', rating: 0, pages, tags: new Set(tags), added: new Date(), log: [] })
+		shelf.set(id, {
+			...book,
+			id,
+			status: 'want',
+			rating: 0,
+			tags: new Set(book.tags),
+			added: new Date(),
+			log: [],
+		})
 	})
 }
 

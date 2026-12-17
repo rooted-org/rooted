@@ -1,11 +1,12 @@
 import { component, cssClass } from '@rooted/components'
 
 import styles from './book-cover.css'
+import { coverUrl } from './open-library.mts'
 
 import type { Book } from './books.mts'
 
 type BookCoverOptions = {
-	book: Pick<Book, 'title' | 'author'>
+	book: Pick<Book, 'title' | 'author' | 'coverId'>
 	large?: boolean
 }
 
@@ -34,8 +35,9 @@ function surname(author: string) {
 }
 
 /**
- * A made-up cover: the title and the author's surname on a colour picked from the title.
- * No cover images, so nothing is fetched from anywhere and it works offline.
+ * The book's cover from Open Library when it has a `coverId`, with a made-up cover underneath:
+ * the title and the author's surname on a colour picked from the title.
+ * The made-up one shows while the image loads, when it fails (offline, say), and for books without a cover id.
  */
 export const BookCover = component<BookCoverOptions>({
 	name: 'book-cover',
@@ -43,6 +45,20 @@ export const BookCover = component<BookCoverOptions>({
 	onMount({ append, element, options }) {
 		const { book, large } = options
 		const colours = coloursFor(book.title)
+
+		function image(coverId: number | undefined) {
+			if (!coverId) return null
+			return element('img', {
+				classes: styles.image,
+				src: coverUrl(coverId, large ? 'L' : 'M'),
+				alt: '',
+				loading: 'lazy',
+				on: {
+					// Drop it so the made-up cover underneath shows instead of a broken image
+					error: event => event.currentTarget.remove(),
+				},
+			})
+		}
 
 		append(element('div', {
 			classes: [
@@ -65,6 +81,7 @@ export const BookCover = component<BookCoverOptions>({
 					classes: styles.coverAuthor,
 					textContent: surname(book.author),
 				}),
+				image(book.coverId),
 			],
 		}))
 	},
