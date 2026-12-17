@@ -236,3 +236,57 @@ describe('navigate() with href.current() under a base path', () => {
 	})
 })
 
+
+describe('navigate() to somewhere outside the app', () => {
+	afterEach(() => {
+		vi.unstubAllEnvs()
+	})
+
+	test('loads another site the normal way instead of pushing it', () => {
+		// Arrange -- #690: pushState throws a SecurityError for another origin
+		const assign = vi.spyOn(location, 'assign').mockImplementation(() => {})
+		const pushState = vi.spyOn(history, 'pushState')
+
+		// Act
+		navigate('https://example.com/')
+
+		// Assert
+		expect(assign).toHaveBeenCalledWith('https://example.com/')
+		expect(pushState).not.toHaveBeenCalled()
+		expect(events).toHaveLength(0)
+	})
+
+	test('replaces the page for another site when called through replace', () => {
+		// Arrange
+		const replace = vi.spyOn(location, 'replace').mockImplementation(() => {})
+
+		// Act
+		navigate.replace('mailto:someone@example.com')
+
+		// Assert
+		expect(replace).toHaveBeenCalledWith('mailto:someone@example.com')
+	})
+
+	test('loads a page on the same host but outside the base the normal way', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/gym/')
+		const assign = vi.spyOn(location, 'assign').mockImplementation(() => {})
+
+		// Act
+		navigate('/about/')
+
+		// Assert
+		expect(assign).toHaveBeenCalledWith('/about/')
+	})
+
+	test('still pushes the base path itself without its trailing slash', () => {
+		// Arrange
+		vi.stubEnv('BASE_URL', '/gym/')
+
+		// Act
+		navigate('/gym')
+
+		// Assert
+		expect(location.pathname).toBe('/gym')
+	})
+})

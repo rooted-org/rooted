@@ -63,9 +63,30 @@ describe('parseCookieHeader', () => {
 		expect(parsed.get('token')).toBe('abc=def=ghi')
 	})
 
-	test('skips malformed entries without throwing', () => {
-		const parsed = parseCookieHeader('valid=1; %ZZ=broken; other=2')
-		expect(parsed.get('valid')).toBe('1')
-		expect(parsed.get('other')).toBe('2')
+	test('keeps a name or value that isn\'t valid percent-encoding as written', () => {
+		// Arrange -- #691: a plain server cookie like this one used to vanish
+		const header = 'valid=1; discount=50%; %ZZ=broken; other=2'
+
+		// Act
+		const parsed = parseCookieHeader(header)
+
+		// Assert
+		expect([...parsed]).toEqual([
+			['valid', '1'],
+			['discount', '50%'],
+			['%ZZ', 'broken'],
+			['other', '2'],
+		])
+	})
+
+	test('keeps the first of two cookies with the same name, the one with the longest path', () => {
+		// Arrange -- #691: the browser lists `Path=/my-repo` before a same-named cookie at `Path=/`
+		const header = 'locale=nl-NL; locale=en-GB'
+
+		// Act
+		const parsed = parseCookieHeader(header)
+
+		// Assert
+		expect(parsed.get('locale')).toBe('nl-NL')
 	})
 })

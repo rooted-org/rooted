@@ -165,7 +165,7 @@ A plain element selector like `h1 { ... }` is also scoped, so it only affects `h
 .dark [r="abc123"] .title { color: white }
 ```
 
-Anywhere else in a selector, `:global()` just leaves that part unscoped: `.list :global(.is-active)` becomes `[r="abc123"] .list .is-active`. A selector that starts with `:root`, `html` or `body` gets the same treatment as a leading `:global()`, because the scope attribute is always on an element inside the body. View transition pseudo-elements (`::view-transition-*`) only exist on the root, so rules with those aren't scoped at all.
+Anywhere else in a selector, `:global()` just leaves that part unscoped: `.list :global(.is-active)` becomes `[r="abc123"] .list .is-active`. A list inside `:global()` is kept together as `:is()`, so `:global(.dark, .contrast) .title` becomes `:is(.dark, .contrast) [r="abc123"] .title`. `:is()` counts as its most specific selector, which only matters if you mix classes and ids in there. A selector that starts with `:root`, `html` or `body` gets the same treatment as a leading `:global()`, because the scope attribute is always on an element inside the body. View transition pseudo-elements (`::view-transition-*`) only exist on the root, so rules with those aren't scoped at all.
 
 Nested rules work too. They're relative to the rule around them, which already has the scope, so they don't get it again. A `:global()` in one is unwrapped the same way:
 
@@ -181,7 +181,26 @@ Nested rules work too. They're relative to the rule around them, which already h
 }
 ```
 
-It's meant for the odd selector inside a component. Rules that are global to the app belong in `index.theme.css`.
+A rule that isn't scoped itself, like `:global(.dark) { }`, `:root { }` or `html { }`, has nothing for its nested rules to be relative to, so those get the scope the way a top-level rule does. An `&` counts as part of the document there, so the scope goes after it:
+
+```css
+:global(.dark) {
+  .title { color: white }
+  & .subtitle { color: silver }
+}
+/* becomes */
+.dark {
+  [r="abc123"] .title { color: white }
+  & [r="abc123"] .subtitle { color: silver }
+}
+```
+
+A selector list that mixes the two, like `.card, :global(.panel) { .title { } }`, is written out as two rules, because `.title` needs the scope under `.panel` and not under `.card`.
+
+> [!WARNING]
+> **Keep `:global()` for the odd selector.** It's easy to reach for, and everything it unwraps styles the whole page, not just this component. One `:global(h1)` in a card's stylesheet restyles every heading in the app, and only once that card's CSS has loaded, so the page looks different depending on which route someone opened first.
+>
+> Use it for page context in front of a scoped selector (`:global(.dark) .title`), or for something the component renders outside its own subtree. Rules that are global to the app belong in `index.theme.css`, where people will look for them.
 
 `@keyframes` and `@font-face` aren't scoped. Their names are global, so two components that each define `@keyframes fade` overwrite each other: the one whose stylesheet loads last wins everywhere. Give animation names a component prefix (`card-fade`), or define shared ones once in `index.theme.css`.
 

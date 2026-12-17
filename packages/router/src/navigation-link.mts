@@ -3,13 +3,17 @@ import { Aria, CssClasses, ElementChildren } from '@rooted/components/elements'
 import { ElementOnHandlers, TargetedEvent } from '@rooted/components/events'
 
 import { hostHref, Path, Url } from './href.mts'
+import { isInApp } from './navigation.in-app.mts'
 import { navigate } from './navigation.mts'
 
 /**
  * Options for {@link Link}.
  */
 export type LinkOptions = {
-	/** The destination URL passed to {@link navigate} on click. */
+	/**
+	 * Where the link goes. A click on one into the app (same origin, under the app's base) goes through {@link navigate}.
+	 * Anything else, like another site or a `mailto:`, is left to the browser.
+	 */
 	href: string | Url | Path
 	/** CSS class name applied to the rendered `<a>` element. */
 	classes?: CssClasses
@@ -67,7 +71,8 @@ function opensElsewhere(event: MouseEvent): boolean {
  * ```
  *
  * A string `href` is the `<a>` attribute as written, so it doesn't get the app's base path.
- * Use `href.path()` or `href.for()` for links into the app:
+ * Use `href.path()` or `href.for()` for links into the app.
+ * A link that leads out of the app (another origin, `mailto:`, a path outside the base) isn't intercepted, the browser follows it:
  *
  * @example Text link
  * ```ts
@@ -105,7 +110,7 @@ export const Link = component<LinkOptions>({
 		function navigateToHref(event: TargetedEvent<PointerEvent, HTMLAnchorElement>) {
 			// Not awaited: like the browser's own default action, only a synchronous preventDefault() counts
 			const handled = ownClick?.(event)
-			if (!event.defaultPrevented && !opensElsewhere(event)) {
+			if (!event.defaultPrevented && !opensElsewhere(event) && isInApp(hostHref(href))) {
 				event.preventDefault()
 				navigate(href)
 			}
