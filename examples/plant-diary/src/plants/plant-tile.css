@@ -1,0 +1,135 @@
+.tile {
+	--colour: var(--color-plant-terracotta);
+
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 8px 8px 14px;
+	border: 1.5px solid var(--color-line-strong);
+	border-radius: var(--radius-m);
+	background: var(--color-card);
+	box-shadow: var(--shadow-card);
+	color: var(--color-fg);
+	text-decoration: none;
+	transition: transform .15s, box-shadow .15s;
+}
+
+.tile:hover {
+	box-shadow: 0 2px 4px rgb(60 40 10 / .12), 0 14px 26px rgb(60 40 10 / .14);
+	transform: translateY(-2px) rotate(-.4deg);
+}
+
+.picture {
+	position: relative;
+	display: block;
+	height: 150px;
+	margin-bottom: 18px;
+	padding: 14px 0 10px;
+	box-sizing: border-box;
+	border-radius: var(--radius-s);
+	background: var(--colour);
+}
+
+/* Half on the picture, half on the paper, like it was stamped on after the picture was glued in */
+.stamp {
+	position: absolute;
+	right: 10px;
+	bottom: -22px;
+}
+
+.name,
+.latin,
+.status {
+	padding-inline: 6px;
+}
+
+.name {
+	/* Clear of the stamp */
+	padding-right: 62px;
+	font-family: var(--font-serif);
+	font-size: 1.25rem;
+	font-weight: 700;
+}
+
+.latin {
+	color: var(--color-fg-muted);
+	font-family: var(--font-serif);
+	font-size: .9rem;
+	font-style: italic;
+}
+
+.status {
+	--tone: var(--color-fine);
+
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 6px;
+	color: var(--tone);
+	font-size: .85rem;
+	font-weight: 600;
+}
+
+.status::before {
+	content: '';
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--tone);
+}
+
+.late {
+	--tone: var(--color-late);
+}
+
+.today {
+	--tone: var(--color-today);
+}
+
+.soon {
+	--tone: var(--color-soon);
+}
+
+.terracotta {
+	--colour: var(--color-plant-terracotta);
+}
+
+.mustard {
+	--colour: var(--color-plant-mustard);
+}
+
+.rose {
+	--colour: var(--color-plant-rose);
+}
+
+.teal {
+	--colour: var(--color-plant-teal);
+}
+
+.plum {
+	--colour: var(--color-plant-plum);
+}
+
+.cobalt {
+	--colour: var(--color-plant-cobalt);
+}
+
+.fine {
+	--tone: var(--color-fine);
+}
+
+/* Tiles are narrow on a phone, so the stamp moves into the picture and the name gets the whole width */
+@media (width < 760px) {
+	.picture {
+		margin-bottom: 8px;
+	}
+
+	.stamp {
+		right: 6px;
+		bottom: 6px;
+	}
+
+	.name {
+		padding-right: 6px;
+	}
+}

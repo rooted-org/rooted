@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="132" viewBox="0 0 132 132">
+	<!-- One tile of the leaf wallpaper. Sprigs that cross an edge are drawn on the opposite edge too, so the tile repeats without seams. -->
+	<g opacity=".75">
+		<g transform="translate(11 11) rotate(0) scale(.31)" fill="#2c5a3c">
+			<path d="M55 115V30" stroke="#2c5a3c" stroke-width="5" fill="none"/>
+			<path d="M55 95C28 92 16 72 18 52 40 54 54 72 55 95Z"/>
+			<path d="M55 72C84 70 98 50 96 28 74 30 58 48 55 72Z"/>
+			<path d="M55 42C45 30 47 14 55 4 63 14 65 30 55 42Z"/>
+		</g>
+		<g transform="translate(77 44) rotate(40) scale(.31)" fill="#7a3b2e">
+			<path d="M55 115V30" stroke="#7a3b2e" stroke-width="5" fill="none"/>
+			<path d="M55 95C28 92 16 72 18 52 40 54 54 72 55 95Z"/>
+			<path d="M55 72C84 70 98 50 96 28 74 30 58 48 55 72Z"/>
+			<path d="M55 42C45 30 47 14 55 4 63 14 65 30 55 42Z"/>
+		</g>
+		<g transform="translate(33 88) rotate(-30) scale(.31)" fill="#8a6a1f">
+			<path d="M55 115V30" stroke="#8a6a1f" stroke-width="5" fill="none"/>
+			<path d="M55 95C28 92 16 72 18 52 40 54 54 72 55 95Z"/>
+			<path d="M55 72C84 70 98 50 96 28 74 30 58 48 55 72Z"/>
+			<path d="M55 42C45 30 47 14 55 4 63 14 65 30 55 42Z"/>
+		</g>
+		<g transform="translate(99 110) rotate(15) scale(.31)" fill="#2a5f5c">
+			<path d="M55 115V30" stroke="#2a5f5c" stroke-width="5" fill="none"/>
+			<path d="M55 95C28 92 16 72 18 52 40 54 54 72 55 95Z"/>
+			<path d="M55 72C84 70 98 50 96 28 74 30 58 48 55 72Z"/>
+			<path d="M55 42C45 30 47 14 55 4 63 14 65 30 55 42Z"/>
+		</g>
+		<g transform="translate(99 -22) rotate(15) scale(.31)" fill="#2a5f5c">
+			<path d="M55 115V30" stroke="#2a5f5c" stroke-width="5" fill="none"/>
+			<path d="M55 95C28 92 16 72 18 52 40 54 54 72 55 95Z"/>
+			<path d="M55 72C84 70 98 50 96 28 74 30 58 48 55 72Z"/>
+			<path d="M55 42C45 30 47 14 55 4 63 14 65 30 55 42Z"/>
+		</g>
+		<g transform="translate(-33 110) rotate(15) scale(.31)" fill="#2a5f5c">
+			<path d="M55 115V30" stroke="#2a5f5c" stroke-width="5" fill="none"/>
+			<path d="M55 95C28 92 16 72 18 52 40 54 54 72 55 95Z"/>
+			<path d="M55 72C84 70 98 50 96 28 74 30 58 48 55 72Z"/>
+			<path d="M55 42C45 30 47 14 55 4 63 14 65 30 55 42Z"/>
+		</g>
+		<g transform="translate(-33 -22) rotate(15) scale(.31)" fill="#2a5f5c">
+			<path d="M55 115V30" stroke="#2a5f5c" stroke-width="5" fill="none"/>
+			<path d="M55 95C28 92 16 72 18 52 40 54 54 72 55 95Z"/>
+			<path d="M55 72C84 70 98 50 96 28 74 30 58 48 55 72Z"/>
+			<path d="M55 42C45 30 47 14 55 4 63 14 65 30 55 42Z"/>
+		</g>
+		<g transform="translate(55 0) rotate(60) scale(.31)" fill="#5a3352">
+			<path d="M55 115V30" stroke="#5a3352" stroke-width="5" fill="none"/>
+			<path d="M55 95C28 92 16 72 18 52 40 54 54 72 55 95Z"/>
+			<path d="M55 72C84 70 98 50 96 28 74 30 58 48 55 72Z"/>
+			<path d="M55 42C45 30 47 14 55 4 63 14 65 30 55 42Z"/>
+		</g>
+		<g transform="translate(55 132) rotate(60) scale(.31)" fill="#5a3352">
+			<path d="M55 115V30" stroke="#5a3352" stroke-width="5" fill="none"/>
+			<path d="M55 95C28 92 16 72 18 52 40 54 54 72 55 95Z"/>
+			<path d="M55 72C84 70 98 50 96 28 74 30 58 48 55 72Z"/>
+			<path d="M55 42C45 30 47 14 55 4 63 14 65 30 55 42Z"/>
+		</g>
+	</g>
+</svg>

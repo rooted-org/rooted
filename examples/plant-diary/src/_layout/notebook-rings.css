@@ -1,0 +1,28 @@
+.binding {
+	position: absolute;
+	inset-block: 28px;
+	left: -14px;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-around;
+	width: 44px;
+	pointer-events: none;
+}
+
+.ring {
+	height: 12px;
+	border-radius: 999px;
+	background: linear-gradient(180deg, #e8e3d8, #b9b3a6 55%, #8d877a);
+	box-shadow: 0 2px 3px rgb(0 0 0 / .35);
+}
+
+/* On a phone the room tabs are a row above the page, so the rings start under them */
+@media (width < 760px) {
+	.binding {
+		top: 70px;
+		bottom: 28px;
+		left: -4px;
+		width: 30px;
+	}
+}

@@ -1,80 +1,95 @@
 import { component } from '@rooted/components'
-import { resizeObserver } from '@rooted/observers'
-import { href, Link } from '@rooted/router'
 
 import { localization, type Locale } from '../_shared/i18n/localization.mts'
 
-import { PlantRoute } from './_routes.mts'
-import { AddPlantForm } from './add-plant-form.mts'
+import { applyFilters, readFilters } from './filters.mts'
+import { PlantFilters } from './plant-filters.mts'
+import { PlantListHeader } from './plant-list-header.mts'
 import styles from './plant-list.css'
-import { plants } from './plant-store.mts'
+import { plants, plantsIn } from './plant-store.mts'
+import { PlantTile } from './plant-tile.mts'
+import { Tip } from './tip.mts'
 
-type PlantListOptions = { locale: Locale }
+import type { Plant, Room } from './plant.mts'
+import type { ReadonlyState } from '@rooted/store'
 
+type PlantListOptions = {
+	locale: Locale
+	/** Leave it out for every room. */
+	room?: Room
+}
+
+/** One page of the notebook: the header, the filters with a tip under them, and a tile per plant. */
 export const PlantList = component<PlantListOptions>({
 	name: 'plant-list',
 	styles,
-	onMount({ append, create, element, options, signal }) {
-		const list = element('ul', {
-			classes: styles.list,
+	onMount({ append, create, element, on, options, signal }) {
+		const { locale, room } = options
+
+		const filters = element('aside', {
+			classes: styles.filters,
 		})
-		const tip = element('p', {
-			classes: styles.tip,
-		})
-
-		append(
-			element('h1', {
-				textContent: localization.text`My plants`,
-			}),
-			list,
-			create(AddPlantForm),
-			tip,
-		)
-
-		const render = () => list.replaceChildren(...plants.value.map(plant => element('li', {
-			classes: styles.item,
-			children: create(Link, {
-				href: href.for(PlantRoute, {
-					locale: options.locale,
-					id: plant.id,
-				}),
-				children: plant.name,
-			}),
-		})))
-		render()
-		plants.on('change', signal, render)
-
-		// Two columns once the list has the room
-		resizeObserver({
-			targets: list,
-			signal,
-			on: {
-				resize({ entries }) {
-					list.toggleAttribute('data-wide', (entries[0]?.contentRect.width ?? 0) > 600)
-				},
+		const grid = element('section', {
+			classes: styles.grid,
+			aria: {
+				label: localization.text`Plants`,
 			},
 		})
 
-		void showTip(tip, options.locale, signal)
+		function inRoom() {
+			return plantsIn(room)
+		}
+
+		function emptyText() {
+			if (inRoom().length === 0) return localization.text`Nothing in this room yet.`
+			return localization.text`No plants match these filters.`
+		}
+
+		function tile(plant: ReadonlyState<Plant>) {
+			return create(PlantTile, {
+				plant,
+				locale,
+			})
+		}
+
+		function render() {
+			filters.replaceChildren(create(PlantFilters, {
+				plants: inRoom,
+			}))
+
+			const shown = applyFilters(inRoom(), readFilters())
+			if (shown.length > 0) grid.replaceChildren(...shown.map(tile))
+			else grid.replaceChildren(element('p', {
+				classes: styles.empty,
+				textContent: emptyText(),
+			}))
+		}
+
+		append(
+			create(PlantListHeader, {
+				locale,
+				room,
+			}),
+			element('div', {
+				classes: styles.body,
+				children: [
+					element('div', {
+						classes: styles.side,
+						children: [
+							filters,
+							create(Tip, {
+								locale,
+							}),
+						],
+					}),
+					grid,
+				],
+			}),
+		)
+
+		render()
+		plants.on('change', signal, render)
+		// The filters are in the query string, and a query change doesn't build the page again
+		on('window', 'popstate', render)
 	},
 })
-
-/** The middleware is mounted under the app's base path, so the URL is built like any other path in the app. */
-function tipUrl(locale: Locale) {
-	const url = href.path('/api/tip')
-	url.query.set('locale', locale)
-	return url
-}
-
-/** From the Express middleware in `src/server-middleware/`. Runs in `vite dev` and `vite preview` too. */
-async function showTip(target: HTMLElement, locale: Locale, signal: AbortSignal) {
-	try {
-		const response = await fetch(tipUrl(locale).href, { signal })
-		if (!response.ok) return
-		const { tip } = await response.json() as { tip: string }
-		target.textContent = localization.text`Tip: ${tip}`
-	}
-	catch {
-		// No server behind a static preview, or the page moved on. The tip is optional.
-	}
-}

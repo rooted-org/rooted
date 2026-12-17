@@ -1,6 +1,62 @@
+/* The wallpaper is one tile of small sprigs, repeated. Its colours live in the SVG, an image can't read tokens. */
 body {
-	font-family: system-ui, sans-serif;
-	margin: 0 auto;
-	max-width: 48rem;
-	padding: 1rem;
+	margin: 0;
+	min-height: 100vh;
+	background-color: var(--color-bg);
+	background-image: url('/wallpaper.svg');
+	background-size: 132px;
+	color: var(--color-fg);
+	font-family: var(--font-sans);
+	font-size: 15px;
+	line-height: 1.45;
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--font-serif);
+	font-weight: 700;
+	line-height: 1.1;
+	margin: 0;
+}
+
+h1 {
+	font-size: 2.4rem;
+}
+
+h1 em,
+h2 em {
+	color: var(--color-today);
+	font-weight: 600;
+}
+
+a {
+	color: var(--color-accent);
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+input,
+select,
+textarea {
+	box-sizing: border-box;
+	padding: 8px 10px;
+	border: 1.5px solid var(--color-line-strong);
+	border-radius: var(--radius-m);
+	background: var(--color-card);
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-highlight);
+	outline-offset: 2px;
 }

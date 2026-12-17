@@ -1,0 +1,19 @@
+.dialog {
+	box-sizing: border-box;
+	width: min(480px, calc(100vw - 2 * var(--space-m)));
+	padding: var(--space-l);
+	border: 0;
+	border-radius: var(--radius-m);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-notebook);
+	color: var(--color-fg);
+}
+
+.dialog::backdrop {
+	background: rgb(15 29 21 / .6);
+}
+
+.dialog h2 {
+	margin-bottom: var(--space-m);
+	font-size: 1.6rem;
+}
