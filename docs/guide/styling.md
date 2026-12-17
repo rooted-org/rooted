@@ -197,7 +197,11 @@ A rule that isn't scoped itself, like `:global(.dark) { }`, `:root { }` or `html
 
 A selector list that mixes the two, like `.card, :global(.panel) { .title { } }`, is written out as two rules, because `.title` needs the scope under `.panel` and not under `.card`.
 
-It's meant for the odd selector inside a component. Rules that are global to the app belong in `index.theme.css`.
+::: warning Keep `:global()` for the odd selector
+`:global()` is easy to reach for, and everything it unwraps styles the whole page, not just this component. One `:global(h1)` in a card's stylesheet restyles every heading in the app, and only while that card's CSS is loaded, so the page looks different depending on which route someone opened first.
+
+Use it for page context in front of a scoped selector (`:global(.dark) .title`), or for something the component renders outside its own subtree. Rules that are global to the app belong in `index.theme.css`, where people will look for them.
+:::
 
 `@keyframes` and `@font-face` aren't scoped. Their names are global, so two components that each define `@keyframes fade` overwrite each other: the one whose stylesheet loads last wins everywhere. Give animation names a component prefix (`card-fade`), or define shared ones once in `index.theme.css`.
 
