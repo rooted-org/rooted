@@ -6,8 +6,15 @@ import { addBook } from '../_shared/books.mts'
 
 import styles from './add-book-dialog.css'
 
-type Draft = { title: string, author: string, tags: string }
+type Draft = { title: string, author: string, tags: string, pages: string }
 const draftKey = 'shelf:add-draft'
+
+type FieldOptions = {
+	required?: boolean
+	type?: 'text' | 'number'
+	min?: string
+	hint?: string
+}
 
 /**
  * Opens when the history entry says `modal: 'add-book'`, so Back closes it and Forward opens it again.
@@ -19,15 +26,27 @@ export const AddBookDialog = component({
 	onMount({ append, element, on }) {
 		const draft = sessionStorage.get<Draft>(draftKey)
 
-		function field(label: string, name: keyof Draft, required: boolean) {
+		function hintFor(text: string | undefined) {
+			if (!text) return null
+			return element('span', {
+				classes: styles.hint,
+				textContent: text,
+			})
+		}
+
+		function field(label: string, name: keyof Draft, options: FieldOptions = {}) {
 			return element('label', {
+				classes: styles.field,
 				children: [
-					`${label} `,
+					label,
 					element('input', {
 						name,
-						required,
+						type: options.type ?? 'text',
+						min: options.min,
+						required: options.required ?? false,
 						value: draft?.[name],
 					}),
+					hintFor(options.hint),
 				],
 			})
 		}
@@ -36,13 +55,36 @@ export const AddBookDialog = component({
 			method: 'dialog',
 			classes: styles.form,
 			children: [
-				field('Title', 'title', true),
-				field('Author', 'author', true),
-				field('Tags, comma separated', 'tags', false),
-				element('menu', {
+				field('Title', 'title', {
+					required: true,
+				}),
+				field('Author', 'author', {
+					required: true,
+				}),
+				field('Tags', 'tags', {
+					hint: 'Comma separated, like sf, classics.',
+				}),
+				field('Pages', 'pages', {
+					type: 'number',
+					min: '1',
+					hint: 'Optional. With it, the board shows how far along you are.',
+				}),
+				element('div', {
+					classes: styles.actions,
 					children: [
-						element('button', { type: 'submit', textContent: 'Save' }),
-						element('button', { type: 'button', textContent: 'Cancel', on: { click: () => history.back() } }),
+						element('button', {
+							type: 'button',
+							classes: styles.cancel,
+							textContent: 'Cancel',
+							on: {
+								click: () => history.back(),
+							},
+						}),
+						element('button', {
+							type: 'submit',
+							classes: styles.save,
+							textContent: 'Save',
+						}),
 					],
 				}),
 			],
@@ -57,6 +99,7 @@ export const AddBookDialog = component({
 						String(data.get('title')),
 						String(data.get('author')),
 						String(data.get('tags')).split(',').map(tag => tag.trim()).filter(Boolean),
+						Number(data.get('pages')) || undefined,
 					)
 					sessionStorage.removeItem(draftKey)
 					event.currentTarget.reset()
