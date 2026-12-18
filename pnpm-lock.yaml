@@ -122,6 +122,9 @@ importers:
       '@rooted-adapters/express':
         specifier: workspace:^
         version: link:../../packages/adapters/express
+      '@rooted-adapters/vercel-static':
+        specifier: workspace:^
+        version: link:../../packages/adapters/vercel-static
       '@rooted/application':
         specifier: workspace:^
         version: link:../../packages/application

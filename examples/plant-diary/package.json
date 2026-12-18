@@ -8,6 +8,7 @@
 		"build": "pnpm build:ci",
 		"build:dev": "vite build --mode development -- --no-pwa",
 		"build:ci": "vite build -- --minify",
+		"build:vercel": "vite build -- --minify --vercel",
 		"preview": "vite preview",
 		"start": "node dist/server.mjs"
 	},
@@ -23,6 +24,7 @@
 	},
 	"devDependencies": {
 		"@rooted-adapters/express": "workspace:^",
+		"@rooted-adapters/vercel-static": "workspace:^",
 		"@rooted/application": "workspace:^",
 		"@rooted/seo": "workspace:^",
 		"@types/express": "^5.0.6",

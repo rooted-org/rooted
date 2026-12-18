@@ -216,7 +216,7 @@ Netlify auto-deploys from git with no CI config needed. Set the build command (`
 Cloudflare Pages auto-deploys from git. For other pipelines, use Wrangler: `wrangler pages deploy dist`.
 
 **Vercel**\
-Vercel auto-deploys from git. For other pipelines, install the Vercel CLI and run `vercel deploy --prebuilt` after building.
+Vercel auto-deploys from git. For other pipelines, build, copy the `vercel.json` the adapter wrote into `dist`, and upload that folder with `vercel deploy dist --prod`. Leave out `--prebuilt`: that one wants Vercel's own build output in `.vercel/output`, which this adapter doesn't write. The plant diary example's `publish-vercel-plant-diary.yml` workflow does it this way.
 
 **Firebase Hosting**\
 Install the Firebase CLI, run `firebase login` once, then `firebase deploy` after building. The adapter writes `firebase.json` to the project root so the CLI knows where to look. It only sets the hosting keys it owns (`public`, `trailingSlash`, `rewrites`), so whatever else `firebase init` or you put in the file stays.

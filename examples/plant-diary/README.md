@@ -13,7 +13,7 @@ A small example app in English and Dutch: a ring-bound notebook on a leaf wallpa
 - `resizeObserver` from `@rooted/observers`, drawing as many rings down the notebook's binding as its height fits.
 - The Express adapter with a middleware folder, which also runs under `vite dev` and `vite preview`.
 
-It's not deployed anywhere. `webManifest.url` is a placeholder so the canonical links and sitemap have something to point at.
+The live demo runs on Vercel as a static site, built with `pnpm build:vercel` (the `vercel-static` adapter instead of Express) and uploaded by the `publish-vercel-plant-diary.yml` workflow. There's no server there, so the tip doesn't show. Every other build uses the Express adapter, and its `webManifest.url` is a placeholder so the canonical links and sitemap have something to point at.
 
 ## Running it
 
@@ -22,6 +22,7 @@ From the repository root, build the packages once with `pnpm build:dev`. Then, i
 ```sh
 pnpm dev                       # dev server, the /api/tip middleware included
 pnpm build && pnpm start       # production build, served by the generated Express server
+PLANT_DIARY_URL=https://rooted-plant-diary.vercel.app/ pnpm build:vercel   # the static build for Vercel
 ```
 
 ## Things to know
