@@ -17,11 +17,16 @@ export type CloudflareR2AdapterOptions = {
 /**
  * Adapter for Cloudflare R2 static website hosting.
  *
- * Writes pre-rendered HTML files and a `404.html` SPA shell. R2 public buckets serve static files;
- * `404.html` acts as the fallback for unknown paths.
+ * Writes pre-rendered HTML files and a `404.html` SPA shell, but R2 won't use either by itself.
+ * A public bucket, on `r2.dev` or a custom domain, only serves objects by their exact key.
+ * It has no index document and no error document,
+ * so `/plants/3/` is a plain 404 instead of `/plants/3/index.html`, and unknown paths get Cloudflare's 404 instead of the shell.
  *
- * For Cloudflare-hosted apps that need server-side routing,
- * see `@rooted-adapters/cloudflare-pages` (static with `_redirects`) instead.
+ * On a custom domain you can fix the first part with a URL rewrite rule that appends `index.html` to paths ending in `/`.
+ * Serving `404.html` for unknown paths takes a Worker in front of the bucket.
+ * `r2.dev` URLs can't have rules at all, and Cloudflare rate-limits them.
+ *
+ * If you don't need R2 specifically, `@rooted-adapters/cloudflare-pages` does all of this with no extra setup.
  *
  * @example `vite.config.ts`
  * ```ts
