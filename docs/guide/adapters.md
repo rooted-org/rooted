@@ -157,6 +157,8 @@ The middle column is the one to watch. A host in the bottom row only serves file
 
 If the middle column matters for your site, pick a host from the middle row, or accept the 404 and move on. It's a status code, not a broken page.
 
+The bottom row assumes the bucket is set up as a website, with `index.html` as its index document and `404.html` as its error document (see [Object storage](#object-storage) below). Cloudflare R2 has no such setting: without a rewrite rule and a Worker in front of it, `/categories/` is a plain 404 and unknown paths never get the shell. Dev can't see your Cloudflare setup, so it shows the row as if you'd done both.
+
 ### Azure Static Web Apps: pick one
 
 Azure can't match a `:param` route exactly. A wildcard is only allowed at the end of a rule, and there's no per-segment match, so no rule means "`/products/` plus exactly one segment". Both ways of dealing with that are wrong somewhere, so `azureStaticWebappAdapter` makes you choose with a required `dynamicRoutes` option. There's no default.
@@ -227,13 +229,15 @@ Use the `azure/static-web-apps-deploy` GitHub Action, but build first yourself a
 **Node.js servers (any host)**\
 Build with `pnpm build`, copy the `dist/` directory and your `package.json` to your host, install the production dependencies there (`pnpm install --prod`, which brings `fastify` and `@fastify/static`, or `express`), and run `node dist/server.mjs`. The server imports the framework, so `dist/` alone doesn't start. The exact deployment mechanism depends on the host (Railway, Render, fly.io, Heroku, etc.) but none of them need a dedicated adapter: the generated server works everywhere Node runs.
 
-**Object storage (S3, Google Cloud Storage, Azure Blob, Scaleway, and other S3-compatible hosts)**\
+<a id="object-storage"></a>
+**Object storage (S3, Google Cloud Storage, Azure Blob, Scaleway, Cloudflare R2, and other S3-compatible hosts)**\
 There's nothing to connect to git. Upload `dist` with the host's own CLI, and set the bucket's index document to `index.html` and its error document to the fallback file the adapter wrote. That's `404.html`, except for Scaleway, which wants `error.html`:
 
 - AWS S3: `aws s3 sync dist s3://<bucket> --delete`, once `aws s3 website s3://<bucket> --index-document index.html --error-document 404.html`.
-- Google Cloud Storage: `gcloud storage rsync dist gs://<bucket> --recursive --delete-unmatched-destination-objects`, once `gcloud storage buckets update gs://<bucket> --web-main-page-suffix=index.html --web-error-page=404.html`.
+- Google Cloud Storage: `gcloud storage rsync dist gs://<bucket> --recursive --delete-unmatched-destination-objects`, once `gcloud storage buckets update gs://<bucket> --web-main-page-suffix=index.html --web-error-page=404.html`. GCS only uses those two settings for requests through your own domain, not for `storage.googleapis.com/<bucket>/...` links. A CNAME to `c.storage.googleapis.com` gets you HTTP only, HTTPS on your domain needs a Cloud Load Balancer in front of the bucket.
 - Azure Blob: `az storage blob upload-batch --destination '$web' --source dist --overwrite`, once `az storage blob service-properties update --static-website --index-document index.html --404-document 404.html`.
 - Scaleway: the AWS CLI with `--endpoint-url https://s3.<region>.scw.cloud`, and `error.html` as the error document.
+- Cloudflare R2: `wrangler r2 object put` only uploads one file at a time, so use an S3 tool like `rclone` or the AWS CLI, pointed at `https://<account-id>.r2.cloudflarestorage.com` with region `auto` and an R2 API token. R2 has no index or error document to set. On a custom domain, add a URL rewrite rule that appends `index.html` to paths ending in `/`, and put a Worker in front if you want unknown paths to get `404.html`. `r2.dev` URLs can't have rules and are rate-limited, so they're only good for trying things out. If you don't need R2 itself, Cloudflare Pages does all of this out of the box.
 
 ## Writing your own adapter
 
