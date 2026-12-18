@@ -216,16 +216,24 @@ Netlify auto-deploys from git with no CI config needed. Set the build command (`
 Cloudflare Pages auto-deploys from git. For other pipelines, use Wrangler: `wrangler pages deploy dist`.
 
 **Vercel**\
-Vercel auto-deploys from git. For other pipelines, install the Vercel CLI and run `vercel deploy --prebuilt` after building.
+Vercel auto-deploys from git. For other pipelines, build, copy the `vercel.json` the adapter wrote into `dist`, and upload that folder with `vercel deploy dist --prod`. Leave out `--prebuilt`: that one wants Vercel's own build output in `.vercel/output`, which this adapter doesn't write. Set `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` so the CLI knows where to deploy.
 
 **Firebase Hosting**\
-Install the Firebase CLI, run `firebase login` once, then `firebase deploy` after building. The adapter writes `firebase.json` to the project root so the CLI knows where to look. It only sets the hosting keys it owns (`public`, `trailingSlash`, `rewrites`), so whatever else `firebase init` or you put in the file stays.
+Install the Firebase CLI and run `firebase deploy --only hosting --project <id>` from the project root after building. On your own machine `firebase login` is enough. A CI pipeline can't open a browser to log in, so give it a service account key through `GOOGLE_APPLICATION_CREDENTIALS` (`firebase login:ci` tokens are deprecated). The adapter writes `firebase.json` to the project root so the CLI knows where to look. It only sets the hosting keys it owns (`public`, `trailingSlash`, `rewrites`), so whatever else `firebase init` or you put in the file stays.
 
 **Azure Static Web Apps**\
-Use the `azure/static-web-apps-deploy` GitHub Action. It handles both build and deploy. See [Azure SWA deployment](https://docs.microsoft.com/en-us/azure/static-web-apps/github-actions-workflow).
+Use the `azure/static-web-apps-deploy` GitHub Action, but build first yourself and only let it upload: `app_location` pointing at your `dist`, and `skip_app_build: true`. The adapter writes `staticwebapp.config.json` into `dist` during the build, so that's where the action has to look. Left to itself, the action runs its own build (Oryx) in `app_location` instead of yours. See [Azure SWA deployment](https://docs.microsoft.com/en-us/azure/static-web-apps/github-actions-workflow).
 
 **Node.js servers (any host)**\
-Build with `pnpm build`, copy the `dist/` directory to your host, and run `node dist/server.mjs`. The exact deployment mechanism depends on the host (Railway, Render, fly.io, Heroku, etc.) but none of them need a dedicated adapter: the generated server works everywhere Node runs.
+Build with `pnpm build`, copy the `dist/` directory and your `package.json` to your host, install the production dependencies there (`pnpm install --prod`, which brings `fastify` and `@fastify/static`, or `express`), and run `node dist/server.mjs`. The server imports the framework, so `dist/` alone doesn't start. The exact deployment mechanism depends on the host (Railway, Render, fly.io, Heroku, etc.) but none of them need a dedicated adapter: the generated server works everywhere Node runs.
+
+**Object storage (S3, Google Cloud Storage, Azure Blob, Scaleway, and other S3-compatible hosts)**\
+There's nothing to connect to git. Upload `dist` with the host's own CLI, and set the bucket's index document to `index.html` and its error document to the fallback file the adapter wrote. That's `404.html`, except for Scaleway, which wants `error.html`:
+
+- AWS S3: `aws s3 sync dist s3://<bucket> --delete`, once `aws s3 website s3://<bucket> --index-document index.html --error-document 404.html`.
+- Google Cloud Storage: `gcloud storage rsync dist gs://<bucket> --recursive --delete-unmatched-destination-objects`, once `gcloud storage buckets update gs://<bucket> --web-main-page-suffix=index.html --web-error-page=404.html`.
+- Azure Blob: `az storage blob upload-batch --destination '$web' --source dist --overwrite`, once `az storage blob service-properties update --static-website --index-document index.html --404-document 404.html`.
+- Scaleway: the AWS CLI with `--endpoint-url https://s3.<region>.scw.cloud`, and `error.html` as the error document.
 
 ## Writing your own adapter
 
