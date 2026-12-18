@@ -1,0 +1,35 @@
+/* A paper note taped above the notebook, so it reads as part of the page rather than a browser bar */
+.note {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-s) var(--space-m);
+	margin-top: var(--space-m);
+	padding: var(--space-s) var(--space-m);
+	border-radius: var(--radius-s);
+	background: var(--color-card);
+	box-shadow: var(--shadow-paper);
+	color: var(--color-fg);
+	font-size: .9rem;
+}
+
+.reload {
+	padding: var(--space-xs) var(--space-m);
+	border: 0;
+	border-radius: 999px;
+	background: var(--color-accent);
+	color: var(--color-on-accent);
+	font-size: .85rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.reload:hover {
+	background: var(--color-accent-strong);
+}
+
+.reload:focus-visible {
+	outline: 2px solid var(--color-accent);
+	outline-offset: 2px;
+}

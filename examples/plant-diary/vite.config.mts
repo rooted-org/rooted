@@ -21,6 +21,9 @@ export default rootedManifest({
 		name: 'Plant diary',
 		short_name: 'Plants',
 		description: 'An example app for the @rooted/* framework, in English and Dutch',
+		// The leaf wallpaper's green, so the splash screen and title bar match the page behind the notebook
+		theme_color: '#16291e',
+		background_color: '#16291e',
 	},
 	seo: {
 		titleSuffix: ' | Plant diary',
