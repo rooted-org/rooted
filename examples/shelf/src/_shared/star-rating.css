@@ -1,0 +1,21 @@
+.rating {
+	display: flex;
+}
+
+.star {
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-size: 20px;
+	color: var(--color-line-strong);
+}
+
+.star[aria-pressed='true'] {
+	color: var(--color-star);
+}
+
+.star:hover {
+	color: var(--color-fg-muted);
+}
