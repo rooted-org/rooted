@@ -1,4 +1,4 @@
-import { expressAdapter } from '@rooted-adapters/express'
+import { vercelStaticAdapter } from '@rooted-adapters/vercel-static'
 
 import { rootedManifest } from '@rooted/application'
 import { localizationDictionaryCheck, localizationSeo } from '@rooted/localization/vite'
@@ -6,11 +6,18 @@ import { rootedMarkdown } from '@rooted/markdown/vite'
 import { generateRouteManifest } from '@rooted/router/manifest'
 import { routeSeoPlugin } from '@rooted/seo/router'
 
+/**
+ * Feeds the canonical links, sitemap and hreflang alternates. The deploy workflow sets it to the demo's address on Vercel.
+ * Local builds get a placeholder, so they have something to point at.
+ */
+function deploymentUrl() {
+	return process.env.PLANT_DIARY_URL || 'https://plants.example.com/'
+}
+
 export default rootedManifest({
 	webManifest: {
 		id: 'rooted-plant-diary',
-		// Not deployed anywhere, this only feeds the canonical links, sitemap and hreflang alternates
-		url: 'https://plants.example.com/',
+		url: deploymentUrl(),
 		name: 'Plant diary',
 		short_name: 'Plants',
 		description: 'An example app for the @rooted/* framework, in English and Dutch',
@@ -27,6 +34,6 @@ export default rootedManifest({
 		routeSeoPlugin(),
 		localizationSeo(),
 		localizationDictionaryCheck({ strict: true }),
-		expressAdapter({ middlewarePath: './src/server-middleware' }),
+		vercelStaticAdapter(),
 	],
 })

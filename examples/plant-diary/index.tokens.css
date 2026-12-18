@@ -1,0 +1,54 @@
+:root {
+	/* Behind the notebook. The leaves on it are drawn in public/wallpaper.svg. */
+	--color-bg: #16291e;
+
+	/* The notebook: a green cover with paper inside */
+	--color-cover: #24452f;
+	--color-surface: #f4ead4;
+	--color-card: #fffaf0;
+	--color-fg: #1d1d1b;
+	--color-fg-muted: #55504a;
+	--color-fg-faint: #847a6c;
+	--color-line: #e3d5bb;
+	--color-line-strong: #d9c7a8;
+	--color-on-cover: #f6ecd8;
+	--color-highlight: #f2c14e;
+
+	--color-accent: #24452f;
+	--color-accent-strong: #16291e;
+	--color-on-accent: #fff4dc;
+
+	/* Care status, from "water it now" to "leave it be" */
+	--color-late: #b8322a;
+	--color-today: #c8553d;
+	--color-soon: #23807a;
+	--color-fine: #55504a;
+
+	/* One per plant, behind its drawing. The drawing itself is ink on cream. */
+	--color-plant-terracotta: #c8553d;
+	--color-plant-mustard: #d99a1e;
+	--color-plant-rose: #c2456b;
+	--color-plant-teal: #23807a;
+	--color-plant-plum: #7b3f6e;
+	--color-plant-cobalt: #3256a8;
+	--color-ink: #1d1d1b;
+	--color-ink-fill: #fff4dc;
+
+	/* System fonts only, so the demo makes no requests to a font service */
+	--font-serif: 'Iowan Old Style', Charter, 'Bitstream Charter', Georgia, serif;
+	--font-sans: system-ui, sans-serif;
+	--font-hand: 'Segoe Print', 'Bradley Hand', 'Comic Neue', cursive;
+
+	--space-xs: .25rem;
+	--space-s: .5rem;
+	--space-m: 1rem;
+	--space-l: 2rem;
+
+	--radius-s: 6px;
+	--radius-m: 8px;
+	--radius-l: 16px;
+
+	--shadow-notebook: 0 30px 60px rgb(0 0 0 / .45), 0 6px 16px rgb(0 0 0 / .3);
+	--shadow-paper: inset 0 0 0 1px rgb(0 0 0 / .04), inset 6px 0 18px rgb(0 0 0 / .08);
+	--shadow-card: 0 1px 2px rgb(60 40 10 / .1), 0 6px 14px rgb(60 40 10 / .08);
+}

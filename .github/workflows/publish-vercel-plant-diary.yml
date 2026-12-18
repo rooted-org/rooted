@@ -1,0 +1,81 @@
+name: Publish plant diary demo (vercel)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - examples/plant-diary/**
+      - packages/**
+      - .github/workflows/publish-vercel-plant-diary.yml
+
+permissions:
+  contents: read
+
+# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
+# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+concurrency:
+  # Make the group unique, but, distinguish between automatic and manual dispatch
+  group: vercel-plant-diary-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && '[dispatch]' || '' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      # Supposedly this speeds up the build
+      # https://github.com/actions/setup-node/issues/819#issuecomment-1659698335
+      - uses: actions/cache@v6
+        with:
+          path: "~/.pnpm"
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: "pnpm-lock.yaml"
+          check-latest: true
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # Only the packages the plant diary uses, not the whole workspace
+      - name: Build packages
+        run: pnpm --filter "@rooted/example-plant-diary^..." run build:ci
+      - name: Build
+        run: pnpm --filter @rooted/example-plant-diary run build:ci
+        env:
+          PLANT_DIARY_URL: ${{ vars.PLANT_DIARY_URL }}
+      # The adapter writes vercel.json next to vite.config.mts. Vercel reads it from the root of what's uploaded, so it goes in with the files.
+      - name: Add vercel.json to the build
+        run: cp examples/plant-diary/vercel.json examples/plant-diary/dist/
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: plant-diary-dist
+          path: ./examples/plant-diary/dist
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment:
+      name: plant-diary
+      url: ${{ vars.PLANT_DIARY_URL }}
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: plant-diary-dist
+          path: ./dist
+      # A plain upload of built files: the Vercel project has no git connection and no build step of its own
+      - name: Deploy to Vercel
+        run: npx --yes vercel@69.5.0 deploy ./dist --prod --yes --token "$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PLANT_DIARY_PROJECT_ID }}

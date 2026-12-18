@@ -1,0 +1,86 @@
+/* Down the right edge of the notebook, standing out from the cover. On a phone they're a row along the top. */
+.tabs {
+	position: absolute;
+	top: 40px;
+	right: -34px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.tab {
+	--tone: var(--color-cover);
+
+	display: block;
+	padding: 14px 7px 14px 9px;
+	border-radius: 0 var(--radius-m) var(--radius-m) 0;
+	background: var(--tone);
+	box-shadow: 4px 4px 10px rgb(0 0 0 / .3);
+	color: var(--color-on-accent);
+	font-size: .8rem;
+	font-weight: 700;
+	letter-spacing: .04em;
+	text-decoration: none;
+	writing-mode: vertical-rl;
+	transform: translateX(-6px);
+	transition: transform .15s;
+}
+
+.tab:hover,
+.tab[aria-current] {
+	transform: translateX(0);
+}
+
+.tab[aria-current] {
+	box-shadow: 6px 4px 12px rgb(0 0 0 / .4), inset 3px 0 0 var(--color-highlight);
+}
+
+.all {
+	--tone: var(--color-cover);
+	outline: 1px solid rgb(246 236 216 / .25);
+}
+
+/* A shade darker than the plant colours, so the small text on them stays readable */
+.living-room {
+	--tone: #b4472f;
+}
+
+.bedroom {
+	--tone: #94650f;
+}
+
+.bathroom {
+	--tone: #ad3a5d;
+}
+
+.kitchen {
+	--tone: #1f726d;
+}
+
+.hallway {
+	--tone: var(--color-plant-cobalt);
+}
+
+@media (width < 760px) {
+	.tabs {
+		position: static;
+		flex-direction: row;
+		gap: 4px;
+		margin: 0 var(--space-m);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.tab {
+		flex: none;
+		padding: 8px 12px 12px;
+		border-radius: var(--radius-m) var(--radius-m) 0 0;
+		writing-mode: horizontal-tb;
+		transform: translateY(6px);
+	}
+
+	.tab:hover,
+	.tab[aria-current] {
+		transform: translateY(0);
+	}
+}

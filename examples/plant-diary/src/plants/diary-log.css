@@ -1,0 +1,90 @@
+.diary {
+	margin-top: var(--space-l);
+	padding-top: var(--space-m);
+	border-top: 2px solid var(--color-cover);
+}
+
+.diary h2 {
+	margin-bottom: var(--space-s);
+	font-size: 1.5rem;
+}
+
+.write {
+	display: flex;
+	gap: var(--space-s);
+	margin-bottom: var(--space-s);
+}
+
+.input {
+	flex: 1;
+	min-width: 0;
+	border-width: 0 0 1.5px;
+	border-radius: 0;
+	background: transparent;
+	font-family: var(--font-hand);
+	font-size: 1rem;
+}
+
+.save {
+	padding: 8px 16px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--color-accent);
+	color: var(--color-on-accent);
+	font-weight: 600;
+}
+
+/* Ruled like notebook paper: every entry is one line high */
+.log {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	background: repeating-linear-gradient(transparent 0 39px, var(--color-line) 39px 40px);
+}
+
+.entry {
+	--tone: var(--color-fine);
+
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 40px;
+}
+
+.entry::before {
+	content: '';
+	flex: none;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--tone);
+}
+
+.date {
+	flex: none;
+	width: 4.5em;
+	color: var(--color-fg-muted);
+	font-size: .85rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.text {
+	font-family: var(--font-hand);
+	font-size: 1rem;
+}
+
+.water {
+	--tone: var(--color-plant-cobalt);
+}
+
+.feed {
+	--tone: var(--color-plant-mustard);
+}
+
+.repot {
+	--tone: var(--color-plant-terracotta);
+}
+
+.note {
+	--tone: var(--color-soon);
+}

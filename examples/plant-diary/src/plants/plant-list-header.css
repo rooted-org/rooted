@@ -1,0 +1,39 @@
+.header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-m) var(--space-l);
+	margin-bottom: var(--space-l);
+	padding-bottom: var(--space-m);
+	border-bottom: 2px solid var(--color-cover);
+}
+
+.title {
+	flex: 1;
+	min-width: 220px;
+}
+
+.date {
+	margin: 0 0 2px;
+	color: var(--color-fg-muted);
+	font-family: var(--font-hand);
+	font-size: 1.05rem;
+}
+
+.add {
+	padding: 10px 20px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--color-accent);
+	color: var(--color-on-accent);
+	font-weight: 700;
+}
+
+.add:hover {
+	background: var(--color-accent-strong);
+}
+
+.stamps {
+	display: flex;
+	gap: 10px;
+}

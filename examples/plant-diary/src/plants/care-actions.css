@@ -1,0 +1,31 @@
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-s);
+}
+
+.water,
+.other {
+	padding: 10px 20px;
+	border-radius: 999px;
+	font-weight: 700;
+}
+
+.water {
+	border: 0;
+	background: var(--color-late);
+	color: #fff;
+}
+
+.water:hover {
+	background: #962a23;
+}
+
+.other {
+	border: 1.5px solid var(--color-line-strong);
+	background: var(--color-card);
+}
+
+.other:hover {
+	border-color: var(--color-cover);
+}

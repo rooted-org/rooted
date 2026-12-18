@@ -8,8 +8,7 @@
 		"build": "pnpm build:ci",
 		"build:dev": "vite build --mode development -- --no-pwa",
 		"build:ci": "vite build -- --minify",
-		"preview": "vite preview",
-		"start": "node dist/server.mjs"
+		"preview": "vite preview"
 	},
 	"dependencies": {
 		"@rooted/components": "workspace:^",
@@ -18,14 +17,12 @@
 		"@rooted/observers": "workspace:^",
 		"@rooted/router": "workspace:^",
 		"@rooted/storage": "workspace:^",
-		"@rooted/store": "workspace:^",
-		"express": "^5.3.0"
+		"@rooted/store": "workspace:^"
 	},
 	"devDependencies": {
-		"@rooted-adapters/express": "workspace:^",
+		"@rooted-adapters/vercel-static": "workspace:^",
 		"@rooted/application": "workspace:^",
 		"@rooted/seo": "workspace:^",
-		"@types/express": "^5.0.6",
 		"typescript": "^6.0.3",
 		"vite": "^8.4.2"
 	}

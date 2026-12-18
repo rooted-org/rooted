@@ -1,0 +1,136 @@
+.top {
+	display: grid;
+	grid-template-columns: 260px minmax(0, 1fr);
+	align-items: start;
+	gap: var(--space-l);
+}
+
+/* A photo of the plant, glued in a little crooked. It's the drawing, there's no camera. */
+.polaroid {
+	--colour: var(--color-plant-terracotta);
+
+	box-sizing: border-box;
+	height: 300px;
+	padding: 24px 20px 56px;
+	border: 12px solid #fff;
+	border-bottom-width: 48px;
+	background: var(--colour);
+	box-shadow: var(--shadow-card);
+	transform: rotate(-2deg);
+}
+
+.about {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-s);
+}
+
+.back {
+	color: var(--color-fg-muted);
+	font-size: .9rem;
+	text-decoration: none;
+}
+
+.back:hover {
+	color: var(--color-fg);
+}
+
+.latin {
+	margin: 0;
+	color: var(--color-fg-muted);
+	font-family: var(--font-serif);
+	font-size: 1.1rem;
+	font-style: italic;
+}
+
+.facts {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1px;
+	margin: var(--space-s) 0;
+	border: 1.5px solid var(--color-line-strong);
+	border-radius: var(--radius-m);
+	background: var(--color-line-strong);
+	overflow: hidden;
+}
+
+.fact {
+	padding: 10px 12px;
+	background: var(--color-card);
+}
+
+.fact dt {
+	color: var(--color-fg-faint);
+	font-size: .72rem;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+}
+
+.fact dd {
+	margin: 2px 0 0;
+	font-weight: 600;
+}
+
+.status {
+	--tone: var(--color-fine);
+
+	margin: 0;
+	color: var(--tone);
+	font-weight: 700;
+}
+
+.late {
+	--tone: var(--color-late);
+}
+
+.today {
+	--tone: var(--color-today);
+}
+
+.soon {
+	--tone: var(--color-soon);
+}
+
+.fine {
+	--tone: var(--color-fine);
+}
+
+.terracotta {
+	--colour: var(--color-plant-terracotta);
+}
+
+.mustard {
+	--colour: var(--color-plant-mustard);
+}
+
+.rose {
+	--colour: var(--color-plant-rose);
+}
+
+.teal {
+	--colour: var(--color-plant-teal);
+}
+
+.plum {
+	--colour: var(--color-plant-plum);
+}
+
+.cobalt {
+	--colour: var(--color-plant-cobalt);
+}
+
+@media (width < 760px) {
+	.top {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.polaroid {
+		width: 220px;
+		height: 250px;
+		margin-inline: auto;
+	}
+
+	.facts {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

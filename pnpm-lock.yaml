@@ -115,22 +115,16 @@ importers:
       '@rooted/store':
         specifier: workspace:^
         version: link:../../packages/store
-      express:
-        specifier: ^5.3.0
-        version: 5.3.0(supports-color@8.1.1)
     devDependencies:
-      '@rooted-adapters/express':
+      '@rooted-adapters/vercel-static':
         specifier: workspace:^
-        version: link:../../packages/adapters/express
+        version: link:../../packages/adapters/vercel-static
       '@rooted/application':
         specifier: workspace:^
         version: link:../../packages/application
       '@rooted/seo':
         specifier: workspace:^
         version: link:../../packages/seo
-      '@types/express':
-        specifier: ^5.0.6
-        version: 5.0.6
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

@@ -1,0 +1,52 @@
+.stamp {
+	--size: 52px;
+	--tone: var(--color-cover);
+
+	display: inline-flex;
+	flex: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--size);
+	height: var(--size);
+	border: 2.5px solid var(--tone);
+	border-radius: 50%;
+	/* The thin inner ring of a rubber stamp */
+	box-shadow: inset 0 0 0 3px var(--color-card), inset 0 0 0 4px var(--tone);
+	background: var(--color-card);
+	color: var(--tone);
+	font-weight: 800;
+	line-height: 1;
+	transform: rotate(-10deg);
+}
+
+.stamp[data-size="large"] {
+	--size: 64px;
+}
+
+.value {
+	font-size: calc(var(--size) * .34);
+}
+
+.label {
+	font-size: calc(var(--size) * .13);
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+
+.stamp[data-tone="late"] {
+	--tone: var(--color-late);
+}
+
+.stamp[data-tone="today"] {
+	--tone: var(--color-today);
+}
+
+.stamp[data-tone="soon"] {
+	--tone: var(--color-soon);
+}
+
+.stamp[data-tone="fine"] {
+	--tone: var(--color-fine);
+}

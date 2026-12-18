@@ -1,20 +1,36 @@
-.list {
+.body {
 	display: grid;
-	gap: 0.5rem;
-	padding: 0;
+	grid-template-columns: 200px minmax(0, 1fr);
+	align-items: start;
+	gap: var(--space-l);
 }
 
-.list[data-wide] {
-	grid-template-columns: 1fr 1fr;
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 26px 22px;
 }
 
-.item {
-	list-style: none;
-	border: 1px solid #ccc;
-	border-radius: 0.25rem;
-	padding: 0.5rem;
+.empty {
+	grid-column: 1 / -1;
+	margin: var(--space-l) 0;
+	color: var(--color-fg-muted);
+	font-family: var(--font-hand);
+	font-size: 1.1rem;
 }
 
-.tip {
-	font-style: italic;
+/* On a phone the filters go under the plants: the plants are what you came for */
+@media (width < 760px) {
+	.body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.side {
+		order: 1;
+	}
+
+	.grid {
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 18px 12px;
+	}
 }

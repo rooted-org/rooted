@@ -1,0 +1,71 @@
+/* The notebook is at most 1120px wide and sits in the middle of the wallpaper. Its room tabs stick out on the right, so there's room left for them. */
+.shell {
+	box-sizing: border-box;
+	max-width: calc(1120px + 2 * var(--space-l));
+	margin: 0 auto;
+	padding: 0 var(--space-l) var(--space-l);
+}
+
+.notebook {
+	position: relative;
+	margin-right: 28px;
+	padding: 14px 14px 14px 22px;
+	border-radius: var(--radius-l);
+	background: var(--color-cover);
+	box-shadow: var(--shadow-notebook);
+}
+
+.paper {
+	box-sizing: border-box;
+	min-height: 640px;
+	padding: 34px 40px 40px 52px;
+	border-radius: var(--radius-m);
+	background: var(--color-surface);
+	box-shadow: var(--shadow-paper);
+}
+
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-s) var(--space-m);
+	padding-top: var(--space-m);
+	color: rgb(246 236 216 / .8);
+	font-size: .8rem;
+	text-shadow: 0 1px 3px var(--color-bg), 0 0 8px var(--color-bg);
+}
+
+.footer a {
+	color: var(--color-on-cover);
+}
+
+.reset {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--color-highlight);
+	font-size: inherit;
+	text-decoration: underline;
+}
+
+@media (width < 760px) {
+	.shell {
+		padding: 0 var(--space-s) var(--space-m);
+	}
+
+	.notebook {
+		margin-right: 0;
+		padding: 0 0 8px;
+		background: none;
+		box-shadow: none;
+	}
+
+	.paper {
+		min-height: 0;
+		padding: var(--space-l) var(--space-m) var(--space-l) 30px;
+		border: 8px solid var(--color-cover);
+		border-radius: var(--radius-l);
+		box-shadow: var(--shadow-notebook), var(--shadow-paper);
+	}
+}
