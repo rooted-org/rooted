@@ -1,4 +1,3 @@
-import { expressAdapter } from '@rooted-adapters/express'
 import { vercelStaticAdapter } from '@rooted-adapters/vercel-static'
 
 import { rootedManifest } from '@rooted/application'
@@ -7,22 +6,12 @@ import { rootedMarkdown } from '@rooted/markdown/vite'
 import { generateRouteManifest } from '@rooted/router/manifest'
 import { routeSeoPlugin } from '@rooted/seo/router'
 
-// `pnpm build:vercel` builds the live demo, which runs on Vercel as a static site.
-// Every other build uses the Express adapter, because showing that adapter is part of what this example is for.
-const forVercel = process.argv.includes('--vercel')
-
-function hostAdapter() {
-	if (forVercel) return vercelStaticAdapter()
-	return expressAdapter({ middlewarePath: './src/server-middleware' })
-}
-
-/** Feeds the canonical links, sitemap and hreflang alternates. Only the Vercel build is deployed, so only that one needs the real address. */
+/**
+ * Feeds the canonical links, sitemap and hreflang alternates. The deploy workflow sets it to the demo's address on Vercel.
+ * Local builds get a placeholder, so they have something to point at.
+ */
 function deploymentUrl() {
-	if (!forVercel) return 'https://plants.example.com/'
-
-	const url = process.env.PLANT_DIARY_URL
-	if (!url) throw new Error('Set PLANT_DIARY_URL to the demo\'s address, like https://rooted-plant-diary.vercel.app/, for a Vercel build.')
-	return url
+	return process.env.PLANT_DIARY_URL || 'https://plants.example.com/'
 }
 
 export default rootedManifest({
@@ -45,6 +34,6 @@ export default rootedManifest({
 		routeSeoPlugin(),
 		localizationSeo(),
 		localizationDictionaryCheck({ strict: true }),
-		hostAdapter(),
+		vercelStaticAdapter(),
 	],
 })

@@ -77,9 +77,7 @@ export const PlantList = component<PlantListOptions>({
 						classes: styles.side,
 						children: [
 							filters,
-							create(Tip, {
-								locale,
-							}),
+							create(Tip),
 						],
 					}),
 					grid,

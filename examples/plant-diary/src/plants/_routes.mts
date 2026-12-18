@@ -33,7 +33,7 @@ export const RoomRoute = route`/${PlantsRoute}/${token('room', rooms)}/`({
 	}),
 })
 
-// Mixes the locale with a typed token, so it isn't prerendered. The server still only answers it for configured locales.
+// Mixes the locale with a typed token, so it isn't prerendered. The host still only answers it for configured locales.
 export const PlantRoute = route`/${PlantsRoute}/${token('id', Number)}/`({
 	async resolve({ create, tokens }) {
 		await localization.load()

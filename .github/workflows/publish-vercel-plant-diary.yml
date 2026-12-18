@@ -1,4 +1,4 @@
-name: Publish Vercel (plant-diary)
+name: Publish plant diary demo (vercel)
 
 on:
   workflow_dispatch:
@@ -48,7 +48,7 @@ jobs:
       - name: Build packages
         run: pnpm --filter "@rooted/example-plant-diary^..." run build:ci
       - name: Build
-        run: pnpm --filter @rooted/example-plant-diary run build:vercel
+        run: pnpm --filter @rooted/example-plant-diary run build:ci
         env:
           PLANT_DIARY_URL: ${{ vars.PLANT_DIARY_URL }}
       # The adapter writes vercel.json next to vite.config.mts. Vercel reads it from the root of what's uploaded, so it goes in with the files.

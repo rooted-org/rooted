@@ -9,20 +9,19 @@ A small example app in English and Dutch: a ring-bound notebook on a leaf wallpa
 - A language landing page at `/` that sends returning visitors to the language they picked, remembered in a cookie.
 - One markdown file per language for the about page, picked with `localization.branch` and rendered by `@rooted/markdown`.
 - A store kept in `localStorage`, with dates in it that have to be revived on load.
-- A route that mixes the locale with a typed token (`/nl-NL/plants/3/`), so it isn't prerendered but the server still only answers it for configured locales.
+- A route that mixes the locale with a typed token (`/nl-NL/plants/3/`), so it isn't prerendered, but the host still only answers it for configured locales.
 - `resizeObserver` from `@rooted/observers`, drawing as many rings down the notebook's binding as its height fits.
-- The Express adapter with a middleware folder, which also runs under `vite dev` and `vite preview`.
+- The `vercel-static` adapter, which writes a rewrite per dynamic route to `vercel.json`, so a plant page answers 200 and a wrong address still gets a real 404.
 
-The live demo runs on Vercel as a static site, built with `pnpm build:vercel` (the `vercel-static` adapter instead of Express) and uploaded by the `publish-vercel-plant-diary.yml` workflow. There's no server there, so the tip doesn't show. Every other build uses the Express adapter, and its `webManifest.url` is a placeholder so the canonical links and sitemap have something to point at.
+The live demo runs on Vercel, uploaded by the `publish-vercel-plant-diary.yml` workflow. That workflow sets `PLANT_DIARY_URL` to the demo's address. Local builds use a placeholder instead, so the canonical links and sitemap have something to point at.
 
 ## Running it
 
 From the repository root, build the packages once with `pnpm build:dev`. Then, in this folder:
 
 ```sh
-pnpm dev                       # dev server, the /api/tip middleware included
-pnpm build && pnpm start       # production build, served by the generated Express server
-PLANT_DIARY_URL=https://rooted-plant-diary.vercel.app/ pnpm build:vercel   # the static build for Vercel
+pnpm dev                       # dev server
+pnpm build && pnpm preview     # production build, served the way Vite previews it
 ```
 
 ## Things to know
