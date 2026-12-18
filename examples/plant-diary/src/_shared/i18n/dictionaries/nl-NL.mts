@@ -11,6 +11,8 @@ export default dictionary(
 	translation('Reset demo data', 'Voorbeelddata terugzetten'),
 	translation('Put the starter plants back? Plants you added and your diary are removed.', 'De voorbeeldplanten terugzetten? Planten die je hebt toegevoegd en je dagboek worden verwijderd.'),
 	translation('An example app for', 'Een voorbeeldapp voor'),
+	translation('A new version of the plant diary is ready.', 'Er staat een nieuwe versie van het plantendagboek klaar.'),
+	translation('Reload', 'Herladen'),
 	translation('Page not found', 'Pagina niet gevonden'),
 
 	// Rooms, light, shapes

@@ -106,6 +106,9 @@ importers:
       '@rooted/observers':
         specifier: workspace:^
         version: link:../../packages/observers
+      '@rooted/pwa':
+        specifier: workspace:^
+        version: link:../../packages/pwa
       '@rooted/router':
         specifier: workspace:^
         version: link:../../packages/router

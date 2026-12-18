@@ -5,6 +5,7 @@ import { router } from '@rooted/router/application'
 import { NotebookRings } from './_layout/notebook-rings.mts'
 import { RoomTabs } from './_layout/room-tabs.mts'
 import { TopBar } from './_layout/top-bar.mts'
+import { UpdateBanner } from './_layout/update-banner.mts'
 import { appRoutes } from './_routes.g.mts'
 import { localization } from './_shared/i18n/localization.mts'
 import styles from './application.css'
@@ -65,6 +66,7 @@ export const Application = component({
 		append(element('div', {
 			classes: styles.shell,
 			children: [
+				create(UpdateBanner),
 				create(TopBar),
 				element('div', {
 					classes: styles.notebook,
