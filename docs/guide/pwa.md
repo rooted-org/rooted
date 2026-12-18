@@ -11,6 +11,10 @@ The generated icons aren't linked from `index.html`. Add the ones you want yours
 <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png">
 ```
 
+The maskable icon (what Android puts on the home screen and the splash screen) and the Apple touch icon can't be transparent: Android crops the maskable one to its own shape, and iOS rounds the corners itself. So by default they're your `icon.svg` shrunk onto a square of the web manifest's `background_color`. That works for an icon with a transparent background. A rounded, coloured icon ends up as a tile sitting on a tile, which looks off.
+
+To fix that, draw a `public/maskable-icon.svg` (or point `maskableIcon` in `rootedManifest` at one) that fills the whole square, with no rounded corners, and keep what matters inside the middle 80%. The build uses it as it is for both icons, without padding. For a rounded icon that's usually the same drawing with the background rectangle made square and the rest scaled down a bit.
+
 This page is about the part you do have a say in: when a new version of your app reaches the people using it.
 
 ## How an update reaches the page

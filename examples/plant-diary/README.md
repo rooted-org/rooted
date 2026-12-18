@@ -30,5 +30,5 @@ pnpm build && pnpm preview     # production build, served the way Vite previews 
 - It uses system fonts only, so it makes no requests to a font service. The handwriting font falls back to whatever cursive font the system has.
 - The plants, and everything written in their diaries, stay in the browser. "Reset demo data" in the footer puts the starter plants back.
 - The language link in the menu goes to the other language's plant list, not to the same page in the other language. The menu only re-renders when the locale changes, so a link built from the current page would go stale.
-- The icons come from `public/icon.svg`. The build makes the PNG sizes from it, except `maskable-icon-512x512.png` and `apple-touch-icon-180x180.png`, which are in `public/` by hand: the generated ones put the rounded icon on a white square. Redraw those two when the icon changes.
+- The icons come from `public/icon.svg`. The maskable and Apple touch icons come from `public/maskable-icon.svg` instead, which is the same drawing edge to edge: generated from the rounded icon, they'd be a tile on a tile. Change both when the icon changes.
 - It's type checked on its own (`tsc -p examples/plant-diary/tsconfig.json`, part of `pnpm typecheck`), because `@rooted/markdown/types` and the recipe-book declare `*.md` modules differently.

@@ -1,13 +1,13 @@
 import { existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { seoPluginName } from '@rooted/seo'
 
-import { DEFAULT_ICON_PATH, findIconSource } from './app-icon.mts'
+import { DEFAULT_ICON_PATH, findIconSource, findMaskableIconSource } from './app-icon.mts'
+import { readIcons } from './pwa-assets.generate.mts'
 
+import type { IconFile } from './pwa-assets.generate.mts'
 import type { SeoApi } from '@rooted/seo'
-import type { ImageAssetsInstructions } from '@vite-pwa/assets-generator/api'
 import type { PluginOption, ResolvedConfig, UserConfig } from 'vite'
 import type { ManifestOptions } from 'vite-plugin-pwa'
 
@@ -27,6 +27,8 @@ export type PwaAssetsOptions = {
 	webManifest: Partial<ManifestOptions>
 	/** `icon` from the rooted manifest. Without it, `public/icon.svg` is used when it's there. */
 	icon: string | undefined
+	/** `maskableIcon` from the rooted manifest. Without it, `public/maskable-icon.svg` is used when it's there. */
+	maskableIcon: string | undefined
 	skip: boolean
 	deploymentUrl: string | undefined
 }
@@ -41,6 +43,9 @@ export type PwaAssetsOptions = {
  * - `maskable-icon-512x512.png` (maskable)
  * - `apple-touch-icon-180x180.png` (Apple)
  *
+ * The maskable and Apple icons come from `maskableIcon` (or `public/maskable-icon.svg`) as they are, when there is one.
+ * Otherwise they're the regular icon with padding around it, filled with the manifest's `background_color`.
+ *
  * The icons go straight into the build output, never into your source tree. One that's already in `public/` isn't generated,
  * so a hand-tuned icon there wins. When there's no icon to generate from, the manifest lists no icons and the build says so.
  *
@@ -49,10 +54,10 @@ export type PwaAssetsOptions = {
  *
  * @internal Automatically included by {@link rootedManifest}. Only runs during production builds.
  */
-export function pwaAssetsPlugin({ webManifest, icon, skip, deploymentUrl }: PwaAssetsOptions): PluginOption {
+export function pwaAssetsPlugin({ webManifest, icon, maskableIcon, skip, deploymentUrl }: PwaAssetsOptions): PluginOption {
 	let viteConfig: ResolvedConfig
 	let seoApi: SeoApi | undefined
-	let instructions: ImageAssetsInstructions | undefined
+	let icons: IconFile[] | undefined
 
 	return {
 		name: 'rooted:pwa-assets',
@@ -77,7 +82,7 @@ export function pwaAssetsPlugin({ webManifest, icon, skip, deploymentUrl }: PwaA
 		},
 
 		async buildStart() {
-			instructions = undefined
+			icons = undefined
 			if (skip) return
 
 			const svgPath = findIconSource(viteConfig.root, icon)
@@ -91,7 +96,15 @@ export function pwaAssetsPlugin({ webManifest, icon, skip, deploymentUrl }: PwaA
 				return
 			}
 
-			instructions = await readInstructions(svgPath, viteConfig.base)
+			const maskableSvgPath = findMaskableIconSource(viteConfig.root, maskableIcon)
+			if (maskableIcon !== undefined && !maskableSvgPath) {
+				viteConfig.logger.warn(
+					`[rooted:pwa-assets] no ${maskableIcon} in ${viteConfig.root}, so the maskable and Apple icons are padded from ${path.basename(svgPath)} instead. `
+					+ 'Check the `maskableIcon` path in the rooted manifest, it is read relative to the Vite root.',
+				)
+			}
+
+			icons = await readIcons({ icon: svgPath, maskableIcon: maskableSvgPath, background: webManifest.background_color }, viteConfig.base)
 
 			if (!seoApi) return
 
@@ -110,13 +123,8 @@ export function pwaAssetsPlugin({ webManifest, icon, skip, deploymentUrl }: PwaA
 		},
 
 		async generateBundle() {
-			if (!instructions) return
+			if (!icons) return
 
-			const icons = [
-				...Object.values(instructions.transparent),
-				...Object.values(instructions.maskable),
-				...Object.values(instructions.apple),
-			]
 			for (const generated of icons) {
 				// A file in public/ is copied as it is, and a hand-made icon is what someone wants.
 				if (viteConfig.publicDir && existsSync(path.join(viteConfig.publicDir, generated.name))) continue
@@ -124,31 +132,4 @@ export function pwaAssetsPlugin({ webManifest, icon, skip, deploymentUrl }: PwaA
 			}
 		},
 	}
-}
-
-/** Reads the `minimal-2023` icon set for `svgPath`. Shared with the dev server, which serves the same files. */
-export async function readInstructions(svgPath: string, base: string): Promise<ImageAssetsInstructions> {
-	const [
-		{ instructions },
-		{ minimal2023Preset },
-	] = await Promise.all([
-		import('@vite-pwa/assets-generator/api/instructions'),
-		import('@vite-pwa/assets-generator/presets/minimal-2023'),
-	])
-
-	return await instructions({
-		imageResolver: () => readFile(svgPath),
-		imageName: svgPath,
-		originalName: path.basename(svgPath),
-		preset: {
-			...minimal2023Preset,
-			transparent: {
-				...minimal2023Preset.transparent,
-				favicons: [],
-			},
-		},
-		htmlLinks: { xhtml: false, includeId: false },
-		basePath: base,
-		resolveSvgName(name) { return path.basename(name) },
-	})
 }

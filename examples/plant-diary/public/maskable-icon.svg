@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<!-- icon.svg drawn edge to edge, with the notebook inside the middle 80% that Android never crops -->
+	<rect width="64" height="64" fill="#24452f"/>
+	<g transform="translate(32 32) scale(0.8) translate(-33 -32)">
+		<rect x="50" y="15" width="6" height="9" rx="1.5" fill="#d99a1e"/>
+		<rect x="50" y="26" width="6" height="9" rx="1.5" fill="#c2456b"/>
+		<rect x="14" y="10" width="38" height="44" rx="3" fill="#f4ead4"/>
+		<g fill="none" stroke="#16291e" stroke-width="3" stroke-linecap="round">
+			<path d="M10 19h7"/>
+			<path d="M10 32h7"/>
+			<path d="M10 45h7"/>
+		</g>
+		<path d="M34 41V27" stroke="#1d1d1b" stroke-width="2.5" stroke-linecap="round"/>
+		<path d="M34 31c-7 0-11-4-11-11 7 0 11 4 11 11z" fill="#2f6b3a"/>
+		<path d="M34 28c0-7 4-11 11-11 0 7-4 11-11 11z" fill="#4f9a4a"/>
+		<path d="M25 40h18l-2.5 9h-13z" fill="#c8553d"/>
+	</g>
+</svg>

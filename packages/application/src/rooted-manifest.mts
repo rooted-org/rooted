@@ -83,6 +83,16 @@ export type RootedApplicationManifest = {
 	 * If neither is available, the web manifest lists no icons, pages get no fallback `og:image`, and the build warns about it.
 	 */
 	icon?: string
+	/**
+	 * Path (relative to Vite root) to an SVG for the maskable and Apple touch icons, drawn edge to edge with no padding or rounded corners.
+	 * When omitted, `public/maskable-icon.svg` is used if it's there.
+	 *
+	 * Without one, those two icons are `icon` shrunk onto a square of `webManifest.background_color`,
+	 * because Android crops maskable icons to its own shape and iOS rounds the corners itself.
+	 * That looks fine for a transparent icon. A rounded, coloured one ends up as a tile on a tile, and that's when this is worth drawing.
+	 * Keep what matters inside the middle 80%, Android can crop the rest.
+	 */
+	maskableIcon?: string
 	seo?: SeoOptions
 	/**
 	 * How long pre-rendering waits for each page to finish before writing it.
@@ -244,8 +254,8 @@ export function rootedManifest(manifest: RootedApplicationManifest) {
 				}),
 				pwaPreset({ manifest, webManifest, skipPwaGenerator, minify, runtimeCaching: manifest.runtimeCaching, workerScripts: manifest.workerScripts, precache: manifest.precache }),
 				pwaRegisterPlugin({ skip: skipPwaGenerator }),
-				pwaAssetsPlugin({ webManifest, icon: manifest.icon, skip: skipPwaGenerator, deploymentUrl: manifest.webManifest.url }),
-				pwaAssetsServePlugin({ icon: manifest.icon }),
+				pwaAssetsPlugin({ webManifest, icon: manifest.icon, maskableIcon: manifest.maskableIcon, skip: skipPwaGenerator, deploymentUrl: manifest.webManifest.url }),
+				pwaAssetsServePlugin({ icon: manifest.icon, maskableIcon: manifest.maskableIcon, background: webManifest.background_color }),
 				seoPlugin(manifest.webManifest.url, manifest.webManifest, manifest.seo),
 				seoDefaultsPlugin({
 					deploymentUrl: manifest.webManifest.url,

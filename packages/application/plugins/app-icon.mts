@@ -4,13 +4,15 @@ import path from 'node:path'
 /** Where rooted looks for the SVG to generate the PWA icons from, relative to the Vite root. */
 export const DEFAULT_ICON_PATH = 'public/icon.svg'
 
+/** Where rooted looks for a full-bleed SVG for the maskable and Apple icons, relative to the Vite root. */
+export const DEFAULT_MASKABLE_ICON_PATH = 'public/maskable-icon.svg'
+
 /** The icon the `og:image` fallback points at. */
 export const APP_ICON_FILE = 'pwa-512x512.png'
 
 /** Absolute path to `public/icon.svg` under `root`, or `undefined` when it isn't there. */
 export function findDefaultIcon(root: string): string | undefined {
-	const iconPath = path.resolve(root, DEFAULT_ICON_PATH)
-	return existsSync(iconPath) ? iconPath : undefined
+	return findSource(root, undefined, DEFAULT_ICON_PATH)
 }
 
 /**
@@ -18,9 +20,21 @@ export function findDefaultIcon(root: string): string | undefined {
  * `undefined` when that file isn't there.
  */
 export function findIconSource(root: string, icon: string | undefined): string | undefined {
-	if (icon === undefined) return findDefaultIcon(root)
-	const iconPath = path.resolve(root, icon)
-	return existsSync(iconPath) ? iconPath : undefined
+	return findSource(root, icon, DEFAULT_ICON_PATH)
+}
+
+/**
+ * Absolute path to the SVG the maskable and Apple icons get generated from:
+ * `maskableIcon` from the rooted manifest when it's set, otherwise `public/maskable-icon.svg`.
+ * `undefined` when that file isn't there, and those icons come from the regular icon instead.
+ */
+export function findMaskableIconSource(root: string, maskableIcon: string | undefined): string | undefined {
+	return findSource(root, maskableIcon, DEFAULT_MASKABLE_ICON_PATH)
+}
+
+function findSource(root: string, configured: string | undefined, fallback: string): string | undefined {
+	const sourcePath = path.resolve(root, configured ?? fallback)
+	return existsSync(sourcePath) ? sourcePath : undefined
 }
 
 export type AppIconSources = {
