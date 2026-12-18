@@ -47,6 +47,7 @@ export type RootedApplicationManifest = {
         url?: string;
     };
     icon?: string;
+    maskableIcon?: string;
     seo?: SeoOptions;
     prerender?: SettleOptions;
     runtimeCaching?: RuntimeCaching[];
