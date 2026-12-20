@@ -4,7 +4,7 @@
 
 | Branch | Workflow | Publishes to |
 |---|---|---|
-| `main`, `v2` | First Publish | the branch's dist-tag (`beta` or `alpha`), packages that aren't on npm yet |
+| `main`, `v2` | First Publish | packages that aren't on npm yet, on the same dist-tag the Release workflow uses for that branch (`beta` from `main`, `alpha` from `v2`) |
 | `main` | Release | `beta` dist-tag, as `1.0.0-beta.N` |
 | `v2` | Release | `alpha` dist-tag, as alpha pre-releases |
 
