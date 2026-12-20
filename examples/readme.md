@@ -6,4 +6,8 @@ Real apps built with rooted, kept in the monorepo.
 - [`plant-diary/`](./plant-diary) is a smaller app in English and Dutch. It covers what the recipe-book doesn't: localized routes, per-locale markdown, storage and the Express adapter with middleware.
 - [`shelf/`](./shelf) is a reading log on a drag and drop board. It came out of a fresh-eyes run and covers a `Map` store saved to `localStorage`, a dialog driven by history state, `Date` and wildcard routes, a child route with a gate, and GitHub Pages under a base path.
 
+One real app lives outside the monorepo:
+
+- [`five-dice.md`](./five-dice.md) points to [five dice](https://github.com/Marvin-Brouwer/five-dice), a dice game score sheet that installs rooted from npm like any other project would.
+
 If you're new to rooted, read [`docs/guide/getting-started.md`](../docs/guide/getting-started.md) first, then open the recipe-book to see the same ideas at scale.
