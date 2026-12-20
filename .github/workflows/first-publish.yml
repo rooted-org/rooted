@@ -1,31 +1,50 @@
 name: First Publish
 
+# Publishes packages that aren't on npm yet, with a granular npm token.
+# Trusted publishing can only be set up on a package that exists, so a new package goes out once this way.
+# After that the Release workflow publishes it over OIDC. See docs/maintainers/adding-packages.md.
+# pnpm skips any version that's already on npm, so a filter that selects every package is safe.
 on:
   workflow_dispatch:
     inputs:
-      package_path:
-        description: Workspace-relative path to the package (e.g. packages/components)
+      filter:
+        description: pnpm filter for the packages to publish, one package like @rooted/util, or ./packages/** for every package not on npm yet
         required: true
+        default: ./packages/**
       npm_token:
-        description: npm automation token — only needed for the first publish, before OIDC trusted publishing is configured
+        description: Granular npm token, read and write on @rooted and @rooted-adapters. Delete it on npmjs.com after the run.
         required: true
 
 concurrency:
-  group: first-publish-${{ github.event.inputs.package_path }}
+  group: first-publish
   cancel-in-progress: false
 
 permissions:
-  contents: read
-  id-token: write # required for npm provenance
+  # The release tags and git notes that mark what this published as released.
+  contents: write
+  # Provenance.
+  id-token: write
 
 jobs:
   first-publish:
-    name: First publish — ${{ github.event.inputs.package_path }}
+    name: First publish (${{ inputs.filter }})
     runs-on: ubuntu-latest
     steps:
+      # An input is plain text, not a secret, and a step's log header prints its `env`.
+      # So the token is masked first, read from the event file rather than through `env`, and only then handed to npm.
+      - name: Mask the npm token
+        run: |
+          npm_token="$(jq --raw-output '.inputs.npm_token' "$GITHUB_EVENT_PATH")"
+          echo "::add-mask::$npm_token"
+          echo "NODE_AUTH_TOKEN=$npm_token" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      # The tag step checks which versions are tagged already, and semantic-release keeps a tag's channel in its notes.
+      - name: Fetch git notes
+        run: git fetch origin '+refs/notes/*:refs/notes/*'
 
       - uses: pnpm/action-setup@v6
         with:
@@ -40,58 +59,34 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # Runs before the build so a bad input costs seconds rather than a full build.
-      # pnpm is the one that knows what a workspace package is,
-      # so the globs in pnpm-workspace.yaml are not repeated here.
-      - name: Resolve package directory
-        id: package
+      # Before the build, so a wrong branch, filter or version costs seconds rather than a full build.
+      # Fails on a branch that doesn't release pre-releases: the tags would point at commits a squash merge throws away.
+      - name: Check what gets published
+        id: check
         env:
-          PACKAGE_INPUT: ${{ github.event.inputs.package_path }}
-        run: |
-          pnpm list -r --depth -1 --json > "$RUNNER_TEMP/workspace.json"
-          node - <<'NODE' >> "$GITHUB_OUTPUT"
-          const { readFileSync } = require('node:fs')
-          const { relative } = require('node:path')
-
-          const input = (process.env['PACKAGE_INPUT'] ?? '').trim().replace(/\/+$/, '')
-          const root = process.env['GITHUB_WORKSPACE']
-          const workspace = JSON.parse(readFileSync(`${process.env['RUNNER_TEMP']}/workspace.json`, 'utf8'))
-
-          function fail(message, hint) {
-            console.error(`::error::${message}`)
-            if (hint) console.error(hint)
-            process.exit(1)
-          }
-
-          if (!input) fail('No package given.')
-
-          const byPath = workspace.find((entry) => relative(root, entry.path) === input)
-          const byName = workspace.find((entry) => entry.name === input)
-          const found = byPath ?? byName
-
-          if (!found) {
-            const publishable = workspace
-              .filter((entry) => !entry.private)
-              .map((entry) => `  ${relative(root, entry.path)}  (${entry.name})`)
-              .sort()
-            fail(
-              `"${input}" is not a workspace package in this checkout.`,
-              `Pass the workspace-relative path, not the package name.\nPublishable packages:\n${publishable.join('\n')}`,
-            )
-          }
-          if (found.private) fail(`${found.name} is private, so it is never published.`)
-
-          const directory = relative(root, found.path)
-          if (!byPath) console.error(`::notice::Read "${input}" as ${directory}.`)
-          console.log(`directory=${directory}`)
-          NODE
+          FILTER: ${{ inputs.filter }}
+        run: pnpm exec rooted-pipeline first-publish-check
 
       - name: Build
         run: pnpm build:ci
 
       - name: Publish
-        run: pnpm publish --no-git-checks --tag alpha
-        working-directory: ${{ steps.package.outputs.directory }}
         env:
-          NODE_AUTH_TOKEN: ${{ github.event.inputs.npm_token }}
+          FILTER: ${{ inputs.filter }}
+          CHANNEL: ${{ steps.check.outputs.channel }}
           NPM_CONFIG_PROVENANCE: true
+        run: pnpm --filter "$FILTER" publish --tag "$CHANNEL" --no-git-checks --report-summary
+
+      # Tags mark the published versions as released, so multi-semantic-release builds on them.
+      # A notes commit needs an author and a committer.
+      - name: Tag what was published
+        env:
+          FILTER: ${{ inputs.filter }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          pnpm exec rooted-pipeline first-publish-tag
+          git push origin --tags
+          git push origin 'refs/notes/semantic-release-*:refs/notes/semantic-release-*'
