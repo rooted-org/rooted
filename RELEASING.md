@@ -4,7 +4,7 @@
 
 | Branch | Workflow | Publishes to |
 |---|---|---|
-| any | First Publish | `alpha` dist-tag |
+| `main`, `v2` | First Publish | packages that aren't on npm yet, on the same dist-tag the Release workflow uses for that branch (`beta` from `main`, `alpha` from `v2`) |
 | `main` | Release | `beta` dist-tag, as `1.0.0-beta.N` |
 | `v2` | Release | `alpha` dist-tag, as alpha pre-releases |
 
@@ -77,6 +77,6 @@ After these steps:
 
 | Branch | Workflow | Publishes to |
 |---|---|---|
-| any | First Publish | `alpha` dist-tag |
+| `v2` | First Publish | `alpha` dist-tag. It only runs on pre-release branches, so a new package on `main` waits for the Release workflow or a change to the check. |
 | `main` | Release | `latest` dist-tag |
 | `v2` | Release | `alpha` dist-tag |

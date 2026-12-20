@@ -30,7 +30,7 @@ Copy `tsconfig.json`, `tsconfig.tests.json`, `tsdown.config.mts` and `api-extrac
 ### `package.json` checklist
 
 - `"name"`: `@rooted/<name>`
-- `"version"`: `"1.0.0-alpha.0"`. semantic-release takes over after the first publish.
+- `"version"`: `"1.0.0-beta.0"` for a package that lands on `main`, `"1.0.0-alpha.0"` on `v2`. The pre-release id has to match the branch, or semantic-release ignores the first publish (the First Publish workflow checks this). semantic-release takes over after that.
 - `"publishConfig"`:
   ```json
   {
@@ -56,32 +56,42 @@ It needs a `plugins/` folder, its own tsconfig, a second tsdown config and a `"s
 
 OIDC trusted publishing has a chicken-and-egg problem: the trusted publisher is configured per package on npmjs, and the package has to exist on npm first. So the very first publish uses a granular access token instead.
 
-### 2.1 Get a granular access token
+### 2.1 Merge the package on its own
+
+Merge the pull request that adds the package with a `chore:` title, and don't make other packages depend on it yet.
+A `chore:` merge releases nothing, so the Release workflow doesn't meet a package it has no trusted publisher for.
+Until steps 2 and 3 are done, merge nothing that releases (`feat:`, `fix:`, `perf:`): a release of a package the new one depends on, like `@rooted/util`, releases the new one too, and that fails.
+
+The first publish runs from `main` (or `v2`), not from the pull request branch.
+It tags what it published, and a tag on a branch commit is lost when the branch is squash merged.
+
+### 2.2 Get a granular access token
 
 1. Sign in to [npmjs.com](https://www.npmjs.com) and open [Access Tokens](https://www.npmjs.com/settings/~/tokens).
 2. Generate New Token, choose Granular Access Token.
-3. Under Packages and scopes, set Read and write, scope to `@rooted`.
+3. Under Packages and scopes, set Read and write on the `@rooted` scope (or `@rooted-adapters` for an adapter). The package doesn't exist yet, so it can't be picked on its own. Set the expiry to 7 days.
 4. Copy the token. You don't get to see it again.
 
-### 2.2 Run the First Publish workflow
+### 2.3 Run the First Publish workflow
 
 In GitHub: Actions, then First Publish, then Run workflow. Inputs:
 
 | Input | Value |
 |-------|-------|
-| Branch | `main` |
-| Workspace-relative path to the package | `packages/<name>` |
-| npm automation token | the token from 2.1 |
-| Environment | leave blank |
+| Branch | `main` (or `v2`) |
+| pnpm filter | the package name, like `@rooted/<name>` |
+| Granular npm token | the token from 2.2 |
 
-The package name works in that second field too, so `@rooted/<name>` resolves to `packages/<name>`.
-Either way the workflow checks the input against the workspace before it builds, and stops with the list of publishable packages when it doesn't match one.
+`./packages/**`, the default, publishes every package that isn't on npm yet. pnpm skips any version that's already there, so that's safe too.
 
-The branch matters. The workflow publishes whatever it checks out, so the package has to exist on the ref you dispatch from.
-For a package still sitting in a pull request that means dispatching from that branch rather than `main`, which is deliberate:
-the first publish has to happen before OIDC can be configured, and configuring it before the package lands on `main` keeps the Release workflow from meeting a package it has no trusted publisher for.
+Before it builds, the workflow checks the branch releases pre-releases, the filter selects something that isn't on npm yet, and each version has the branch's pre-release id. It masks the token before any step can print it, publishes on the branch's dist-tag (`beta` on `main`, `alpha` on `v2`), and then tags each published version the way semantic-release tags its own releases: a `<name>@<version>` tag and a git note with the channel.
+Those tags are why this matters. Without one, multi-semantic-release sees a package with no releasable commits of its own as never released, and won't release the packages that depend on it.
 
-The workflow publishes once under the `alpha` dist-tag, so the new package never claims `latest` before a real release.
+Check it landed with `npm view @rooted/<name> dist-tags`. npm also sets `latest` on a package's first publish, so expect that to point at the same version.
+
+### 2.4 Delete the token
+
+On npmjs.com: Access Tokens, the token, Delete. From step 3 on, nothing needs it.
 
 ## 3. Configure OIDC trusted publishing
 
@@ -105,9 +115,12 @@ From this point on, the Release workflow publishes the new package via OIDC. No 
 
 > The First Publish workflow also requests `id-token: write` and sets `NPM_CONFIG_PROVENANCE: true`, so provenance is attached even on the first publish.
 
+Now other packages can depend on it, and releasing merges are fine again.
+
 ## 4. Verify
 
-- `https://www.npmjs.com/package/@rooted/<name>` exists with the `alpha` tag.
+- `https://www.npmjs.com/package/@rooted/<name>` exists with the `beta` tag (`alpha` from `v2`).
+- The repository has a `@rooted/<name>@<version>` tag for it.
 - A qualifying commit on `main` (`feat:`, `fix:`, `perf:`) triggers the Release workflow and publishes a `beta` pre-release for the package without using the granular token.
 
 ## 5. Update the docs
