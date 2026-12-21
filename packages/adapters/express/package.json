@@ -57,7 +57,7 @@
 		"@rooted/tsdown": "workspace:^",
 		"@types/express": "^5.0.6",
 		"@types/node": "^26.6.12",
-		"tsx": "^4.23.15",
+		"tsx": "^4.23.16",
 		"typescript": "^6.0.3",
 		"vite": "^8.4.2"
 	},
