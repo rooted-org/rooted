@@ -21,6 +21,6 @@
 		"@microsoft/api-extractor": "^7.60.2",
 		"@types/node": "^26.6.12",
 		"tree-kill": "^1.2.2",
-		"tsx": "^4.23.15"
+		"tsx": "^4.23.16"
 	}
 }
