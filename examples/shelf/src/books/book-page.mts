@@ -1,103 +1,138 @@
-import { component } from '@rooted/components'
+import { component, cssClass } from '@rooted/components'
 import { gate, href, Link } from '@rooted/router'
 
-import { books, logPages, rateBook } from '../_shared/books.mts'
+import { BookCover } from '../_shared/book-cover.mts'
+import { books, pagesRead, progress, rateBook } from '../_shared/books.mts'
+import { icon } from '../_shared/icons.mts'
 import { StarRating } from '../_shared/star-rating.mts'
-import { DayRoute } from '../log/_routes.mts'
+import { StatusButtons } from '../_shared/status-buttons.mts'
 import { TagRoute } from '../tags/_routes.mts'
 
 import { BookNotesRoute, BookRoute } from './_routes.mts'
+import { BookLog } from './book-log.mts'
 import { BookNotes } from './book-notes.mts'
 import styles from './book-page.css'
 
-export const BookPage = component<{ id: number }>({
+export type BookTab = 'log' | 'notes'
+
+/** One book: the big cover, its shelf, rating and tags, then the reading log or the notes. */
+export const BookPage = component<{ id: number, tab: BookTab }>({
 	name: 'book-page',
 	styles,
 	onMount({ append, element, create, options, signal }) {
 		const book = books.value.get(options.id)
 		if (!book) return
 
-		const log = element('ul')
-		function renderLog() {
-			const entries = books.value.get(options.id)?.log ?? []
-			log.replaceChildren(...entries.map(entry => element('li', {
-				children: [
-					create(Link, {
-						href: href.for(DayRoute, { day: entry.day }),
-						children: entry.day.toDateString(),
-					}),
-					` - ${entry.pages} pages`,
-				],
-			})))
+		const progressRow = element('div', {
+			classes: styles.progress,
+		})
+
+		function renderProgress() {
+			const current = books.value.get(options.id)
+			const percent = current ? progress(current) : undefined
+			if (!current || percent === undefined) {
+				progressRow.replaceChildren()
+				return
+			}
+
+			progressRow.replaceChildren(
+				element('progress', {
+					max: 100,
+					value: percent,
+					aria: {
+						label: 'Progress',
+					},
+				}),
+				`${pagesRead(current)} of ${current.pages} pages`,
+			)
 		}
-		renderLog()
-		books.on('change', signal, renderLog)
+
+		function tabHref(target: BookTab) {
+			if (target === 'notes') return href.for(BookNotesRoute, { id: options.id })
+			return href.for(BookRoute, { id: options.id })
+		}
+
+		function tab(label: string, target: BookTab) {
+			return create(Link, {
+				href: tabHref(target),
+				classes: [
+					styles.tab,
+					cssClass(options.tab === target, styles.current),
+				],
+				aria: {
+					current: options.tab === target ? 'page' : null,
+				},
+				children: label,
+			})
+		}
 
 		append(
-			element('h1', { textContent: book.title }),
-			element('p', { textContent: `by ${book.author}` }),
-			create(StarRating, {
-				value: book.rating,
-				onRate: value => rateBook(book.id, value),
-			}),
-			element('p', {
-				children: [...book.tags].map(tag => create(Link, {
-					href: href.for(TagRoute, { rest: tag }),
-					children: `#${tag} `,
-				})),
-			}),
-			element('h2', { textContent: 'Reading log' }),
-			log,
-			element('form', {
-				classes: styles.log,
-				on: {
-					submit(event) {
-						event.preventDefault()
-						const data = new FormData(event.currentTarget)
-						logPages(book.id, {
-							day: new Date(String(data.get('day'))),
-							pages: Number(data.get('pages')),
-						})
-					},
-				},
+			create(Link, {
+				href: href.path('/'),
+				classes: styles.back,
 				children: [
-					element('input', {
-						type: 'date',
-						name: 'day',
-						required: true,
-						aria: {
-							label: 'Day',
-						},
-						value: today(),
+					icon(element, 'back', 14),
+					'Your shelf',
+				],
+			}),
+			element('div', {
+				classes: styles.hero,
+				children: [
+					create(BookCover, {
+						book,
+						large: true,
 					}),
-					element('input', {
-						type: 'number',
-						name: 'pages',
-						min: '1',
-						required: true,
-						aria: {
-							label: 'Pages',
-						},
-					}),
-					element('button', {
-						textContent: 'Log pages',
+					element('div', {
+						classes: styles.info,
+						children: [
+							element('h1', {
+								textContent: book.title,
+							}),
+							element('p', {
+								classes: styles.author,
+								textContent: book.author,
+							}),
+							create(StatusButtons, {
+								id: book.id,
+								labelled: true,
+							}),
+							progressRow,
+							element('div', {
+								classes: styles.meta,
+								children: [
+									create(StarRating, {
+										value: book.rating,
+										onRate: value => rateBook(book.id, value),
+									}),
+									...[...book.tags].map(tag => create(Link, {
+										href: href.for(TagRoute, { rest: tag }),
+										classes: styles.tag,
+										children: `# ${tag}`,
+									})),
+								],
+							}),
+						],
 					}),
 				],
 			}),
-			element('nav', {
+			element('section', {
+				classes: styles.panel,
 				children: [
-					create(Link, { href: href.for(BookRoute, { id: book.id }), children: 'Overview' }),
-					' | ',
-					create(Link, { href: href.for(BookNotesRoute, { id: book.id }), children: 'Notes' }),
+					element('nav', {
+						classes: styles.tabs,
+						children: [
+							tab('Reading log', 'log'),
+							tab('Notes', 'notes'),
+						],
+					}),
+					// Both routes render this page, the gates decide which half shows
+					gate(BookRoute, ({ id }) => create(BookLog, { id })),
+					gate(BookNotesRoute, ({ id }) => create(BookNotes, { id })),
 				],
 			}),
-			// Both routes render this page, the gate decides whether the notes show
-			gate(BookNotesRoute, ({ id }) => create(BookNotes, { id })),
 		)
+
+		renderProgress()
+		books.on('change', signal, renderProgress)
 	},
 })
-
-/** Today's date the way a date input writes it, `yyyy-mm-dd`. */
-function today(): string {
-	return new Date().toISOString().slice(0, 10)
-}

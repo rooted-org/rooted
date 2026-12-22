@@ -1,8 +1,17 @@
 import { localStorage } from '@rooted/storage/web'
 import { createStore } from '@rooted/store'
 
+import { starterBooks } from './starter-books.mts'
+
 export type Status = 'want' | 'reading' | 'done'
 export const statuses: Status[] = ['want', 'reading', 'done']
+
+/** How each status reads in the UI. The values stay short because they're in the URLs, `/status/done/`. */
+export const statusLabels: Record<Status, string> = {
+	want: 'To read',
+	reading: 'Reading',
+	done: 'Read',
+}
 
 export type LogEntry = { day: Date, pages: number }
 
@@ -12,6 +21,10 @@ export type Book = {
 	author: string
 	status: Status
 	rating: number
+	/** The book's length, when it's known. Without it there's no progress bar. */
+	pages?: number
+	/** Open Library's id for the cover image. Without it the book gets a made-up cover. */
+	coverId?: number
 	tags: Set<string>
 	added: Date
 	log: LogEntry[]
@@ -25,12 +38,12 @@ type StoredBook = Omit<Book, 'tags' | 'added' | 'log'> & {
 }
 
 const storageKey = 'shelf:books'
+/** Where a book's notes live in localStorage. */
+export const notesKey = (id: number) => `shelf:notes:${id}`
 
-const starterBooks: Book[] = [
-	{ id: 1, title: 'The Left Hand of Darkness', author: 'Ursula K. Le Guin', status: 'done', rating: 5, tags: new Set(['sf', 'classics']), added: new Date('2026-11-01'), log: [{ day: new Date('2026-11-02'), pages: 40 }] },
-	{ id: 2, title: 'Piranesi', author: 'Susanna Clarke', status: 'reading', rating: 0, tags: new Set(['fantasy']), added: new Date('2026-12-01'), log: [] },
-	{ id: 3, title: 'Thinking in Systems', author: 'Donella Meadows', status: 'want', rating: 0, tags: new Set(['nonfiction', 'systems']), added: new Date('2026-12-05'), log: [] },
-]
+function byId(list: Book[]) {
+	return new Map(list.map(book => [book.id, book]))
+}
 
 /** Every book on the shelf, by id. */
 export const books = createStore.from(() => {
@@ -40,9 +53,9 @@ export const books = createStore.from(() => {
 		tags: new Set(book.tags),
 		added: new Date(book.added),
 		log: book.log.map(entry => ({ day: new Date(entry.day), pages: entry.pages })),
-	})) ?? starterBooks
+	})) ?? starterBooks()
 
-	return new Map(list.map(book => [book.id, book]))
+	return byId(list)
 })
 
 books.on('change', ({ detail }) => {
@@ -55,10 +68,39 @@ books.on('change', ({ detail }) => {
 	localStorage.set(storageKey, list)
 })
 
-export function addBook(title: string, author: string, tags: string[]) {
+/** The books on one shelf, in the order they were added. */
+export function booksWithStatus(status: Status) {
+	return [...books.value.values()].filter(book => book.status === status)
+}
+
+/** Pages logged so far. */
+export function pagesRead(book: { log: readonly { pages: number }[] }) {
+	return book.log.reduce((total, entry) => total + entry.pages, 0)
+}
+
+/** How far along a book is, from 0 to 100, or `undefined` when its length isn't known. */
+export function progress(book: { log: readonly { pages: number }[], pages?: number }) {
+	if (!book.pages) return undefined
+	return Math.min(100, Math.round(pagesRead(book) / book.pages * 100))
+}
+
+export type NewBook = Pick<Book, 'title' | 'author' | 'pages' | 'coverId'> & {
+	tags: string[]
+}
+
+/** Puts a book on the "To read" shelf. */
+export function addBook(book: NewBook) {
 	books.update(shelf => {
 		const id = Math.max(0, ...shelf.keys()) + 1
-		shelf.set(id, { id, title, author, status: 'want', rating: 0, tags: new Set(tags), added: new Date(), log: [] })
+		shelf.set(id, {
+			...book,
+			id,
+			status: 'want',
+			rating: 0,
+			tags: new Set(book.tags),
+			added: new Date(),
+			log: [],
+		})
 	})
 }
 
@@ -81,3 +123,10 @@ export function logPages(id: number, entry: LogEntry) {
 		shelf.get(id)?.log.push(entry)
 	})
 }
+
+/** Puts the starter books back and drops every note. A public demo needs a way back once someone empties the board. */
+export function resetBooks() {
+	for (const id of books.value.keys()) localStorage.removeItem(notesKey(id))
+	books.update(() => byId(starterBooks()))
+}
+
