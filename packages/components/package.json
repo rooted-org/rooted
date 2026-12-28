@@ -73,7 +73,7 @@
 		"@rooted/elements": "workspace:^",
 		"@rooted/util": "workspace:^",
 		"lightningcss": "^1.33.0",
-		"magic-string": "^1.4.5"
+		"magic-string": "^1.5.2"
 	},
 	"peerDependencies": {
 		"vite": ">=8.0.1"
