@@ -1,4 +1,7 @@
 ---
+# Wide layout and no outline, so the cards get room for a grid (see theme/demos.css)
+aside: false
+pageClass: demos-page
 # Not in the sidebar, so VitePress would otherwise pick a random neighbour
 prev: false
 next: false
