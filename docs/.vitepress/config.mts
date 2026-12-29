@@ -40,6 +40,7 @@ export default defineConfig({
 		nav: [
 			{ text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
 			{ text: 'Advanced', link: '/advanced/events', activeMatch: '/advanced/' },
+			{ text: 'Demos', link: '/demos' },
 			{ text: 'Contributing', link: '/contributing/overview', activeMatch: '/contributing/' },
 		],
 

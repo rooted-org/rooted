@@ -1,0 +1,55 @@
+/*
+ * The demo cards on docs/demos.md: a screenshot on top, the text under it.
+ * The page turns off the outline (`aside: false`), so the content column has no max width and the cards can sit
+ * in a grid: one per row on small screens, two on desktop.
+ * No third column on ultrawide: VitePress stops widening its layout at 1440px, so three would only make the tiles smaller.
+ * The intro text keeps the usual reading width.
+ */
+.demos-page .vp-doc > div > :not(.demos) {
+	max-width: 688px;
+}
+
+.demos {
+	display: grid;
+	gap: 32px;
+	margin-top: 32px;
+}
+
+@media (min-width: 1280px) {
+	.demos {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+.demo {
+	display: flex;
+	flex-direction: column;
+	padding: 16px;
+	border: 1px solid var(--vp-c-divider);
+	background: var(--vp-c-bg-soft);
+}
+
+.demo img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+	object-position: top;
+	border: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc .demo h2 {
+	margin-top: 16px;
+	padding-top: 0;
+	border-top: 0;
+}
+
+.vp-doc .demo p {
+	margin: 8px 0;
+}
+
+/* The links sit at the bottom of the card, so they line up across a row when the descriptions differ in length. */
+.vp-doc .demo p:last-child {
+	margin-top: auto;
+	padding-top: 8px;
+}
