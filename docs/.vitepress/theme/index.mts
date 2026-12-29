@@ -10,6 +10,7 @@ import NavLogo from './nav-logo.vue'
 import '@fontsource/jetbrains-mono/400.css'
 import '@shikijs/vitepress-twoslash/style.css'
 import './brand.css'
+import './demos.css'
 import './twoslash.css'
 
 /** The default VitePress theme with the brand from `docs/branding/style-guide.md` applied. */

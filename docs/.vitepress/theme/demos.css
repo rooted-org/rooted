@@ -1,0 +1,34 @@
+/*
+ * The demo cards on docs/demos.md: a screenshot on top, the text under it.
+ * One per row, because at two per row the content column makes the screenshots too small to read.
+ */
+.demos {
+	display: grid;
+	gap: 32px;
+	margin-top: 32px;
+}
+
+.demo {
+	padding: 16px;
+	border: 1px solid var(--vp-c-divider);
+	background: var(--vp-c-bg-soft);
+}
+
+.demo img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+	object-position: top;
+	border: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc .demo h2 {
+	margin-top: 16px;
+	padding-top: 0;
+	border-top: 0;
+}
+
+.vp-doc .demo p {
+	margin: 8px 0;
+}

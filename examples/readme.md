@@ -10,4 +10,6 @@ One real app lives outside the monorepo:
 
 - [`five-dice.md`](./five-dice.md) points to [five dice](https://github.com/Marvin-Brouwer/five-dice), a dice game score sheet that installs rooted from npm like any other project would.
 
+All four are live. The [demos page](../docs/demos.md) has a screenshot and a link for each.
+
 If you're new to rooted, read [`docs/guide/getting-started.md`](../docs/guide/getting-started.md) first, then open the recipe-book to see the same ideas at scale.
