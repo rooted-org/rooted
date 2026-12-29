@@ -208,9 +208,9 @@ importers:
         specifier: workspace:^
         version: link:../../packages/store
     devDependencies:
-      '@rooted-adapters/github-pages':
+      '@rooted-adapters/cloudflare-pages':
         specifier: workspace:^
-        version: link:../../packages/adapters/github-pages
+        version: link:../../packages/adapters/cloudflare-pages
       '@rooted/application':
         specifier: workspace:^
         version: link:../../packages/application

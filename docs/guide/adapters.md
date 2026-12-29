@@ -214,6 +214,8 @@ Netlify auto-deploys from git with no CI config needed. Set the build command (`
 
 **Cloudflare Pages**\
 Cloudflare Pages auto-deploys from git. For other pipelines, use Wrangler: `wrangler pages deploy dist`.
+The dashboard now steers new Git projects to Workers instead. If you can't find Pages there, open `https://dash.cloudflare.com/?to=/:account/pages/new`.
+The [Shelf example](../../examples/shelf) is deployed this way, from a pnpm monorepo. Its README lists the project settings.
 
 **Vercel**\
 Vercel auto-deploys from git. For other pipelines, install the Vercel CLI and run `vercel deploy --prebuilt` after building.
