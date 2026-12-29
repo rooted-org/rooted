@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
 
@@ -5,8 +6,10 @@ import * as fontkit from 'fontkit'
 
 const require = createRequire(import.meta.url)
 
+// `create` rather than `openSync`: fontkit only types `openSync` under the `node` export condition,
+// which the repo's bundler resolution doesn't use, so it'd fail the typecheck.
 function open(file: string) {
-	return fontkit.openSync(file) as fontkit.Font
+	return fontkit.create(readFileSync(file)) as fontkit.Font
 }
 
 /** Inter Display Black, the typeface of the `rooted` wordmark. */
