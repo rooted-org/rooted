@@ -252,6 +252,8 @@ These numbers are refreshed by hand every now and then, so they can lag behind t
 
 A live example app (a recipe book) is hosted at [lively-sky-0adfd8510.7.azurestaticapps.net](https://lively-sky-0adfd8510.7.azurestaticapps.net/). The source is in [`examples/recipe-book/`](./examples/recipe-book).
 
+A smaller one, a reading log called Shelf, is at [rooted-shelf.pages.dev](https://rooted-shelf.pages.dev/), hosted on Cloudflare Pages. The source is in [`examples/shelf/`](./examples/shelf).
+
 ## Documentation
 
 The docs are split by audience. Pick the one that matches what you're doing.

@@ -1,0 +1,81 @@
+name: Shelf preview (cloudflare)
+
+# Cloudflare Pages builds and deploys Shelf itself, through its Git integration (see examples/shelf/README.md).
+# This workflow doesn't deploy anything. It waits for Cloudflare's "Cloudflare Pages" check run on the PR's head commit,
+# reads the preview URL from it, and puts that on a GitHub environment, so the PR gets a "View deployment" button.
+on:
+  pull_request:
+    # Keep these in step with the build watch paths in the Cloudflare project,
+    # or this waits for a build that Cloudflare never starts.
+    paths:
+      - examples/shelf/**
+      - packages/**
+
+permissions:
+  contents: read
+  checks: read
+  deployments: write
+
+# A newer push makes the older preview irrelevant
+concurrency:
+  group: shelf-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  wait-for-cloudflare:
+    # Cloudflare doesn't build pull requests from forks, so there'd be nothing to wait for
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      url: ${{ steps.preview.outputs.url }}
+    steps:
+      - name: Wait for the Cloudflare Pages check run
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # 15 minutes, checking every 20 seconds
+          for attempt in $(seq 1 45); do
+            run=$(gh api "repos/$REPOSITORY/commits/$SHA/check-runs?check_name=Cloudflare%20Pages" \
+              --jq '.check_runs[0] // empty | {status, conclusion, summary: .output.summary}')
+
+            if [ -n "$run" ] && [ "$(echo "$run" | jq -r .status)" = "completed" ]; then
+              conclusion=$(echo "$run" | jq -r .conclusion)
+              if [ "$conclusion" != "success" ]; then
+                echo "::error::The Cloudflare Pages deploy ended with '$conclusion'. Its logs are linked from the check run."
+                exit 1
+              fi
+
+              # The summary holds both the per-deployment URL and the branch alias. The first one is the deployment's own,
+              # which keeps pointing at this exact build.
+              url=$(echo "$run" | jq -r .summary | grep -o 'https://[a-z0-9-]*\.rooted-shelf\.pages\.dev' | head -1)
+              if [ -z "$url" ]; then
+                echo "::error::The Cloudflare Pages check run succeeded, but its summary has no preview URL."
+                exit 1
+              fi
+
+              echo "url=$url" >> "$GITHUB_OUTPUT"
+              echo "Shelf preview: $url" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+
+            sleep 20
+          done
+
+          echo "::error::No finished Cloudflare Pages check run on $SHA after 15 minutes."
+          exit 1
+
+  preview:
+    needs: wait-for-cloudflare
+    runs-on: ubuntu-latest
+    environment:
+      name: shelf-preview
+      url: ${{ needs.wait-for-cloudflare.outputs.url }}
+    steps:
+      - name: Link the preview
+        env:
+          URL: ${{ needs.wait-for-cloudflare.outputs.url }}
+        run: echo "Shelf preview is at $URL"

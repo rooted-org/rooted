@@ -7,7 +7,10 @@ export const BookRoute = route`/books/${token('id', Number)}/`({
 		// A book that isn't on the shelf is a 404, not an empty page
 		if (!books.value.has(tokens.id)) return
 		const { BookPage } = await import('./book-page.mts')
-		return create(BookPage, { id: tokens.id })
+		return create(BookPage, {
+			id: tokens.id,
+			tab: 'log',
+		})
 	},
 	seo: ({ tokens }) => ({
 		title: books.value.get(tokens.id)?.title ?? 'Book',
@@ -19,7 +22,10 @@ export const BookNotesRoute = route`/${BookRoute}/notes/`({
 	async resolve({ create, tokens }) {
 		if (!books.value.has(tokens.id)) return
 		const { BookPage } = await import('./book-page.mts')
-		return create(BookPage, { id: tokens.id })
+		return create(BookPage, {
+			id: tokens.id,
+			tab: 'notes',
+		})
 	},
 	seo: {
 		title: 'Notes',

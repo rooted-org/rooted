@@ -1,0 +1,35 @@
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	margin: var(--space-l) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.entry {
+	display: flex;
+	gap: 16px;
+}
+
+.details {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	color: var(--color-fg-muted);
+}
+
+.title {
+	font-family: var(--font-serif);
+	font-size: 1.15rem;
+	color: var(--color-fg);
+	text-decoration: none;
+}
+
+.title:hover {
+	text-decoration: underline;
+}
+
+.empty {
+	color: var(--color-fg-muted);
+}

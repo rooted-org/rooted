@@ -1,32 +1,41 @@
 import { component } from '@rooted/components'
-import { navigate } from '@rooted/router'
 
-import { books, moveBook, statuses, type Status } from '../_shared/books.mts'
+import { books, booksWithStatus, moveBook, statuses, statusLabels, type Status } from '../_shared/books.mts'
 
-import { AddBookDialog } from './add-book-dialog.mts'
 import styles from './board.css'
 import { BookCard } from './book-card.mts'
 
-const labels: Record<Status, string> = {
-	want: 'Want to read',
-	reading: 'Reading',
-	done: 'Done',
+/** "8 books, 2 in progress." */
+function summary() {
+	const total = books.value.size
+	const reading = booksWithStatus('reading').length
+	return `${total} ${total === 1 ? 'book' : 'books'}, ${reading} in progress.`
 }
 
-/** The home page: one column per status. Drag a card to another column to move the book. */
+/** The home page: one column per status. Drag a card to another column to move the book, or use the buttons on it. */
 export const Board = component({
 	name: 'board',
 	styles,
 	onMount({ append, element, create, signal }) {
-		const columns = new Map<Status, HTMLElement>()
+		const columns = new Map<Status, { list: HTMLElement, count: HTMLElement }>()
+		const intro = element('p', {
+			classes: styles.intro,
+		})
 
 		function column(status: Status) {
-			const list = element('div', { classes: styles.list })
-			columns.set(status, list)
+			const list = element('div', {
+				classes: styles.list,
+			})
+			const count = element('span', {
+				classes: styles.count,
+			})
+			columns.set(status, { list, count })
 
 			return element('section', {
 				classes: styles.column,
-				dataSet: { status },
+				dataSet: {
+					status,
+				},
 				on: {
 					dragover(event) {
 						event.preventDefault()
@@ -38,36 +47,41 @@ export const Board = component({
 					},
 				},
 				children: [
-					element('h2', { textContent: labels[status] }),
+					element('h2', {
+						classes: styles.heading,
+						children: [
+							statusLabels[status],
+							count,
+						],
+					}),
 					list,
 				],
 			})
 		}
 
 		function render() {
-			for (const [status, list] of columns) {
-				list.replaceChildren(...[...books.value.values()]
-					.filter(book => book.status === status)
-					.map(book => create(BookCard, { book })))
+			intro.textContent = `${summary()} Drag a book to another column, or use the buttons under it.`
+			for (const [status, { list, count }] of columns) {
+				const shelf = booksWithStatus(status)
+				count.textContent = String(shelf.length)
+				list.replaceChildren(...shelf.map(book => create(BookCard, {
+					book,
+				})))
 			}
 		}
 
 		append(
+			element('h1', {
+				textContent: 'Your shelf',
+			}),
+			intro,
 			element('div', {
 				classes: styles.wrapper,
-				children: [
-					element('button', {
-						textContent: 'Add a book',
-						// History state instead of a URL, so Back closes the dialog
-						on: { click: () => navigate({ modal: 'add-book' }) },
-					}),
-					element('div', {
-						classes: styles.board,
-						children: statuses.map(column),
-					}),
-				],
+				children: element('div', {
+					classes: styles.board,
+					children: statuses.map(column),
+				}),
 			}),
-			create(AddBookDialog),
 		)
 
 		render()

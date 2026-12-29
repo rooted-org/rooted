@@ -17,7 +17,7 @@
 		"@rooted/store": "workspace:^"
 	},
 	"devDependencies": {
-		"@rooted-adapters/github-pages": "workspace:^",
+		"@rooted-adapters/cloudflare-pages": "workspace:^",
 		"@rooted/application": "workspace:^",
 		"@rooted/seo": "workspace:^",
 		"typescript": "^6.0.3",
