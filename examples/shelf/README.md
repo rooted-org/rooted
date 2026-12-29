@@ -35,7 +35,7 @@ Cloudflare Pages builds it from `main` through its Git integration, so there's n
 | Environment variables | `NODE_VERSION=22`, `PNPM_VERSION` matching `packageManager` in the root `package.json` |
 | Build watch paths | `examples/shelf/*`, `packages/*` |
 
-Pull requests get a preview deployment too. When `packageManager` moves to a new pnpm version, update `PNPM_VERSION` in the Cloudflare project as well.
+Pull requests get a preview deployment too. [`preview-cloudflare-shelf.yml`](../../.github/workflows/preview-cloudflare-shelf.yml) waits for Cloudflare's check run and puts the preview URL on the PR as a `shelf-preview` deployment. Its `paths` have to match the build watch paths, or it waits for a build that never starts. When `packageManager` moves to a new pnpm version, update `PNPM_VERSION` in the Cloudflare project as well.
 
 ## Things to know
 
